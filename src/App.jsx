@@ -5,10 +5,66 @@ import {ArrowLeft,ArrowRight,ArrowLeftRight,Brain,Crown,Users,Zap,RotateCcw,Flag
 const glyph={w:{k:'♔',q:'♕',r:'♖',b:'♗',n:'♘',p:'♙'},b:{k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'}};
 const newGame=()=>new Chess();
 const LEVELS=[['1','Beginner','Самый мягкий'],['2','Casual','Для разминки'],['3','Club','Первые комбинации'],['4','Tactician','Тактика важнее'],['5','Challenger','Равный бой'],['6','Expert','Сильный соперник'],['7','Master','Точные решения'],['8','Candidate','Очень сложно'],['9','Grandmaster','Почти максимум'],['10','Maximum','Полная сила']].map(([id,name,desc])=>({id,name,desc}));
+const PIECE_VALUE={p:100,n:320,b:335,r:500,q:900,k:0};
+function evaluatePosition(game){
+ if(game.isCheckmate()) return game.turn()==='w'?-100000:100000;
+ if(game.isDraw()) return 0;
+ const board=game.board(); let score=0;
+ for(let r=0;r<8;r++) for(let f=0;f<8;f++){
+  const p=board[r][f]; if(!p) continue;
+  const sign=p.color==='w'?1:-1, center=7-(Math.abs(3.5-r)+Math.abs(3.5-f));
+  let positional=0;
+  if(p.type==='p') positional=(p.color==='w'?(6-r):(r-1))*7+center*1.5;
+  else if(p.type==='n'||p.type==='b') positional=center*5;
+  else if(p.type==='q') positional=center*1.5;
+  score+=sign*(PIECE_VALUE[p.type]+positional);
+ }
+ return game.turn()==='w'?score:-score;
+}
+function orderMoves(moves){
+ const value={p:100,n:320,b:335,r:500,q:900};
+ return moves.sort((a,b)=>(b.captured?value[b.captured]+1000:0)-(a.captured?value[a.captured]+1000:0)+(b.promotion?800:0)-(a.promotion?800:0));
+}
 function chooseMove(game,level){
- const moves=game.moves({verbose:true}); if(!moves.length)return null;
- const values={p:100,n:320,b:330,r:500,q:900,k:0}; const n=Number(level);
- return moves.map(m=>{game.move(m);const score=(values[m.captured]||0)*1.1+(game.isCheckmate()?100000:game.isCheck()?35:0)+(Math.random()-.5)*Math.max(4,240-(n-1)*25);game.undo();return{move:m,score}}).sort((a,b)=>b.score-a.score)[0].move;
+ const n=Math.max(1,Math.min(10,Number(level)||1));
+ const maxDepth=[1,1,2,2,3,3,4,4,5,6][n-1];
+ const budget=[90,130,180,240,320,420,550,700,900,1200][n-1];
+ const deadline=Date.now()+budget;
+ let best=orderMoves(game.moves({verbose:true}))[0]||null;
+ function search(depth,alpha,beta,ply){
+  if(Date.now()>deadline) throw new Error('search-timeout');
+  if(game.isCheckmate()) return -100000+ply;
+  if(game.isDraw()) return 0;
+  if(depth===0) return evaluatePosition(game);
+  const moves=orderMoves(game.moves({verbose:true}));
+  if(!moves.length) return evaluatePosition(game);
+  let value=-Infinity;
+  for(const move of moves){
+   game.move(move);
+   const score=-search(depth-1,-beta,-alpha,ply+1);
+   game.undo();
+   if(score>value)value=score;
+   if(value>alpha)alpha=value;
+   if(alpha>=beta)break;
+  }
+  return value;
+ }
+ for(let depth=1;depth<=maxDepth;depth++){
+  try{
+   let alpha=-Infinity, beta=Infinity, candidate=best, bestScore=-Infinity;
+   const moves=orderMoves(game.moves({verbose:true}));
+   for(const move of moves){
+    if(Date.now()>deadline)throw new Error('search-timeout');
+    game.move(move);
+    const score=-search(depth-1,-beta,-alpha,1);
+    game.undo();
+    if(score>bestScore){bestScore=score;candidate=move}
+    if(score>alpha)alpha=score;
+   }
+   best=candidate;
+  }catch(e){if(e.message!=='search-timeout')throw e;break}
+ }
+ return best;
 }
 export default function App(){
  const [page,setPage]=useState('home'),[mode,setMode]=useState('bot'),[engine,setEngine]=useState('custom'),[level,setLevel]=useState('5'),[side,setSide]=useState('w');
