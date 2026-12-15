@@ -94,7 +94,8 @@ export default function App(){
   setAnalyzing(true);setAnalysisError('');setAnalysis([]);
   let w;
   try{
-   w=new Worker('/stockfish-worker.js');
+   w=new Worker('/stockfish-19-lite-single.js');
+   worker.current=w;
    const results=[];
    await new Promise((resolve,reject)=>{
     let initialized=false,stage='init',idx=0,beforeScore=0,bestMove='',timer;
@@ -113,7 +114,8 @@ export default function App(){
       else if(stage==='after'){idx++;startBefore()}
      }
     };
-    w.onerror=()=>fail('Не удалось загрузить Stockfish WASM.');
+    w.onerror=()=>fail('Не удалось загрузить Stockfish. Проверь файлы /stockfish-19-lite-single.js и /stockfish-19-lite-single.wasm.');
+    w.onmessageerror=()=>fail('Stockfish вернул некорректное сообщение.');
     w.postMessage('uci');arm();
    });
   }catch(e){setAnalysisError(e.message||'Ошибка анализа.');}
