@@ -4,3 +4,18 @@
 
 /* Undo + independent move review controls */
 .game-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:0 2px;margin:10px 0 2px;min-height:42px}.review-control,.review-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #354337;border-radius:8px;background:#182019;color:#dce4d5;font:700 10px ui-monospace,monospace;letter-spacing:1px;transition:background .16s,border-color .16s,opacity .16s}.review-control{height:38px;padding:0 13px}.review-control:not(:disabled):active,.review-btn:not(:disabled):active{transform:translateY(1px)}.review-control:not(:disabled):hover,.review-btn:not(:disabled):hover{border-color:var(--lime);background:#253226}.review-control:disabled,.review-btn:disabled{opacity:.32;cursor:not-allowed}.review-controls{display:flex;align-items:center;gap:7px}.review-caption{margin-right:3px;color:#879283;font:700 9px ui-monospace,monospace;letter-spacing:1.2px}.review-btn{width:34px;height:34px;padding:0}.review-position{min-width:52px;text-align:center;color:#c5d0bf;font:11px ui-monospace,monospace;font-variant-numeric:tabular-nums}.move-chip{border:0;cursor:pointer}.move-chip.reviewed{outline:1px solid var(--lime);background:#293a25;color:#d7ff9a;border-radius:5px}@media(max-width:520px){.game-controls{gap:7px}.review-control{height:36px;padding:0 9px;font-size:9px;letter-spacing:.5px}.review-controls{gap:5px}.review-caption{font-size:8px}.review-btn{width:31px;height:32px}.review-position{min-width:42px;font-size:10px}}
+
+/* Explicit three-button move navigation */
+.game-controls{display:grid;grid-template-columns:1fr 1fr auto 1fr;align-items:center;gap:7px;width:min(100%,min(72vh,720px));margin:4px 0;min-height:40px}
+.game-controls .review-control{width:100%;height:38px;justify-content:center;padding:0 7px;font-size:9px;letter-spacing:.55px;white-space:nowrap}
+.game-controls .review-position{min-width:42px;font-size:10px}
+.game-controls .review-controls{display:contents}
+.game-controls .review-caption{display:none}
+@media(max-width:520px){.game-controls{grid-template-columns:1fr 1fr auto 1fr;gap:5px;margin:2px 0}.game-controls .review-control{height:35px;padding:0 4px;gap:4px;font-size:8px;letter-spacing:0}.game-controls .review-control svg{width:13px;height:13px}.game-controls .review-position{min-width:35px;font-size:9px}}
+/* Always expose all ten difficulty choices in a compact 5x2 grid */
+.setup-groups .difficulty-row{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:7px}
+.setup-groups .difficulty{display:flex!important;min-width:0;min-height:70px;padding:8px 6px;overflow:hidden}
+.setup-groups .difficulty b{font-size:clamp(8px,1vw,11px);white-space:nowrap}
+.setup-groups .difficulty small{font-size:8px}
+.setup-groups .difficulty span{font-size:8px;line-height:1.2}
+@media(max-width:700px){.setup-groups .difficulty-row{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px}.setup-groups .difficulty{min-height:57px;padding:6px 3px;align-items:center;text-align:center}.setup-groups .difficulty b{font-size:clamp(7px,2vw,9px)}.setup-groups .difficulty span{display:none}}
