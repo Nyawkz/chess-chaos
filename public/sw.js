@@ -1,4 +1,4 @@
-const CACHE='chess-chaos-v3';
+const CACHE='chess-chaos-v4';
 const CORE=['/','/index.html','/manifest.webmanifest','/icon.svg'];
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)));
