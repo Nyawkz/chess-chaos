@@ -110,7 +110,7 @@ export default function App(){
   const publish=result=>{
    setAnalysis(previous=>{const next=previous.slice();next[index]=result;return next});
    if(result.opening){setOpeningName(result.opening)}
-   if(result.key==='great'||result.key==='brilliant'){
+   if((result.key==='great'||result.key==='brilliant')&&index===historyRef.current.length-1){
     const id=String(index)+'-'+String(Date.now());
     setCelebration({id,to:entry.to,key:result.key,label:result.label,symbol:result.symbol});
     window.setTimeout(()=>setCelebration(current=>current&&current.id===id?null:current),2200);
