@@ -1,5 +1,5 @@
 import { defineConfig } from 'vite';
-import { copyFileSync, existsSync } from 'node:fs';
+import { copyFileSync, existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 function stockfishAssets() {
@@ -23,4 +23,29 @@ function stockfishAssets() {
   };
 }
 
-export default defineConfig({ plugins: [stockfishAssets()] });
+function appVersion() {
+  const versionJson = () => {
+    const pkg = JSON.parse(readFileSync(resolve(process.cwd(), 'package.json'), 'utf8'));
+    return JSON.stringify({ version: pkg.version });
+  };
+  return {
+    name: 'chess-chaos-app-version',
+    configureServer(server) {
+      server.middlewares.use('/version.json', (req, res) => {
+        res.statusCode = 200;
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-store');
+        res.end(versionJson());
+      });
+    },
+    generateBundle() {
+      this.emitFile({
+        type: 'asset',
+        fileName: 'version.json',
+        source: versionJson()
+      });
+    }
+  };
+}
+
+export default defineConfig({ plugins: [stockfishAssets(), appVersion()] });
