@@ -70,3 +70,16 @@
 @keyframes ceremonyBadge{0%,62%{opacity:0;transform:scale(.6)}78%,100%{opacity:1;transform:scale(1)}}
 @media(max-width:700px){.settings-panel{height:calc(100% - 31px);padding:6px 8px;gap:6px}.live-setting b{font-size:8px}.live-setting small{font-size:8px}.quality-legend{gap:4px}.legend-item{padding:4px 5px;gap:4px}.legend-item b{min-width:17px;font-size:10px}.legend-item span{font-size:7px}.setting-status{font-size:7px}.move-quality{right:1px;bottom:1px;min-width:15px;height:15px;font-size:9px}.lower-tabs button{padding:0 7px;font-size:7px;letter-spacing:.5px}.lower-tabs button svg{width:10px;height:10px}.move-ceremony{top:5px;width:190px;height:36px}.ceremony-pill{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.special-great::before,.special-brilliant::before,.special-square-symbol,.move-ceremony,.ceremony-pill,.ceremony-badge{animation-duration:1ms!important}}
+
+
+/* Circular, monochrome Unicode move-grade badges */
+.move-quality{width:21px;height:21px;min-width:21px;padding:0;border-radius:50%;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans",sans-serif;font-size:11px;line-height:1;box-sizing:border-box}
+.move-quality.book{font-size:13px}
+.move-quality.good{font-family:"Segoe UI Symbol","DejaVu Sans",sans-serif;font-size:13px}
+.chip-quality{display:inline-grid;place-items:center;width:17px;height:17px;min-width:17px;margin-right:5px;padding:0;border-radius:50%;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans",sans-serif;font-size:10px;line-height:1;box-sizing:border-box}
+.chip-quality.book{font-size:12px}
+.chip-quality.good{font-size:12px}
+.legend-item b{display:inline-grid;place-items:center;width:20px;height:20px;min-width:20px;border-radius:50%;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans",sans-serif;font-size:12px;line-height:1}
+.legend-item.book b{font-size:14px}
+.legend-item.good b{font-size:14px}
+@media(max-width:700px){.move-quality{width:19px;height:19px;min-width:19px;font-size:10px}.move-quality.book,.move-quality.good{font-size:12px}.chip-quality{width:16px;height:16px;min-width:16px;font-size:9px}.legend-item b{width:18px;height:18px;min-width:18px;font-size:11px}}
