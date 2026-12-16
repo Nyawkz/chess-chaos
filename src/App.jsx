@@ -103,7 +103,7 @@ export default function App(){
   const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>fail('Stockfish не ответил вовремя.'),30000)};
   w.onmessage=event=>{const line=String(event.data);
    if(line.startsWith('info ')&&stage==='search'){
-    const scoreMatch=line.match(/\\bscore (cp|mate) (-?\\d+)/),depthMatch=line.match(/\\bdepth (\\d+)/);
+    const scoreMatch=line.match(/\bscore (cp|mate) (-?\\d+)/),depthMatch=line.match(/\bdepth (\\d+)/);
     if(scoreMatch){
      const raw=Number(scoreMatch[2]),whitePerspective=position.turn()==='w'?raw:-raw;
      setStockfishEval({text:scoreMatch[1]==='mate'?(whitePerspective>0?'M'+Math.abs(raw):'-M'+Math.abs(raw)):(whitePerspective>=0?'+':'')+(whitePerspective/100).toFixed(2),depth:depthMatch?Number(depthMatch[1]):0});
