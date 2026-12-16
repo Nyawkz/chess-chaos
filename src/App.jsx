@@ -79,19 +79,79 @@ function chooseMove(game,level){
  return best;
 }
 export default function App(){
- const [page,setPage]=useState('home'),[mode,setMode]=useState('bot'),[engine,setEngine]=useState('custom'),[level,setLevel]=useState('5'),[side,setSide]=useState('w'); const [analysis,setAnalysis]=useState([]),[analyzing,setAnalyzing]=useState(false),[analysisError,setAnalysisError]=useState(''),[updateReady,setUpdateReady]=useState(false),[liveAnalysis,setLiveAnalysis]=useState(false),[openingName,setOpeningName]=useState(''),[moveAnalysisBusy,setMoveAnalysisBusy]=useState(false),[celebration,setCelebration]=useState(null); const waitingWorker=useRef(null);
+ const [page,setPage]=useState('home'),[mode,setMode]=useState('bot'),[engine,setEngine]=useState('custom'),[level,setLevel]=useState('5'),[side,setSide]=useState('w'); const [analysis,setAnalysis]=useState([]),[analyzing,setAnalyzing]=useState(false),[analysisError,setAnalysisError]=useState(''),[updateReady,setUpdateReady]=useState(false),[liveAnalysis,setLiveAnalysis]=useState(false),[openingName,setOpeningName]=useState(''),[moveAnalysisBusy,setMoveAnalysisBusy]=useState(false),[celebration,setCelebration]=useState(null); const waitingWorker=useRef(null),registrationRef=useRef(null);
  const [game,setGame]=useState(newGame),[history,setHistory]=useState([]),[timeline,setTimeline]=useState([newGame().fen()]),[reviewIndex,setReviewIndex]=useState(null),[selected,setSelected]=useState(null),[last,setLast]=useState(null),[thinking,setThinking]=useState(false),[tab,setTab]=useState('moves'),[flipped,setFlipped]=useState(false),[muted,setMuted]=useState(false),[installPrompt,setInstallPrompt]=useState(null),[engineStatus,setEngineStatus]=useState('idle'),[promotion,setPromotion]=useState(null),[animatingMove,setAnimatingMove]=useState(null),[engineError,setEngineError]=useState(''),[stockfishEval,setStockfishEval]=useState(null);
  const worker=useRef(null); const animationTimer=useRef(null); const historyRef=useRef([]); const liveAnalysisQueue=useRef(Promise.resolve()); const liveAnalysisRef=useRef(false); const analysisLockRef=useRef(false); const fen=game.fen(),turn=game.turn(),check=game.isCheck(),over=game.isGameOver(); const reviewing=reviewIndex!==null; const shownGame=useMemo(()=>reviewing?new Chess(timeline[reviewIndex]):game,[reviewing,reviewIndex,timeline,fen]);
  const winner=game.isCheckmate()?(turn==='w'?'Чёрные победили':'Белые победили'):game.isDraw()?'Ничья':null; const isMatedKing=shownGame.isCheckmate(); const currentMoveQuality=analysis.find(a=>a&&a.index===(reviewing?reviewIndex-1:history.length-1));
  const files=flipped?['h','g','f','e','d','c','b','a']:['a','b','c','d','e','f','g','h'];
  const ranks=flipped?[1,2,3,4,5,6,7,8]:[8,7,6,5,4,3,2,1];
  const legal=useMemo(()=>selected?game.moves({square:selected,verbose:true}).map(m=>m.to):[],[selected,fen]);
- useEffect(()=>{if(!('serviceWorker'in navigator))return;let reg;let dismissed=false;const check=async()=>{try{reg=await navigator.serviceWorker.register('/sw.js');if(reg.waiting&&navigator.serviceWorker.controller)setUpdateReady(true);reg.addEventListener('updatefound',()=>{const installing=reg.installing;if(!installing)return;installing.addEventListener('statechange',()=>{if(installing.state==='installed'&&navigator.serviceWorker.controller){waitingWorker.current=reg.waiting||installing;if(!dismissed)setUpdateReady(true)}})});reg.update().catch(()=>{});}catch{}};check();const onController=()=>window.location.reload();navigator.serviceWorker.addEventListener('controllerchange',onController);return()=>navigator.serviceWorker.removeEventListener('controllerchange',onController)},[]);
+ useEffect(()=>{
+  if(!('serviceWorker'in navigator))return;
+  let reg,disposed=false;
+  const readCachedVersion=()=>new Promise(resolve=>{
+   const target=navigator.serviceWorker.controller||reg?.active;
+   if(!target){resolve(null);return}
+   const channel=new MessageChannel();
+   const timeout=window.setTimeout(()=>{channel.port1.close();resolve(null)},1200);
+   channel.port1.onmessage=event=>{window.clearTimeout(timeout);channel.port1.close();resolve(event.data||null)};
+   try{target.postMessage({type:'GET_APP_VERSION'},[channel.port2])}catch{window.clearTimeout(timeout);resolve(null)}
+  });
+  const compareVersions=(a,b)=>{
+   const left=String(a).split('.').map(Number),right=String(b).split('.').map(Number);
+   for(let i=0;i<Math.max(left.length,right.length);i++){const delta=(left[i]||0)-(right[i]||0);if(delta)return delta}
+   return 0;
+  };
+  const check=async()=>{
+   try{
+    reg=await navigator.serviceWorker.register('/sw.js');
+    registrationRef.current=reg;
+    if(disposed)return;
+    const onUpdateFound=()=>{
+     const installing=reg.installing;
+     if(!installing)return;
+     installing.addEventListener('statechange',()=>{
+      if(installing.state==='installed'&&navigator.serviceWorker.controller){
+       waitingWorker.current=reg.waiting||installing;
+       setUpdateReady(true);
+      }
+     });
+    };
+    reg.addEventListener('updatefound',onUpdateFound);
+    if(reg.waiting&&navigator.serviceWorker.controller){waitingWorker.current=reg.waiting;setUpdateReady(true)}
+    const local=await readCachedVersion();
+    const response=await fetch('/version.json?check='+Date.now(),{cache:'no-store'});
+    if(response.ok){
+     const remote=await response.json();
+     if(local?.version&&remote?.version&&compareVersions(remote.version,local.version)>0)setUpdateReady(true);
+    }
+    reg.update().catch(()=>{});
+   }catch{}
+  };
+  check();
+  const onController=()=>window.location.reload();
+  const onMessage=event=>{
+   if(event.data?.type==='UPDATE_APPLIED')window.location.reload();
+   if(event.data?.type==='UPDATE_FAILED')setUpdateReady(true);
+  };
+  navigator.serviceWorker.addEventListener('controllerchange',onController);
+  navigator.serviceWorker.addEventListener('message',onMessage);
+  return()=>{
+   disposed=true;
+   navigator.serviceWorker.removeEventListener('controllerchange',onController);
+   navigator.serviceWorker.removeEventListener('message',onMessage);
+  };
+ },[]);
  useEffect(()=>{const h=e=>{e.preventDefault();setInstallPrompt(e)};window.addEventListener('beforeinstallprompt',h);return()=>window.removeEventListener('beforeinstallprompt',h)},[]);
  useEffect(()=>()=>worker.current?.terminate(),[]);
  useEffect(()=>{liveAnalysisRef.current=liveAnalysis},[liveAnalysis]);
  
- function acceptUpdate(){const w=waitingWorker.current;if(w){w.postMessage({type:'SKIP_WAITING'});setUpdateReady(false)}}
+ function acceptUpdate(){
+  const waiting=waitingWorker.current||registrationRef.current?.waiting;
+  if(waiting){waiting.postMessage({type:'SKIP_WAITING'});setUpdateReady(false);return}
+  const active=navigator.serviceWorker?.controller||registrationRef.current?.active;
+  if(active){active.postMessage({type:'APPLY_UPDATE'});setUpdateReady(false)}
+ }
  function reset(){worker.current?.terminate();worker.current=null;clearTimeout(animationTimer.current);historyRef.current=[];liveAnalysisQueue.current=Promise.resolve();analysisLockRef.current=false;const fresh=newGame();setGame(fresh);setHistory([]);setTimeline([fresh.fen()]);setAnalysis([]);setAnalysisError('');setAnalyzing(false);setMoveAnalysisBusy(false);setOpeningName('');setCelebration(null);setReviewIndex(null);setSelected(null);setLast(null);setThinking(false);setEngineStatus('idle');setEngineError('');setStockfishEval(null);setPromotion(null);setAnimatingMove(null);setTab('moves')}
  function startGame(){reset();setFlipped(side==='b');setPage('game');if(mode==='bot'&&side==='b'){setThinking(true);window.setTimeout(()=>botMove(newGame()),350)}}
  function record(next,m,before=game){const p=before.get(m.from);const fromCol=files.indexOf(m.from[0]),fromRow=ranks.indexOf(Number(m.from[1])),toCol=files.indexOf(m.to[0]),toRow=ranks.indexOf(Number(m.to[1]));setAnimatingMove({piece:glyph[p.color][p.type],color:p.color,from:m.from,to:m.to,left:fromCol*12.5,top:fromRow*12.5,dx:(toCol-fromCol)*100,dy:(toRow-fromRow)*100});clearTimeout(animationTimer.current);animationTimer.current=setTimeout(()=>setAnimatingMove(null),260);setGame(next);setTimeline(t=>[...t,next.fen()]);setReviewIndex(null);setLast({from:m.from,to:m.to});const entry={san:m.san,color:m.color,uci:m.from+m.to+(m.promotion||''),beforeFen:before.fen(),afterFen:next.fen(),from:m.from,to:m.to,promotion:m.promotion||null,piece:p.type,captured:m.captured||null};const nextHistory=[...historyRef.current,entry];historyRef.current=nextHistory;setHistory(nextHistory);if(liveAnalysisRef.current){const index=nextHistory.length-1;liveAnalysisQueue.current=liveAnalysisQueue.current.then(()=>analyzeLiveMove(entry,index)).catch(error=>setAnalysisError(error.message||'Ошибка анализа хода.'))}setSelected(null)}
