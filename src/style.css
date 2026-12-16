@@ -28,3 +28,45 @@
 .endgame-button{display:flex;align-items:center;justify-content:center;gap:8px;width:min(100%,min(72vh,720px));min-height:40px;border:1px solid #9a5360;border-radius:8px;background:#351c25;color:#ffdce2;font:800 10px ui-monospace,monospace;letter-spacing:1px;cursor:pointer;animation:fadeIn .2s ease}
 .endgame-button:hover{background:#49232f;border-color:#c06b7d}
 .result-screen{gap:8px}.result-actions{flex-wrap:wrap;justify-content:center}.result-analyze{margin-top:16px;min-height:40px}.result-analysis{display:flex;gap:6px;max-width:min(90vw,720px);overflow-x:auto;padding:8px}.update-banner{position:fixed;z-index:100;top:8px;left:50%;transform:translateX(-50%);width:min(calc(100vw - 24px),560px);display:flex;align-items:center;gap:9px;padding:10px 12px;border:1px solid #789451;border-radius:9px;background:#1a251b;box-shadow:0 12px 40px #000b;color:#e5eedc;font-size:11px}.update-banner span{flex:1}.update-banner button{border:1px solid #526b3e;border-radius:6px;background:#2b3c25;color:#d9f6b0;padding:7px 9px;font:800 9px ui-monospace,monospace;white-space:nowrap}.update-banner button:last-child{background:transparent;color:#9da99a;border-color:#3a463a}
+
+
+/* Live move quality markers and the in-game analysis settings */
+.move-quality{position:absolute;right:2px;bottom:2px;z-index:5;min-width:17px;height:17px;padding:0 3px;display:grid;place-items:center;border:1px solid currentColor;border-radius:5px;background:#101610e8;font:900 10px/1 ui-sans-serif,system-ui;box-shadow:0 1px 5px #0008;pointer-events:none}
+.chip-quality{margin-right:5px;font:900 10px ui-sans-serif,system-ui}
+.blunder{--quality:#ff3038;color:#ff3038}.inaccuracy{--quality:#f2d34b;color:#f2d34b}.mistake{--quality:#ff922e;color:#ff922e}.book{--quality:#9a8064;color:#9a8064}.only{--quality:#78df83;color:#78df83}.good{--quality:#63c879;color:#63c879}.best{--quality:#aaff35;color:#aaff35}.great{--quality:#7898c2;color:#7898c2}.brilliant{--quality:#23e0d1;color:#23e0d1}
+.analysis-item.blunder,.legend-item.blunder{border-color:#ff303866}.analysis-item.inaccuracy,.legend-item.inaccuracy{border-color:#f2d34b66}.analysis-item.mistake,.legend-item.mistake{border-color:#ff922e66}.analysis-item.book,.legend-item.book{border-color:#9a806466}.analysis-item.only,.legend-item.only{border-color:#78df8366}.analysis-item.good,.legend-item.good{border-color:#63c87966}.analysis-item.best,.legend-item.best{border-color:#aaff3566}.analysis-item.great,.legend-item.great{border-color:#7898c266}.analysis-item.brilliant,.legend-item.brilliant{border-color:#23e0d166}
+.analysis-item.blunder{background:#ff303812}.analysis-item.inaccuracy{background:#f2d34b12}.analysis-item.mistake{background:#ff922e12}.analysis-item.book{background:#9a806412}.analysis-item.only{background:#78df8312}.analysis-item.good{background:#63c87912}.analysis-item.best{background:#aaff3512}.analysis-item.great{background:#7898c212}.analysis-item.brilliant{background:#23e0d112}
+.move-quality.blunder,.chip-quality.blunder{background:#ff3038;color:#fff}.move-quality.inaccuracy,.chip-quality.inaccuracy{background:#f2d34b;color:#211d0a}.move-quality.mistake,.chip-quality.mistake{background:#ff922e;color:#241407}.move-quality.book,.chip-quality.book{background:#9a8064;color:#17120d}.move-quality.only,.chip-quality.only{background:#78df83;color:#102315}.move-quality.good,.chip-quality.good{background:#63c879;color:#102315}.move-quality.best,.chip-quality.best{background:#aaff35;color:#17220a}.move-quality.great,.chip-quality.great{background:#7898c2;color:#101a29}.move-quality.brilliant,.chip-quality.brilliant{background:#23e0d1;color:#06201d}
+.settings-panel{height:calc(100% - 35px);min-height:39px;display:flex;flex-direction:column;gap:8px;padding:8px 11px;overflow:auto;scrollbar-width:thin;scrollbar-color:#506044 transparent;color:#aab5a5;font-size:9px}
+.live-setting{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.live-setting b{display:block;color:#e5eddf;font:800 9px ui-monospace,monospace;letter-spacing:.8px}
+.live-setting small{display:block;max-width:480px;margin-top:3px;color:#8e9a8b;font-size:9px;line-height:1.35}
+.setting-switch{position:relative;flex:0 0 42px;width:42px;height:24px;padding:3px;border:1px solid #53614f;border-radius:20px;background:#293229;transition:.2s}
+.setting-switch i{display:block;width:16px;height:16px;border-radius:50%;background:#a2ad9e;transition:transform .2s,background .2s}
+.setting-switch.enabled{border-color:#9fca69;background:#334a2a}
+.setting-switch.enabled i{transform:translateX(17px);background:#c6f277}
+.setting-status{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--lime);font:800 8px ui-monospace,monospace;letter-spacing:.7px}
+.setting-status span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#a49a84;font-weight:500;letter-spacing:0}
+.quality-legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.legend-item{min-width:0;display:flex;align-items:center;gap:7px;padding:5px 7px;border:1px solid #354337;border-radius:5px;background:#19211a}
+.legend-item b{min-width:20px;text-align:center;font:900 11px ui-sans-serif,system-ui}
+.legend-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#d0d9ca;font-size:8px}
+.opening-credit{color:#7f8c7c;font:8px ui-monospace,monospace}
+.opening-credit a{color:#b4cf89;text-decoration:none}
+.opening-credit a:hover{text-decoration:underline}
+.special-great,.special-brilliant{position:relative;isolation:isolate}
+.special-great::before,.special-brilliant::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;animation:specialSquareFade 1.9s ease forwards}
+.special-great::before{background:#7898c25c}.special-brilliant::before{background:#23e0d15c}
+.special-square-symbol{position:absolute;z-index:6;display:grid;place-items:center;inset:0;font:900 clamp(22px,3vw,38px) ui-sans-serif,system-ui;text-shadow:0 2px 8px #0009;pointer-events:none;animation:specialSymbolFade 1.9s ease forwards}
+.special-square-symbol.great{color:#9dbbe6}.special-square-symbol.brilliant{color:#76fff2}
+.move-ceremony{position:absolute;z-index:14;top:8px;left:50%;width:230px;height:42px;transform:translateX(-50%);pointer-events:none;animation:ceremonyMorph 2.1s cubic-bezier(.2,.8,.2,1) forwards}
+.ceremony-pill{position:absolute;inset:0;display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#fff;color:var(--quality);font:900 10px ui-monospace,monospace;letter-spacing:1.1px;box-shadow:0 5px 22px #0007;animation:ceremonyTextFade 2.1s ease forwards}
+.ceremony-badge{position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;background:var(--quality);color:#fff;font:900 17px ui-sans-serif,system-ui;opacity:0;box-shadow:0 5px 22px #0008;animation:ceremonyBadge 2.1s ease forwards}
+.move-ceremony.great{--quality:#7898c2}.move-ceremony.brilliant{--quality:#23e0d1}
+@keyframes specialSquareFade{0%,55%{opacity:1}100%{opacity:0}}
+@keyframes specialSymbolFade{0%,45%{opacity:1;transform:scale(.75)}65%{opacity:0;transform:scale(1.25)}100%{opacity:0}}
+@keyframes ceremonyMorph{0%,48%{left:50%;width:230px;height:42px;transform:translateX(-50%)}75%,100%{left:calc(100% - 25px);width:42px;height:42px;transform:translateX(-50%)}}
+@keyframes ceremonyTextFade{0%,55%{opacity:1}72%,100%{opacity:0}}
+@keyframes ceremonyBadge{0%,62%{opacity:0;transform:scale(.6)}78%,100%{opacity:1;transform:scale(1)}}
+@media(max-width:700px){.settings-panel{height:calc(100% - 31px);padding:6px 8px;gap:6px}.live-setting b{font-size:8px}.live-setting small{font-size:8px}.quality-legend{gap:4px}.legend-item{padding:4px 5px;gap:4px}.legend-item b{min-width:17px;font-size:10px}.legend-item span{font-size:7px}.setting-status{font-size:7px}.move-quality{right:1px;bottom:1px;min-width:15px;height:15px;font-size:9px}.lower-tabs button{padding:0 7px;font-size:7px;letter-spacing:.5px}.lower-tabs button svg{width:10px;height:10px}.move-ceremony{top:5px;width:190px;height:36px}.ceremony-pill{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.special-great::before,.special-brilliant::before,.special-square-symbol,.move-ceremony,.ceremony-pill,.ceremony-badge{animation-duration:1ms!important}}
