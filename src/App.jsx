@@ -226,9 +226,8 @@ export default function App(){
      if(line.startsWith('bestmove')){
       if(stage==='before'){bestMove=line.split(' ')[1]||'';stage='after';w.postMessage('position fen '+entry.afterFen);w.postMessage('go depth 16');arm();return}
       if(stage==='after'){
-       const moverScore=entry.color==='w'?afterScore:-afterScore;
-       const beforeMoverScore=entry.color==='w'?beforeScore:-beforeScore;
-       const loss=Math.max(0,beforeMoverScore-moverScore);
+       const moverScore=-afterScore;
+       const loss=Math.max(0,beforeScore-moverScore);
        const legalCount=new Chess(entry.beforeFen).moves().length;
        const afterGame=new Chess(entry.afterFen);
        const opponent=entry.color==='w'?'b':'w';
@@ -290,7 +289,7 @@ export default function App(){
      if(line.startsWith('bestmove')){
       if(stage==='before'){bestMove=line.split(' ')[1]||'';stage='after';w.postMessage('position fen '+history[idx].afterFen);w.postMessage('go depth 16');arm();return}
       if(stage==='after'){
-       const entry=history[idx],moverScore=entry.color==='w'?afterScore:-afterScore,beforeMoverScore=entry.color==='w'?beforeScore:-beforeScore,loss=Math.max(0,beforeMoverScore-moverScore),legalCount=new Chess(entry.beforeFen).moves().length,afterGame=new Chess(entry.afterFen),opponent=entry.color==='w'?'b':'w';
+       const entry=history[idx],moverScore=-afterScore,loss=Math.max(0,beforeScore-moverScore),legalCount=new Chess(entry.beforeFen).moves().length,afterGame=new Chess(entry.afterFen),opponent=entry.color==='w'?'b':'w';
        const sacrifice=afterGame.isAttacked(entry.to,opponent)&&PIECE_VALUE[entry.piece]>=320&&(!entry.captured||PIECE_VALUE[entry.piece]>PIECE_VALUE[entry.captured]);
        let key='blunder';
        if(legalCount===1)key='only';
