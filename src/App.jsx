@@ -12,7 +12,7 @@ const MOVE_QUALITY={
  only:{key:'only',label:'Единственный возможный',symbol:'➜'},
  good:{key:'good',label:'Хороший',symbol:'👍'},
  best:{key:'best',label:'Лучший',symbol:'★'},
- inaccuracy:{key:'inaccuracy',label:'Неточность',symbol:'!? '},
+ inaccuracy:{key:'inaccuracy',label:'Неточность',symbol:'!?'},
  mistake:{key:'mistake',label:'Ошибка',symbol:'?'},
  blunder:{key:'blunder',label:'Зевок',symbol:'??'},
  great:{key:'great',label:'Замечательный',symbol:'!'},
@@ -81,7 +81,7 @@ function chooseMove(game,level){
 export default function App(){
  const [page,setPage]=useState('home'),[mode,setMode]=useState('bot'),[engine,setEngine]=useState('custom'),[level,setLevel]=useState('5'),[side,setSide]=useState('w'); const [analysis,setAnalysis]=useState([]),[analyzing,setAnalyzing]=useState(false),[analysisError,setAnalysisError]=useState(''),[updateReady,setUpdateReady]=useState(false),[liveAnalysis,setLiveAnalysis]=useState(false),[openingName,setOpeningName]=useState(''),[moveAnalysisBusy,setMoveAnalysisBusy]=useState(false),[celebration,setCelebration]=useState(null); const waitingWorker=useRef(null);
  const [game,setGame]=useState(newGame),[history,setHistory]=useState([]),[timeline,setTimeline]=useState([newGame().fen()]),[reviewIndex,setReviewIndex]=useState(null),[selected,setSelected]=useState(null),[last,setLast]=useState(null),[thinking,setThinking]=useState(false),[tab,setTab]=useState('moves'),[flipped,setFlipped]=useState(false),[muted,setMuted]=useState(false),[installPrompt,setInstallPrompt]=useState(null),[engineStatus,setEngineStatus]=useState('idle'),[promotion,setPromotion]=useState(null),[animatingMove,setAnimatingMove]=useState(null),[engineError,setEngineError]=useState('');
- const worker=useRef(null); const animationTimer=useRef(null); const historyRef=useRef([]); const liveAnalysisQueue=useRef(Promise.resolve()); const liveAnalysisRef=useRef(false); const fen=game.fen(),turn=game.turn(),check=game.isCheck(),over=game.isGameOver(); const reviewing=reviewIndex!==null; const shownGame=useMemo(()=>reviewing?new Chess(timeline[reviewIndex]):game,[reviewing,reviewIndex,timeline,fen]);
+ const worker=useRef(null); const animationTimer=useRef(null); const historyRef=useRef([]); const liveAnalysisQueue=useRef(Promise.resolve()); const liveAnalysisRef=useRef(false); const analysisLockRef=useRef(false); const fen=game.fen(),turn=game.turn(),check=game.isCheck(),over=game.isGameOver(); const reviewing=reviewIndex!==null; const shownGame=useMemo(()=>reviewing?new Chess(timeline[reviewIndex]):game,[reviewing,reviewIndex,timeline,fen]);
  const winner=game.isCheckmate()?(turn==='w'?'Чёрные победили':'Белые победили'):game.isDraw()?'Ничья':null; const isMatedKing=shownGame.isCheckmate(); const currentMoveQuality=analysis.find(a=>a&&a.index===(reviewing?reviewIndex-1:history.length-1));
  const files=flipped?['h','g','f','e','d','c','b','a']:['a','b','c','d','e','f','g','h'];
  const ranks=flipped?[1,2,3,4,5,6,7,8]:[8,7,6,5,4,3,2,1];
@@ -92,7 +92,7 @@ export default function App(){
  useEffect(()=>{liveAnalysisRef.current=liveAnalysis},[liveAnalysis]);
  
  function acceptUpdate(){const w=waitingWorker.current;if(w){w.postMessage({type:'SKIP_WAITING'});setUpdateReady(false)}}
- function reset(){worker.current?.terminate();worker.current=null;clearTimeout(animationTimer.current);historyRef.current=[];liveAnalysisQueue.current=Promise.resolve();const fresh=newGame();setGame(fresh);setHistory([]);setTimeline([fresh.fen()]);setAnalysis([]);setAnalysisError('');setAnalyzing(false);setMoveAnalysisBusy(false);setOpeningName('');setCelebration(null);setReviewIndex(null);setSelected(null);setLast(null);setThinking(false);setEngineStatus('idle');setEngineError('');setPromotion(null);setAnimatingMove(null);setTab('moves')}
+ function reset(){worker.current?.terminate();worker.current=null;clearTimeout(animationTimer.current);historyRef.current=[];liveAnalysisQueue.current=Promise.resolve();analysisLockRef.current=false;const fresh=newGame();setGame(fresh);setHistory([]);setTimeline([fresh.fen()]);setAnalysis([]);setAnalysisError('');setAnalyzing(false);setMoveAnalysisBusy(false);setOpeningName('');setCelebration(null);setReviewIndex(null);setSelected(null);setLast(null);setThinking(false);setEngineStatus('idle');setEngineError('');setPromotion(null);setAnimatingMove(null);setTab('moves')}
  function startGame(){reset();setFlipped(side==='b');setPage('game');if(mode==='bot'&&side==='b'){setThinking(true);window.setTimeout(()=>botMove(newGame()),350)}}
  function record(next,m,before=game){const p=before.get(m.from);const fromCol=files.indexOf(m.from[0]),fromRow=ranks.indexOf(Number(m.from[1])),toCol=files.indexOf(m.to[0]),toRow=ranks.indexOf(Number(m.to[1]));setAnimatingMove({piece:glyph[p.color][p.type],color:p.color,from:m.from,to:m.to,left:fromCol*12.5,top:fromRow*12.5,dx:(toCol-fromCol)*100,dy:(toRow-fromRow)*100});clearTimeout(animationTimer.current);animationTimer.current=setTimeout(()=>setAnimatingMove(null),260);setGame(next);setTimeline(t=>[...t,next.fen()]);setReviewIndex(null);setLast({from:m.from,to:m.to});const entry={san:m.san,color:m.color,uci:m.from+m.to+(m.promotion||''),beforeFen:before.fen(),afterFen:next.fen(),from:m.from,to:m.to,promotion:m.promotion||null,piece:p.type,captured:m.captured||null};const nextHistory=[...historyRef.current,entry];historyRef.current=nextHistory;setHistory(nextHistory);if(liveAnalysisRef.current){const index=nextHistory.length-1;liveAnalysisQueue.current=liveAnalysisQueue.current.then(()=>analyzeLiveMove(entry,index)).catch(error=>setAnalysisError(error.message||'Ошибка анализа хода.'))}setSelected(null)}
  function botMove(position){fallbackMove(position)}
@@ -104,6 +104,7 @@ export default function App(){
  const status=reviewing?'ПРОСМОТР ПАРТИИ · '+(reviewIndex===0?'НАЧАЛО':reviewIndex+' ПОЛУХОДОВ'):winner||(engineError|| (check?'Шах — король под атакой':thinking?'Соперник думает…':mode==='local'?(turn==='w'?'Ход белых':'Ход чёрных'):turn===side?'Ваш ход':'Ход соперника'));
  async function analyzeLiveMove(entry,index){
   setMoveAnalysisBusy(true);
+  while(analysisLockRef.current)await new Promise(resolve=>window.setTimeout(resolve,80));
   let book=null;
   try{book=await loadOpeningBook()}catch(error){setAnalysisError('База дебютов временно недоступна: '+(error.message||'ошибка загрузки'))}
   const publish=result=>{
@@ -170,6 +171,7 @@ export default function App(){
  }
  async function runAnalysis(){
   if(!history.length||analyzing||worker.current)return;
+  analysisLockRef.current=true;
   setAnalyzing(true);setAnalysisError('');setAnalysis([]);setOpeningName('');
   let w,book=null;
   try{book=await loadOpeningBook()}catch(error){setAnalysisError('База дебютов недоступна; продолжен анализ Stockfish без неё.')}
@@ -224,7 +226,7 @@ export default function App(){
     w.postMessage('uci');arm();
    });
   }catch(error){setAnalysisError(error.message||'Ошибка анализа.')}
-  finally{setAnalyzing(false)}
+  finally{setAnalyzing(false);analysisLockRef.current=false}
  }
  async function install(){if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;setInstallPrompt(null)}
  function backHome(){worker.current?.terminate();worker.current=null;setThinking(false);setPage('home')}
