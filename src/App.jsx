@@ -95,7 +95,22 @@ export default function App(){
  function reset(){worker.current?.terminate();worker.current=null;clearTimeout(animationTimer.current);historyRef.current=[];liveAnalysisQueue.current=Promise.resolve();analysisLockRef.current=false;const fresh=newGame();setGame(fresh);setHistory([]);setTimeline([fresh.fen()]);setAnalysis([]);setAnalysisError('');setAnalyzing(false);setMoveAnalysisBusy(false);setOpeningName('');setCelebration(null);setReviewIndex(null);setSelected(null);setLast(null);setThinking(false);setEngineStatus('idle');setEngineError('');setPromotion(null);setAnimatingMove(null);setTab('moves')}
  function startGame(){reset();setFlipped(side==='b');setPage('game');if(mode==='bot'&&side==='b'){setThinking(true);window.setTimeout(()=>botMove(newGame()),350)}}
  function record(next,m,before=game){const p=before.get(m.from);const fromCol=files.indexOf(m.from[0]),fromRow=ranks.indexOf(Number(m.from[1])),toCol=files.indexOf(m.to[0]),toRow=ranks.indexOf(Number(m.to[1]));setAnimatingMove({piece:glyph[p.color][p.type],color:p.color,from:m.from,to:m.to,left:fromCol*12.5,top:fromRow*12.5,dx:(toCol-fromCol)*100,dy:(toRow-fromRow)*100});clearTimeout(animationTimer.current);animationTimer.current=setTimeout(()=>setAnimatingMove(null),260);setGame(next);setTimeline(t=>[...t,next.fen()]);setReviewIndex(null);setLast({from:m.from,to:m.to});const entry={san:m.san,color:m.color,uci:m.from+m.to+(m.promotion||''),beforeFen:before.fen(),afterFen:next.fen(),from:m.from,to:m.to,promotion:m.promotion||null,piece:p.type,captured:m.captured||null};const nextHistory=[...historyRef.current,entry];historyRef.current=nextHistory;setHistory(nextHistory);if(liveAnalysisRef.current){const index=nextHistory.length-1;liveAnalysisQueue.current=liveAnalysisQueue.current.then(()=>analyzeLiveMove(entry,index)).catch(error=>setAnalysisError(error.message||'Ошибка анализа хода.'))}setSelected(null)}
- function botMove(position){fallbackMove(position)}
+ function botMove(position){if(engine==='stockfish'){stockfishMove(position);return}fallbackMove(position)}
+ function stockfishMove(position){
+  const depths=[4,5,6,7,8,10,12,14,16,18],depth=depths[Math.max(0,Math.min(9,Number(level)-1))];
+  const w=new Worker('/stockfish-19-lite-single.js');worker.current=w;let stage='init',timer;
+  const fail=message=>{clearTimeout(timer);if(worker.current===w)worker.current=null;w.terminate();setThinking(false);setEngineError(message)};
+  const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>fail('Stockfish не ответил вовремя.'),20000)};
+  w.onmessage=event=>{const line=String(event.data);
+   if(line==='uciok'){w.postMessage('isready');arm();return}
+   if(line==='readyok'&&stage==='init'){stage='search';w.postMessage('position fen '+position.fen());w.postMessage('go depth '+depth);arm();return}
+   if(line.startsWith('bestmove')&&stage==='search'){clearTimeout(timer);const uci=line.split(/\\s+/)[1]||'';if(worker.current===w)worker.current=null;w.terminate();const next=new Chess(position.fen());
+    if(uci.length>=4&&uci!=='(none)'&&!next.isGameOver()){try{const played=next.move({from:uci.slice(0,2),to:uci.slice(2,4),...(uci.length>4?{promotion:uci[4]}:{})});if(played)record(next,played,position)}catch{}}
+    setThinking(false);
+   }
+  };
+  w.onerror=()=>fail('Не удалось запустить Stockfish. Проверь WASM-файл.');w.postMessage('uci');arm();
+ }
  function fallbackMove(position){const next=new Chess(position.fen()),m=chooseMove(next,level);if(m){const played=next.move(m);record(next,played,position)}setThinking(false)}
  function makeMove(from,to,promotionChoice){if(thinking||over)return;const candidates=game.moves({square:from,verbose:true}).filter(m=>m.to===to);if(!candidates.length)return;const needsPromotion=candidates.some(m=>m.promotion);if(needsPromotion&&!promotionChoice){setPromotion({from,to});return}const next=new Chess(game.fen());try{const m=next.move({from,to,...(needsPromotion?{promotion:promotionChoice||'q'}:{})});if(!m)return;record(next,m,game);setPromotion(null);if(mode==='bot'&&next.turn()!==side&&!next.isGameOver()){setThinking(true);window.setTimeout(()=>botMove(next),280)}}catch{}}
  function undoMove(){if(reviewing||!history.length)return;worker.current?.terminate();worker.current=null;clearTimeout(animationTimer.current);setThinking(false);setEngineError('');const plies=mode==='bot'&&history.length>=2?2:1;const target=Math.max(0,history.length-plies);const restored=new Chess(timeline[target]);const kept=history.slice(0,target);historyRef.current=kept;setGame(restored);setHistory(kept);setAnalysis(a=>a.slice(0,target));setTimeline(t=>t.slice(0,target+1));setReviewIndex(null);setSelected(null);setPromotion(null);setCelebration(null);setAnimatingMove(null);const prev=target>0?new Chess(timeline[target-1]).history({verbose:true}).slice(-1)[0]:null;setLast(prev?{from:prev.from,to:prev.to}:null);setPage('game')}
@@ -131,7 +146,7 @@ export default function App(){
     const cleanup=()=>{clearTimeout(timer);w.terminate();if(worker.current===w)worker.current=null};
     const fail=message=>{cleanup();reject(new Error(message))};
     const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>fail('Stockfish не ответил вовремя. Проверь доступность WASM-файла.'),12000)};
-    const startBefore=()=>{stage='before';beforeScore=0;bestMove='';w.postMessage('position fen '+entry.beforeFen);w.postMessage('go depth 11');arm()};
+    const startBefore=()=>{stage='before';beforeScore=0;bestMove='';w.postMessage('position fen '+entry.beforeFen);w.postMessage('go depth 16');arm()};
     w.onmessage=event=>{
      const line=String(event.data);
      if(line==='uciok'){w.postMessage('isready');arm();return}
@@ -139,23 +154,22 @@ export default function App(){
      const scoreMatch=line.match(/score (cp|mate) (-?\d+)/);
      if(scoreMatch){const score=scoreMatch[1]==='mate'?(Number(scoreMatch[2])>0?100000:-100000):Number(scoreMatch[2]);if(stage==='before')beforeScore=score;else if(stage==='after')afterScore=score}
      if(line.startsWith('bestmove')){
-      if(stage==='before'){bestMove=line.split(' ')[1]||'';stage='after';w.postMessage('position fen '+entry.afterFen);w.postMessage('go depth 11');arm();return}
+      if(stage==='before'){bestMove=line.split(' ')[1]||'';stage='after';w.postMessage('position fen '+entry.afterFen);w.postMessage('go depth 16');arm();return}
       if(stage==='after'){
        const moverScore=-afterScore;
        const loss=Math.max(0,beforeScore-moverScore);
        const legalCount=new Chess(entry.beforeFen).moves().length;
        const afterGame=new Chess(entry.afterFen);
        const opponent=entry.color==='w'?'b':'w';
-       const threatened=afterGame.isAttacked(entry.to,opponent);
-       const sacrifice=threatened&&PIECE_VALUE[entry.piece]>=320&&(!entry.captured||PIECE_VALUE[entry.piece]>PIECE_VALUE[entry.captured]);
+       const sacrifice=afterGame.isAttacked(entry.to,opponent)&&PIECE_VALUE[entry.piece]>=320&&(!entry.captured||PIECE_VALUE[entry.piece]>PIECE_VALUE[entry.captured]);
        let key='blunder';
        if(legalCount===1)key='only';
-       else if(bestMove===entry.uci&&sacrifice&&loss<=25)key='brilliant';
-       else if(bestMove===entry.uci&&loss<=15&&(beforeScore<-120||afterGame.isCheck()))key='great';
-       else if(bestMove===entry.uci&&loss<=8)key='best';
-       else if(loss<=25)key='good';
-       else if(loss<=55)key='inaccuracy';
-       else if(loss<=120)key='mistake';
+       else if(bestMove===entry.uci&&sacrifice&&loss<=20)key='brilliant';
+       else if(bestMove===entry.uci&&loss<=12&&(beforeScore<-120||afterGame.isCheck()))key='great';
+       else if(bestMove===entry.uci&&loss<=15)key='best';
+       else if(loss<=35)key='good';
+       else if(loss<=75)key='inaccuracy';
+       else if(loss<=150)key='mistake';
        const quality=MOVE_QUALITY[key];
        publish({...quality,index,san:entry.san,color:entry.color,to:entry.to,loss,bestMove,evalBefore:beforeScore,evalAfter:moverScore,opening:''});
        cleanup();resolve();
@@ -193,7 +207,7 @@ export default function App(){
       idx++;startBefore();return;
      }
      stage='before';beforeScore=0;afterScore=0;bestMove='';
-     w.postMessage('position fen '+entry.beforeFen);w.postMessage('go depth 11');arm();
+     w.postMessage('position fen '+entry.beforeFen);w.postMessage('go depth 16');arm();
     };
     w=new Worker('/stockfish-19-lite-single.js');worker.current=w;
     w.onmessage=event=>{
@@ -203,19 +217,18 @@ export default function App(){
      const scoreMatch=line.match(/score (cp|mate) (-?\d+)/);
      if(scoreMatch){const score=scoreMatch[1]==='mate'?(Number(scoreMatch[2])>0?100000:-100000):Number(scoreMatch[2]);if(stage==='before')beforeScore=score;else if(stage==='after')afterScore=score}
      if(line.startsWith('bestmove')){
-      if(stage==='before'){bestMove=line.split(' ')[1]||'';stage='after';w.postMessage('position fen '+history[idx].afterFen);w.postMessage('go depth 11');arm();return}
+      if(stage==='before'){bestMove=line.split(' ')[1]||'';stage='after';w.postMessage('position fen '+history[idx].afterFen);w.postMessage('go depth 16');arm();return}
       if(stage==='after'){
        const entry=history[idx],moverScore=-afterScore,loss=Math.max(0,beforeScore-moverScore),legalCount=new Chess(entry.beforeFen).moves().length,afterGame=new Chess(entry.afterFen),opponent=entry.color==='w'?'b':'w';
-       const threatened=afterGame.isAttacked(entry.to,opponent);
-       const sacrifice=threatened&&PIECE_VALUE[entry.piece]>=320&&(!entry.captured||PIECE_VALUE[entry.piece]>PIECE_VALUE[entry.captured]);
+       const sacrifice=afterGame.isAttacked(entry.to,opponent)&&PIECE_VALUE[entry.piece]>=320&&(!entry.captured||PIECE_VALUE[entry.piece]>PIECE_VALUE[entry.captured]);
        let key='blunder';
        if(legalCount===1)key='only';
-       else if(bestMove===entry.uci&&sacrifice&&loss<=25)key='brilliant';
-       else if(bestMove===entry.uci&&loss<=15&&(beforeScore<-120||afterGame.isCheck()))key='great';
-       else if(bestMove===entry.uci&&loss<=8)key='best';
-       else if(loss<=25)key='good';
-       else if(loss<=55)key='inaccuracy';
-       else if(loss<=120)key='mistake';
+       else if(bestMove===entry.uci&&sacrifice&&loss<=20)key='brilliant';
+       else if(bestMove===entry.uci&&loss<=12&&(beforeScore<-120||afterGame.isCheck()))key='great';
+       else if(bestMove===entry.uci&&loss<=15)key='best';
+       else if(loss<=35)key='good';
+       else if(loss<=75)key='inaccuracy';
+       else if(loss<=150)key='mistake';
        publish({...MOVE_QUALITY[key],index:idx,san:entry.san,color:entry.color,to:entry.to,loss,bestMove,evalBefore:beforeScore,evalAfter:moverScore,opening:''});
        idx++;startBefore();
       }
