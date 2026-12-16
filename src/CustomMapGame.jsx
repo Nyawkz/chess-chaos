@@ -1,0 +1,94 @@
+import React,{useEffect,useMemo,useRef,useState} from 'react';
+import {ArrowLeft,RotateCcw,Home,Brain,ChevronRight} from 'lucide-react';
+
+const GLYPH={w:{k:'♔',q:'♕',r:'♖',b:'♗',n:'♘',p:'♙'},b:{k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'}};
+const VALUE={p:100,n:320,b:330,r:500,q:900,k:20000};
+const files=n=>Array.from({length:n},(_,i)=>{let v=i+1,s='';while(v){s=String.fromCharCode(97+(v-1)%26)+s;v=Math.floor((v-1)/26)}return s});
+const square=(x,y,w)=>files(w)[x]+(y+1);
+const coords=(s,w)=>[files(w).indexOf(s.replace(/[0-9]/g,'')),Number(s.match(/[0-9]+$/)?.[0])-1];
+const clone=b=>Object.fromEntries(Object.entries(b).map(([s,p])=>[s,{...p}]));
+function attacked(board,target,color,w,h){
+ const [tx,ty]=coords(target,w);
+ for(const [s,p] of Object.entries(board)){
+  if(p.color!==color)continue;
+  const [x,y]=coords(s,w),dx=tx-x,dy=ty-y,ax=Math.abs(dx),ay=Math.abs(dy);
+  if(p.type==='p'&&ax===1&&dy===(color==='w'?1:-1))return true;
+  if(p.type==='n'&&ax*ay===2)return true;
+  if(p.type==='k'&&Math.max(ax,ay)===1)return true;
+  const diagonal=ax===ay&&ax>0,straight=(dx===0)!==(dy===0);
+  if((p.type==='b'&&diagonal)||(p.type==='r'&&straight)||(p.type==='q'&&(diagonal||straight))){
+   let xx=x+Math.sign(dx),yy=y+Math.sign(dy),clear=true;
+   while(xx!==tx||yy!==ty){if(board[square(xx,yy,w)]){clear=false;break}xx+=Math.sign(dx);yy+=Math.sign(dy)}
+   if(clear)return true;
+  }
+ }
+ return false;
+}
+function pseudo(board,from,w,h){
+ const p=board[from];if(!p)return[];
+ const [x,y]=coords(from,w),out=[];
+ const add=(xx,yy)=>{if(xx<0||xx>=w||yy<0||yy>=h)return false;const to=square(xx,yy,w),q=board[to];if(!q){out.push(to);return true}if(q.color!==p.color&&q.type!=='k')out.push(to);return false};
+ if(p.type==='p'){
+  const d=p.color==='w'?1:-1;
+  if(y+d>=0&&y+d<h&&!board[square(x,y+d,w)]){add(x,y+d);const start=p.color==='w'?1:h-2;if(y===start&&y+2*d>=0&&y+2*d<h&&!board[square(x,y+2*d,w)])add(x,y+2*d)}
+  for(const dx of [-1,1]){const xx=x+dx,yy=y+d;if(xx>=0&&xx<w&&yy>=0&&yy<h){const to=square(xx,yy,w),q=board[to];if(q&&q.color!==p.color&&q.type!=='k')out.push(to)}}
+ }
+ if(p.type==='n')for(const [dx,dy] of [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]])add(x+dx,y+dy);
+ if(p.type==='k')for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)if(dx||dy)add(x+dx,y+dy);
+ const dirs=[];if('bq'.includes(p.type))dirs.push([1,1],[1,-1],[-1,1],[-1,-1]);if('rq'.includes(p.type))dirs.push([1,0],[-1,0],[0,1],[0,-1]);
+ for(const [dx,dy] of dirs){let xx=x+dx,yy=y+dy;while(xx>=0&&xx<w&&yy>=0&&yy<h){if(!add(xx,yy))break;xx+=dx;yy+=dy}}
+ return out;
+}
+function legalMoves(board,from,w,h){
+ const p=board[from];if(!p)return[];
+ const king=Object.entries(board).find(([,v])=>v.color===p.color&&v.type==='k')?.[0];
+ return pseudo(board,from,w,h).filter(to=>{const next=clone(board);next[to]={...p,...(p.type==='p'&&((p.color==='w'&&coords(to,w)[1]===h-1)||(p.color==='b'&&coords(to,w)[1]===0)?{type:'q'}:{}) )};delete next[from];return !king||!attacked(next,p.type==='k'?to:king,p.color==='w'?'b':'w',w,h)});
+}
+function allMoves(board,color,w,h){
+ const out=[];for(const [from,p] of Object.entries(board))if(p.color===color)for(const to of legalMoves(board,from,w,h))out.push({from,to,capture:!!board[to],piece:p.type});return out;
+}
+function apply(board,move,w,h){
+ const next=clone(board),p=next[move.from];delete next[move.from];const rank=coords(move.to,w)[1];
+ next[move.to]={...p,...(p.type==='p'&&((p.color==='w'&&rank===h-1)||(p.color==='b'&&rank===0)?{type:'q'}:{}) )};return next;
+}
+function evaluate(board,color,w,h){
+ let score=0;for(const [s,p] of Object.entries(board)){const [x,y]=coords(s,w),center=1-(Math.abs(x-(w-1)/2)/(Math.max(1,w/2))+Math.abs(y-(h-1)/2)/(Math.max(1,h/2)))/2;score+=(p.color===color?1:-1)*(VALUE[p.type]+(p.type==='p'?center*12:(p.type==='n'||p.type==='b'?center*22:0)))}return score;
+}
+function chooseAiMove(board,color,w,h,level){
+ const moves=allMoves(board,color,w,h);if(!moves.length)return null;
+ const depth=[1,1,1,2,2,2,2,2,3,3][Math.max(0,Math.min(9,Number(level)-1))],deadline=Date.now()+[100,130,160,220,280,340,420,500,650,800][Math.max(0,Math.min(9,Number(level)-1))];
+ moves.sort((a,b)=>(b.capture?VALUE[board[b.to]?.type]||100:0)-(a.capture?VALUE[board[a.to]?.type]||100:0));
+ let best=moves[0],bestScore=-Infinity;
+ const search=(pos,turn,d,alpha,beta)=>{
+  if(Date.now()>deadline)throw Error('timeout');
+  const next=allMoves(pos,turn,w,h);
+  if(!next.length){const king=Object.entries(pos).some(([,p])=>p.color===turn&&p.type==='k');return king&&attacked(pos,Object.entries(pos).find(([,p])=>p.color===turn&&p.type==='k')?.[0]||'',turn==='w'?'b':'w',w,h)?-50000-d*10:0}
+  if(d===0)return evaluate(pos,color,w,h);
+  next.sort((a,b)=>(b.capture?VALUE[pos[b.to]?.type]||100:0)-(a.capture?VALUE[pos[a.to]?.type]||100:0));
+  const maximizing=turn===color;let value=maximizing?-Infinity:Infinity;
+  for(const move of next.slice(0,36)){const score=search(apply(pos,move,w,h),turn==='w'?'b':'w',d-1,alpha,beta);if(maximizing){value=Math.max(value,score);alpha=Math.max(alpha,value)}else{value=Math.min(value,score);beta=Math.min(beta,value)}if(beta<=alpha)break}
+  return value;
+ };
+ for(const move of moves){try{const score=search(apply(board,move,w,h),color==='w'?'b':'w',depth-1,-Infinity,Infinity);if(score>bestScore){bestScore=score;best=move}}catch{break}}
+ return best;
+}
+export default function CustomMapGame({map,mode='bot',side='w',level='5',onBack,onHome}){
+ const w=map.width,h=map.height,fs=useMemo(()=>files(w),[w]),ranks=useMemo(()=>Array.from({length:h},(_,i)=>h-i),[h]);
+ const [board,setBoard]=useState(()=>clone(map.board||{})),[turn,setTurn]=useState('w'),[selected,setSelected]=useState(null),[last,setLast]=useState(null),[thinking,setThinking]=useState(false),[history,setHistory]=useState([]),[flipped,setFlipped]=useState(mode==='bot'&&side==='b');
+ const timer=useRef(null),legal=useMemo(()=>selected?legalMoves(board,selected,w,h):[],[selected,board,w,h]);
+ const moves=useMemo(()=>allMoves(board,turn,w,h),[board,turn,w,h]),check=useMemo(()=>{const king=Object.entries(board).find(([,p])=>p.color===turn&&p.type==='k')?.[0];return !!king&&attacked(board,king,turn==='w'?'b':'w',w,h)},[board,turn,w,h]);
+ const ended=moves.length===0,winner=ended?(check?(turn==='w'?'Чёрные победили':'Белые победили'):'Ничья'):null;
+ const filesView=flipped?[...fs].reverse():fs,ranksView=flipped?[...ranks].reverse():ranks;
+ useEffect(()=>{
+  if(mode!=='bot'||turn===side||ended)return;
+  setThinking(true);timer.current=window.setTimeout(()=>{const move=chooseAiMove(board,turn,w,h,level);if(move){const next=apply(board,move,w,h);setHistory(hs=>[...hs,{board,turn}]);setBoard(next);setLast(move);setTurn(c=>c==='w'?'b':'w')}setThinking(false)},220);
+  return()=>{clearTimeout(timer.current);setThinking(false)};
+ },[board,turn,mode,side,ended,w,h,level]);
+ useEffect(()=>()=>clearTimeout(timer.current),[]);
+ const play=(from,to)=>{if(thinking||ended)return;const nextMoves=legalMoves(board,from,w,h);if(!nextMoves.includes(to))return;const move={from,to},next=apply(board,move,w,h);setHistory(hs=>[...hs,{board,turn}]);setBoard(next);setLast(move);setTurn(c=>c==='w'?'b':'w');setSelected(null)};
+ const click=s=>{if(thinking||ended||(mode==='bot'&&turn!==side))return;if(selected&&legal.includes(s)){play(selected,s);return}if(board[s]?.color===turn)setSelected(s);else setSelected(null)};
+ const undo=()=>{if(!history.length||thinking)return;const steps=mode==='bot'&&history.length>=2?2:1,entry=history[history.length-steps];setBoard(entry.board);setTurn(entry.turn);setHistory(h=>h.slice(0,-steps));setSelected(null);setLast(null)};
+ const reset=()=>{clearTimeout(timer.current);setBoard(clone(map.board||{}));setTurn('w');setSelected(null);setLast(null);setThinking(false);setHistory([])};
+ const status=winner||(thinking?'Chaos AI думает…':check?'Шах — король под атакой':turn==='w'?'Ход белых':'Ход чёрных');
+ return <main className="app-shell custom-game-shell"><header className="custom-game-topbar"><button onClick={onBack}><ArrowLeft size={16}/> НАСТРОЙКИ</button><div>CHESS<span>CHAOS</span><i>/ {map.name||'CUSTOM MAP'}</i></div><button onClick={onHome}><Home size={15}/></button></header><section className="custom-game-content"><div className="custom-game-heading"><span>ПОЛЬЗОВАТЕЛЬСКАЯ КАРТА · {w} × {h}</span><h1>{map.name||'Своя карта'}</h1><p>{mode==='bot'?'Партия против Chaos AI':'Локальная партия на одном устройстве'}</p></div><div className="custom-board-frame"><div className="custom-board" style={{'--custom-cols':w,'--custom-rows':h,aspectRatio:w+'/'+h}}>{ranksView.map((rank,ri)=><React.Fragment key={rank}>{filesView.map((file,fi)=>{const s=file+rank,p=board[s],light=(ri+fi)%2===0;return <button key={s} className={'custom-square '+(light?'light':'dark')+(selected===s?' selected':'')+(last&&(last.from===s||last.to===s)?' last':'')+(check&&p?.type==='k'&&p.color===turn?' check':'')} onClick={()=>click(s)}>{(fi===0||w>10&&fi%2===0)&&<small className="custom-rank">{rank}</small>}{(ri===ranksView.length-1||h>10&&ri%2===0)&&<small className="custom-file">{file}</small>}{p&&<span className={'custom-piece '+(p.color==='w'?'white':'black')}>{GLYPH[p.color]?.[p.type]||'?'}</span>}{legal.includes(s)&&<i className={p?'capture':'dot'}/>}</button>})}</React.Fragment>)}</div></div><div className="custom-game-status"><i/><b>{status}</b><span>{turn==='w'?'WHITE':'BLACK'} TO MOVE</span></div><div className="custom-game-actions"><button onClick={undo} disabled={!history.length||thinking}><RotateCcw size={15}/> ОТМЕНИТЬ ХОД</button><button onClick={()=>setFlipped(v=>!v)}>ПЕРЕВЕРНУТЬ</button><button onClick={reset}><RotateCcw size={15}/> ЗАНОВО</button></div>{ended&&<div className="custom-result"><b>{winner}</b><button onClick={reset}>НОВАЯ ПАРТИЯ <ChevronRight size={15}/></button></div>}<div className="custom-game-foot"><span>{history.length} ПОЛУХОДОВ</span><span>{Object.keys(board).length} ФИГУР</span><span>{mode==='bot'?'CHAOS AI':'LOCAL MATCH'}</span></div></section></main>;
+}
