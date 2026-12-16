@@ -83,3 +83,19 @@
 .legend-item.book b{font-size:14px}
 .legend-item.good b{font-size:14px}
 @media(max-width:700px){.move-quality{width:19px;height:19px;min-width:19px;font-size:10px}.move-quality.book,.move-quality.good{font-size:12px}.chip-quality{width:16px;height:16px;min-width:16px;font-size:9px}.legend-item b{width:18px;height:18px;min-width:18px;font-size:11px}}
+
+/* Endgame accuracy and move-quality count table */
+.result-stats{width:min(100%,520px);display:flex;flex-direction:column;gap:10px;margin:12px auto 4px}
+.result-accuracy{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;gap:8px;padding:12px 14px;border:1px solid #40513b;border-radius:8px;background:#1a241b}
+.result-accuracy>b{color:#a7b49e;font:800 9px ui-monospace,monospace;letter-spacing:1px}
+.result-accuracy>span{display:flex;flex-direction:column;gap:3px;text-align:center}
+.result-accuracy strong{color:var(--lime);font:800 20px ui-monospace,monospace}
+.result-accuracy small{color:#8f9b89;font:700 8px ui-monospace,monospace;letter-spacing:.8px}
+.quality-table{width:100%;border-collapse:collapse;border:1px solid #354337;border-radius:8px;overflow:hidden;background:#182019;color:#dce5d6;font-size:11px}
+.quality-table th{padding:9px 10px;background:#222d23;color:#9eac98;text-align:center;font:800 8px ui-monospace,monospace;letter-spacing:.8px}
+.quality-table th:first-child{text-align:left}
+.quality-table td{padding:7px 10px;border-top:1px solid #303d31;text-align:center;font-variant-numeric:tabular-nums}
+.quality-table td:first-child{display:flex;align-items:center;gap:8px;text-align:left}
+.table-quality{display:inline-grid;place-items:center;width:18px;height:18px;flex:0 0 18px;border-radius:50%;background:var(--quality);color:#152015;font:900 10px ui-sans-serif,system-ui;font-style:normal}
+.table-quality.blunder{--quality:#ff3038;color:white}.table-quality.inaccuracy{--quality:#f2d34b}.table-quality.mistake{--quality:#ff922e}.table-quality.book{--quality:#9a8064}.table-quality.only{--quality:#78df83}.table-quality.good{--quality:#63c879}.table-quality.best{--quality:#aaff35}.table-quality.great{--quality:#7898c2}.table-quality.brilliant{--quality:#23e0d1}
+@media(max-width:520px){.result-stats{gap:7px}.result-accuracy{padding:9px 10px}.result-accuracy strong{font-size:17px}.quality-table th,.quality-table td{padding:7px 8px}.quality-table{font-size:10px}}
