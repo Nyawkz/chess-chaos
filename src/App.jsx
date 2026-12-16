@@ -104,7 +104,7 @@ export default function App(){
   };
   const check=async()=>{
    try{
-    reg=await navigator.serviceWorker.register('/sw.js');
+    reg=await navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`,{scope:import.meta.env.BASE_URL});
     registrationRef.current=reg;
     if(disposed)return;
     const onUpdateFound=()=>{
@@ -120,7 +120,7 @@ export default function App(){
     reg.addEventListener('updatefound',onUpdateFound);
     if(reg.waiting&&navigator.serviceWorker.controller){waitingWorker.current=reg.waiting;setUpdateReady(true)}
     const local=await readCachedVersion();
-    const response=await fetch('/version.json?check='+Date.now(),{cache:'no-store'});
+    const response=await fetch(`${import.meta.env.BASE_URL}version.json?check=${Date.now()}`,{cache:'no-store'});
     if(response.ok){
      const remote=await response.json();
      if(local?.version&&remote?.version&&compareVersions(remote.version,local.version)>0)setUpdateReady(true);
@@ -158,7 +158,7 @@ export default function App(){
  function botMove(position){if(engine==='stockfish'){stockfishMove(position);return}fallbackMove(position)}
  function stockfishMove(position){
   const depths=[4,5,6,7,8,10,12,14,16,18],depth=depths[Math.max(0,Math.min(9,Number(level)-1))];
-  const w=new Worker('/stockfish-19-lite-single.js');worker.current=w;let stage='init',timer;
+  const w=new Worker(`${import.meta.env.BASE_URL}stockfish-19-lite-single.js`);worker.current=w;let stage='init',timer;
   const fail=message=>{clearTimeout(timer);if(worker.current===w)worker.current=null;w.terminate();setThinking(false);setEngineError(message);setStockfishEval(null)};
   const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>fail('Stockfish не ответил вовремя.'),30000)};
   w.onmessage=event=>{const line=String(event.data);
@@ -206,7 +206,7 @@ export default function App(){
   }
   let w;
   try{
-   w=new Worker('/stockfish-19-lite-single.js');
+   w=new Worker(`${import.meta.env.BASE_URL}stockfish-19-lite-single.js`);
    worker.current=w;
    await new Promise((resolve,reject)=>{
     let stage='init',beforeScore=0,afterScore=0,bestMove='',timer;
@@ -276,7 +276,7 @@ export default function App(){
      stage='before';beforeScore=0;afterScore=0;bestMove='';
      w.postMessage('position fen '+entry.beforeFen);w.postMessage('go depth 16');arm();
     };
-    w=new Worker('/stockfish-19-lite-single.js');worker.current=w;
+    w=new Worker(`${import.meta.env.BASE_URL}stockfish-19-lite-single.js`);worker.current=w;
     w.onmessage=event=>{
      const line=String(event.data);
      if(line==='uciok'){w.postMessage('isready');arm();return}

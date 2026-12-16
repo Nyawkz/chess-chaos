@@ -1,5 +1,6 @@
-const CACHE='chess-chaos-v7';
-const CORE=['/','/index.html','/manifest.webmanifest','/icon.svg','/version.json'];
+const CACHE='chess-chaos-v8';
+const BASE_PATH=new URL(self.registration.scope).pathname;
+const CORE=['','index.html','manifest.webmanifest','icon.svg','version.json'].map(path=>new URL(path, self.registration.scope).href);
 
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)));
@@ -7,14 +8,11 @@ self.addEventListener('install',event=>{
 
 self.addEventListener('message',event=>{
  const type=event.data&&event.data.type;
- if(type==='SKIP_WAITING'){
-  self.skipWaiting();
-  return;
- }
+ if(type==='SKIP_WAITING'){self.skipWaiting();return;}
  if(type==='GET_APP_VERSION'){
   event.waitUntil((async()=>{
    const cache=await caches.open(CACHE);
-   const response=await cache.match('/version.json');
+   const response=await cache.match(new URL('version.json',self.registration.scope).href);
    const version=response?await response.json().catch(()=>null):null;
    event.ports[0]?.postMessage(version);
   })());
@@ -24,16 +22,14 @@ self.addEventListener('message',event=>{
   event.waitUntil((async()=>{
    try{
     const cache=await caches.open(CACHE);
-    const fresh=await Promise.all(CORE.map(async path=>{
-     const response=await fetch(new Request(path,{cache:'no-store'}));
-     if(!response.ok)throw new Error('Failed to refresh '+path);
-     return [path,response];
+    const fresh=await Promise.all(CORE.map(async url=>{
+     const response=await fetch(new Request(url,{cache:'no-store'}));
+     if(!response.ok)throw new Error('Failed to refresh '+url);
+     return [url,response];
     }));
-    await Promise.all(fresh.map(([path,response])=>cache.put(path,response)));
+    await Promise.all(fresh.map(([url,response])=>cache.put(url,response)));
     event.source?.postMessage({type:'UPDATE_APPLIED'});
-   }catch(error){
-    event.source?.postMessage({type:'UPDATE_FAILED'});
-   }
+   }catch(error){event.source?.postMessage({type:'UPDATE_FAILED'});}
   })());
  }
 });
@@ -49,17 +45,16 @@ self.addEventListener('activate',event=>{
 self.addEventListener('fetch',event=>{
  if(event.request.method!=='GET')return;
  const url=new URL(event.request.url);
- if(url.origin!==self.location.origin)return;
- if(url.pathname==='/version.json'){
+ if(url.origin!==self.location.origin||!url.pathname.startsWith(BASE_PATH))return;
+ const versionUrl=new URL('version.json',self.registration.scope);
+ if(url.pathname===versionUrl.pathname){
   event.respondWith((async()=>{
    const cache=await caches.open(CACHE);
    try{
     const response=await fetch(new Request(event.request,{cache:'no-store'}));
-    if(response.ok)await cache.put('/version.json',response.clone());
+    if(response.ok)await cache.put(versionUrl.href,response.clone());
     return response;
-   }catch(error){
-    return (await cache.match('/version.json'))||Response.error();
-   }
+   }catch(error){return (await cache.match(versionUrl.href))||Response.error();}
   })());
   return;
  }
@@ -72,7 +67,7 @@ self.addEventListener('fetch',event=>{
    if(response.ok&&response.type==='basic')cache.put(event.request,response.clone());
    return response;
   }catch(error){
-   if(event.request.mode==='navigate')return (await cache.match('/'))||Response.error();
+   if(event.request.mode==='navigate')return (await cache.match(new URL('',self.registration.scope).href))||Response.error();
    return cached||Response.error();
   }
  })());

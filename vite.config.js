@@ -48,4 +48,7 @@ function appVersion() {
   };
 }
 
-export default defineConfig({ plugins: [stockfishAssets(), appVersion()] });
+export default defineConfig({
+  base: process.env.GITHUB_PAGES === 'true' ? '/chess-chaos/' : '/',
+  plugins: [stockfishAssets(), appVersion()]
+});
