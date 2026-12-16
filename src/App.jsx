@@ -100,7 +100,7 @@ export default function App(){
   const depths=[4,5,6,7,8,10,12,14,16,18],depth=depths[Math.max(0,Math.min(9,Number(level)-1))];
   const w=new Worker('/stockfish-19-lite-single.js');worker.current=w;let stage='init',timer;
   const fail=message=>{clearTimeout(timer);if(worker.current===w)worker.current=null;w.terminate();setThinking(false);setEngineError(message)};
-  const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>fail('Stockfish не ответил вовремя.'),20000)};
+  const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>fail('Stockfish не ответил вовремя.'),30000)};
   w.onmessage=event=>{const line=String(event.data);
    if(line==='uciok'){w.postMessage('isready');arm();return}
    if(line==='readyok'&&stage==='init'){stage='search';w.postMessage('position fen '+position.fen());w.postMessage('go depth '+depth);arm();return}
@@ -145,7 +145,7 @@ export default function App(){
     let stage='init',beforeScore=0,afterScore=0,bestMove='',timer;
     const cleanup=()=>{clearTimeout(timer);w.terminate();if(worker.current===w)worker.current=null};
     const fail=message=>{cleanup();reject(new Error(message))};
-    const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>fail('Stockfish не ответил вовремя. Проверь доступность WASM-файла.'),12000)};
+    const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>fail('Stockfish не ответил вовремя. Проверь доступность WASM-файла.'),30000)};
     const startBefore=()=>{stage='before';beforeScore=0;bestMove='';w.postMessage('position fen '+entry.beforeFen);w.postMessage('go depth 16');arm()};
     w.onmessage=event=>{
      const line=String(event.data);
@@ -195,7 +195,7 @@ export default function App(){
     let stage='init',idx=0,beforeScore=0,afterScore=0,bestMove='',timer;
     const finish=()=>{clearTimeout(timer);w.terminate();if(worker.current===w)worker.current=null;resolve()};
     const fail=message=>{clearTimeout(timer);w.terminate();if(worker.current===w)worker.current=null;reject(new Error(message))};
-    const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>fail('Stockfish не ответил вовремя. Проверь доступность WASM-файла.'),12000)};
+    const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>fail('Stockfish не ответил вовремя. Проверь доступность WASM-файла.'),30000)};
     const publish=result=>{results[idx]=result;setAnalysis(results.slice())};
     const startBefore=()=>{
      if(idx>=history.length){finish();return}
