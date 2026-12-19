@@ -8,6 +8,7 @@ function waitFor(engine,predicate,timeout=20000){
 }
 async function loadEngine(baseUrl){
  if(enginePromise)return enginePromise;
+ if(!window.crossOriginIsolated||typeof SharedArrayBuffer==='undefined')throw new Error('Fairy-Stockfish WASM требует COOP/COEP и SharedArrayBuffer. GitHub Pages не позволяет настроить эти заголовки; на этом хостинге используется Chaos AI.');
  enginePromise=(async()=>{
   if(!window.Stockfish){
    await new Promise((resolve,reject)=>{
