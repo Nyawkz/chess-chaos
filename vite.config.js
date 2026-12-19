@@ -1,5 +1,5 @@
 import { defineConfig } from 'vite';
-import { copyFileSync, existsSync, readFileSync } from 'node:fs';
+import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 function stockfishAssets() {
@@ -44,6 +44,14 @@ function appVersion() {
         fileName: 'version.json',
         source: versionJson()
       });
+    },
+    closeBundle() {
+      const swPath = resolve(process.cwd(), 'dist/sw.js');
+      if (!existsSync(swPath)) throw new Error('Missing built service worker: ' + swPath);
+      const buildId = (process.env.GITHUB_SHA || String(Date.now())).replace(/[^a-zA-Z0-9_-]/g, '');
+      const source = readFileSync(swPath, 'utf8');
+      if (!source.includes('__BUILD_ID__')) throw new Error('Service worker build ID placeholder is missing');
+      writeFileSync(swPath, source.replaceAll('__BUILD_ID__', buildId));
     }
   };
 }
