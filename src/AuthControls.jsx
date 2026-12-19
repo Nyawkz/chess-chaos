@@ -11,6 +11,7 @@ export default function AuthControls() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [recovery, setRecovery] = useState(false);
+  const googleEnabled = import.meta.env.VITE_GOOGLE_OAUTH_ENABLED === 'true';
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session));
@@ -127,7 +128,7 @@ export default function AuthControls() {
         </form>
         {modal !== 'reset' && <>
           <div className="auth-separator"><span>ИЛИ</span></div>
-          <button className="auth-google" type="button" disabled title="Сначала нужно добавить Google OAuth Client ID и Secret в настройках Supabase">G <span>ВХОД ЧЕРЕЗ GOOGLE · СКОРО</span></button>
+          <button className="auth-google" type="button" disabled={!googleEnabled || busy} onClick={googleLogin} title={googleEnabled ? 'Войти через Google' : 'Сначала нужно добавить Google OAuth Client ID и Secret в настройках Supabase'}>G <span>{googleEnabled ? 'ВХОД ЧЕРЕЗ GOOGLE' : 'GOOGLE OAUTH НЕ НАСТРОЕН'}</span></button>
         </>}
         {modal !== 'reset' && <div className="auth-switch">{modal === 'register' ? 'Уже есть аккаунт?' : 'Впервые здесь?'} <button onClick={() => open(modal === 'register' ? 'login' : 'register')}>{modal === 'register' ? 'Войти' : 'Регистрация'}</button></div>}
       </section>
