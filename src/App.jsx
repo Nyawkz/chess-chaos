@@ -10,7 +10,7 @@ import {ArrowLeft,ArrowRight,ArrowLeftRight,Brain,Crown,Users,Zap,RotateCcw,Flag
 const glyph={w:{k:'♔',q:'♕',r:'♖',b:'♗',n:'♘',p:'♙'},b:{k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'}};
 const newGame=()=>new Chess();
 const CLASSIC_BACK=['r','n','b','q','k','b','n','r'];
-function standardizeUnsupportedPieces(map){if(!map)return map;const board={...map.board};for(const [square,piece] of Object.entries(board)){if(['p','n','b','r','q','k'].includes(piece.type))continue;const match=square.match(/^([a-z]+)(\\d+)$/),rank=Number(match?.[2]),file=match?.[1]||'a';let x=0;for(const ch of file)x=x*26+ch.charCodeAt(0)-96;x--;let type='p';if(rank===1||rank===8)type=CLASSIC_BACK[x]||'p';board[square]={...piece,type}}return {...map,board}}
+function standardizeUnsupportedPieces(map){if(!map)return map;const board={...map.board};for(const [square,piece] of Object.entries(board)){if(['p','n','b','r','q','k'].includes(piece.type))continue;const match=square.match(/^([a-z]+)(\d+)$/),rank=Number(match?.[2]),file=match?.[1]||'a';let x=0;for(const ch of file)x=x*26+ch.charCodeAt(0)-96;x--;let type='p';if(rank===1||rank===8)type=CLASSIC_BACK[x]||'p';board[square]={...piece,type}}return {...map,board}}
 const LEVELS=[['1','Beginner','Самый мягкий'],['2','Casual','Для разминки'],['3','Club','Первые комбинации'],['4','Tactician','Тактика важнее'],['5','Challenger','Равный бой'],['6','Expert','Сильный соперник'],['7','Master','Точные решения'],['8','Candidate','Очень сложно'],['9','Grandmaster','Почти максимум'],['10','Maximum','Полная сила']].map(([id,name,desc])=>({id,name,desc}));
 const PIECE_VALUE={p:100,n:320,b:335,r:500,q:900,k:0};
 const MOVE_QUALITY={
