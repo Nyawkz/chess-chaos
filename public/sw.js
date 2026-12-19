@@ -1,4 +1,4 @@
-const CACHE='chess-chaos-v8';
+const CACHE='chess-chaos-v9';
 const BASE_PATH=new URL(self.registration.scope).pathname;
 const CORE=['','index.html','manifest.webmanifest','icon.svg','version.json'].map(path=>new URL(path, self.registration.scope).href);
 
