@@ -153,3 +153,34 @@
 .choice-row .choice{flex:1 1 125px;min-width:0}
 .analysis-note a{color:#b8e986;text-decoration:underline;text-underline-offset:2px}
 @media(max-width:700px){.choice-row .choice{flex:1 1 100px;padding-left:7px;padding-right:7px;font-size:8px}.piece svg,.map-piece svg,.custom-piece svg{width:90%;height:90%}}
+
+
+/* Mobile setup screen: keep the setup flow scrollable inside the app viewport */
+.setup-screen{
+  flex:1 1 0;
+  min-height:0;
+  height:0;
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior-y:contain;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y;
+  scrollbar-width:thin;
+  scrollbar-color:#506044 #101711;
+  padding-bottom:calc(24px + env(safe-area-inset-bottom));
+}
+.setup-screen>*{flex-shrink:0}
+.setup-screen .flow-heading{margin-top:clamp(16px,3vh,32px);margin-bottom:22px}
+.setup-screen .setup-groups,
+.setup-screen .map-select-group,
+.setup-screen .side-group{flex-shrink:0}
+.setup-screen .flow-bottom{position:sticky;bottom:calc(-1 * env(safe-area-inset-bottom));z-index:5;flex-shrink:0;margin-top:24px;padding:14px 0 calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent 0%,#0d110e 22%);backdrop-filter:blur(5px)}
+@media(max-width:700px){
+ .setup-screen{padding-top:10px;padding-bottom:calc(22px + env(safe-area-inset-bottom));gap:0}
+ .setup-screen .flow-heading{margin-top:14px;margin-bottom:18px}
+ .setup-screen .setup-groups{gap:15px}
+ .setup-screen .setup-group{gap:9px}
+ .setup-screen .map-select-group{margin-top:16px}
+ .setup-screen .side-group{margin-top:16px}
+ .setup-screen .flow-bottom{margin-top:20px}
+}
