@@ -135,3 +135,21 @@
 .custom-result{width:min(92vw,760px);display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border:1px solid #718c4c;border-radius:8px;background:#202c1e;color:var(--lime);font-size:12px}
 .custom-result button{flex:0 0 auto;border-color:#536b41;background:#2a3a25;color:#d9f6b0}
 @media(max-width:700px){.map-choice-grid{grid-template-columns:1fr}.map-choice{min-height:58px}.custom-game-topbar{height:50px;flex-basis:50px}.custom-game-topbar>div{font-size:10px}.custom-game-topbar>div i{font-size:7px;margin-left:5px}.custom-game-content{gap:7px;padding:10px 0 16px}.custom-board-frame{width:min(94vw,calc(100dvh - 235px));padding:3px}.custom-game-status{min-height:34px;padding:0 9px;font-size:10px}.custom-game-status b{font-size:10px}.custom-game-actions button{min-height:34px;font-size:8px}.custom-piece{font-size:clamp(10px, min(5vw,4.5vh), 34px)}}
+
+
+/* Unified SVG chessmen */
+.piece,.map-piece,.custom-piece,.moving-piece{display:grid;place-items:center;line-height:0}
+.piece svg,.map-piece svg,.custom-piece svg{width:88%;height:88%;overflow:visible}
+.moving-piece svg{width:100%;height:100%;overflow:visible}
+.side-piece{display:inline-grid;place-items:center;width:25px;height:25px;vertical-align:middle}
+.side-piece svg{width:100%;height:100%}
+.player-piece{display:grid;place-items:center}
+.player-piece svg{width:28px;height:28px}
+.map-piece-picker button{display:flex;align-items:center;justify-content:flex-start;gap:6px}
+.map-piece-picker button svg{width:30px;height:30px;flex:0 0 30px}
+.map-choice-icon{display:grid;place-items:center}
+.map-choice-icon svg{width:30px;height:30px}
+.choice-row{flex-wrap:wrap}
+.choice-row .choice{flex:1 1 125px;min-width:0}
+.analysis-note a{color:#b8e986;text-decoration:underline;text-underline-offset:2px}
+@media(max-width:700px){.choice-row .choice{flex:1 1 100px;padding-left:7px;padding-right:7px;font-size:8px}.piece svg,.map-piece svg,.custom-piece svg{width:90%;height:90%}}
