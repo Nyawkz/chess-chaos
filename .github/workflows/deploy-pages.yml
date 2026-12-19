@@ -24,6 +24,15 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Download Fairy-Stockfish WASM engine
+        run: |
+          mkdir -p public/fairy
+          BASE="https://cdn.jsdelivr.net/npm/fairy-stockfish-nnue.wasm@1.1.12"
+          curl -fL "$BASE/stockfish.js" -o public/fairy/stockfish.js
+          curl -fL "$BASE/stockfish.wasm" -o public/fairy/stockfish.wasm
+          curl -fL "$BASE/stockfish.worker.js" -o public/fairy/stockfish.worker.js
+          curl -fL "$BASE/Copying.txt" -o public/fairy/Copying.txt
+          curl -fL "$BASE/AUTHORS" -o public/fairy/AUTHORS
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Build static site
@@ -39,6 +48,10 @@ jobs:
           test -s dist/icon.svg
           test -s dist/stockfish-19-lite-single.js
           test -s dist/stockfish-19-lite-single.wasm
+          test -s dist/fairy/stockfish.js
+          test -s dist/fairy/stockfish.wasm
+          test -s dist/fairy/stockfish.worker.js
+          test -s dist/fairy/Copying.txt
           grep -q '/chess-chaos/assets/' dist/index.html
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
