@@ -77,6 +77,7 @@ dictionaries.ru = {
 };
 for (const [code, entries] of Object.entries(extra)) Object.assign(dictionaries[code], entries);
 
+export function getText(key, code = getLanguage()) { return dictionaries[code]?.[key] || key; }
 export function getLanguage() {
   const saved = localStorage.getItem('cc-language');
   if (LANGUAGES.some(x => x.code === saved)) return saved;
