@@ -1,7 +1,7 @@
 import { Chess } from 'chess.js';
 
 const FILES = ['a', 'b', 'c', 'd', 'e'];
-const DATA_URL = 'https://raw.githubusercontent.com/lichess-org/chess-openings/master/';
+const DATA_URL = 'https://raw.githubusercontent.com/lichess-org/chess-openings/48a8c0e733facfdc9a3723fe882e51ec28014074/';
 let bookPromise;
 
 const positionKey = fen => String(fen || '').split(' ').slice(0, 4).join(' ');
