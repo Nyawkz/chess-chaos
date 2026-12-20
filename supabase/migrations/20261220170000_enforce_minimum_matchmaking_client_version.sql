@@ -44,7 +44,7 @@ begin
 
   if v_minimum_version is null
      or p_client_version is null
-     or p_client_version !~ '^[0-9]+(\\.[0-9]+){2}
+     or p_client_version !~ '^[0-9]+(\.[0-9]+){2}
     raise exception using
       errcode = 'P0001',
       message = 'UPDATE_REQUIRED',
