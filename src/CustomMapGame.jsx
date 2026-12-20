@@ -32,7 +32,7 @@ function attacked(board,target,color,w,h){
 function pseudo(board,from,w,h){
  const p=board[from];if(!p)return[];
  const [x,y]=coords(from,w),out=[];
- const types=p.type==='c'?['k',...(p.abilities||[])]:[p.type];
+ const types=p.type==='c'?['k',...(p.abilities||[])]:p.type==='t'?['k']:[p.type];
  const add=(xx,yy,allowOwn=false)=>{if(xx<0||xx>=w||yy<0||yy>=h)return false;const to=square(xx,yy,w),q=board[to];if(!q){out.push(to);return true}if((q.color!==p.color&&q.type!=='k'&&q.type!=='c')||(allowOwn&&q.color===p.color&&q.type!=='k'&&q.type!=='c'))out.push(to);return false};
  if(types.includes('p')){
   const d=p.color==='w'?1:-1;
@@ -55,7 +55,7 @@ function allMoves(board,color,w,h){
 }
 function apply(board,move,w,h){
  const next=clone(board),p=next[move.from],captured=next[move.to];delete next[move.from];const rank=coords(move.to,w)[1];
- const abilities=p.type==='c'&&captured?[...new Set([...(p.abilities||[]),captured.type,...(captured.abilities||[])].filter(t=>['p','n','b','r','q'].includes(t)))]:p.abilities;
+ const abilities=p.type==='c'&&captured?[...new Set([...(p.abilities||[]),captured.type,...(captured.abilities||[])].filter(t=>['p','n','b','r','q','t'].includes(t)))]:p.abilities;
  next[move.to]={...p,...(p.type==='p'&&((p.color==='w'&&rank===h-1)||(p.color==='b'&&rank===0)?{type:'q'}:{}) ),...(p.type==='c'?{abilities}:{})};return next;
 }
 function evaluate(board,color,w,h){
@@ -69,7 +69,7 @@ function chooseAiMove(board,color,w,h,level){
  const search=(pos,turn,d,alpha,beta)=>{
   if(Date.now()>deadline)throw Error('timeout');
   const next=allMoves(pos,turn,w,h);
-  if(!next.length){const king=Object.entries(pos).some(([,p])=>p.color===turn&&(p.type==='k'||p.type==='c'));return king&&attacked(pos,Object.entries(pos).find(([,p])=>p.color===turn&&p.type==='k')?.[0]||'',turn==='w'?'b':'w',w,h)?-50000-d*10:0}
+  if(!next.length){const king=Object.entries(pos).some(([,p])=>p.color===turn&&(p.type==='k'||p.type==='c'));return king&&attacked(pos,Object.entries(pos).find(([,p])=>p.color===turn&&(p.type==='k'||p.type==='c'))?.[0]||'',turn==='w'?'b':'w',w,h)?-50000-d*10:0}
   if(d===0)return evaluate(pos,color,w,h);
   next.sort((a,b)=>(b.capture?VALUE[pos[b.to]?.type]||100:0)-(a.capture?VALUE[pos[a.to]?.type]||100:0));
   const maximizing=turn===color;let value=maximizing?-Infinity:Infinity;
@@ -85,7 +85,7 @@ export default function CustomMapGame({map,mode='bot',side='w',level='5',engine=
  const timer=useRef(null),legal=useMemo(()=>selected?legalMoves(board,selected,w,h):[],[selected,board,w,h]);
  const moves=useMemo(()=>allMoves(board,turn,w,h),[board,turn,w,h]),check=useMemo(()=>{const king=Object.entries(board).find(([,p])=>p.color===turn&&(p.type==='k'||p.type==='c'))?.[0];return !!king&&attacked(board,king,turn==='w'?'b':'w',w,h)},[board,turn,w,h]);
  const ended=moves.length===0,winner=ended?(check?(turn==='w'?'Чёрные победили':'Белые победили'):'Ничья'):null;
- const teleSquare=Object.entries(board).find(([,p])=>p.color===turn&&p.type==='t')?.[0];
+ const teleSquare=Object.entries(board).find(([,p])=>p.color===turn&&(p.type==='t'||(p.type==='c'&&(p.abilities||[]).includes('t'))))?.[0];
  const inTeleRange=s=>{if(!teleSquare)return false;const [ax,ay]=coords(teleSquare,w),[bx,by]=coords(s,w);return Math.max(Math.abs(ax-bx),Math.abs(ay-by))<=2};
  const filesView=flipped?[...fs].reverse():fs,ranksView=flipped?[...ranks].reverse():ranks;
  useEffect(()=>{
