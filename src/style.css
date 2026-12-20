@@ -507,3 +507,15 @@
   .topbar .brand-mark,.game-topbar .brand-mark{width:29px;height:29px;font-size:19px}
   .topbar .auth-button,.game-topbar .auth-button{padding-inline:7px;font-size:7px}
 }
+
+
+/* New Chess Chaos pieces */
+.map-piece-picker button{min-width:0}
+.map-piece-picker button small{line-height:1.25;text-align:center}
+.custom-tele-controls{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:4px 0}
+.custom-tele-controls button{min-height:34px;padding:0 13px;border:1px solid #536b3e;border-radius:6px;background:#1c291b;color:#c9e8a7;font:800 9px ui-monospace,monospace;letter-spacing:.5px}
+.custom-tele-controls button.active{background:#c9e8a7;color:#172016;border-color:#c9e8a7}
+.custom-tele-controls button:disabled{opacity:.45}
+.custom-tele-controls span{color:#9eaf96;font-size:10px}
+.custom-square .tele-target{position:absolute;inset:8%;z-index:2;border:2px solid #f3c76a;border-radius:50%;pointer-events:none}
+.custom-square .tele-destination{position:absolute;inset:25%;z-index:2;border:2px dashed #bce78b;border-radius:50%;pointer-events:none}
