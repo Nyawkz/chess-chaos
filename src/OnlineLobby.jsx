@@ -126,8 +126,8 @@ function OnlineMatch({ gameId, onBack, spectator=false }) {
 
   useEffect(()=>{
     if(!game||game.status!=='active'||spectator||timeoutSent.current)return;
-    const mine= isWhite?whiteClock:isBlack?blackClock:null;
-    if(mine===null||mine>0)return;
+    const activeClock=chess.turn()==='w'?whiteClock:blackClock;
+    if(!isWhite&&!isBlack||activeClock>0)return;
     timeoutSent.current=true;
     supabase.functions.invoke('online-move',{body:{action:'timeout',gameId}}).then(({error:e})=>{
       if(e)setError(e.message);
@@ -292,8 +292,17 @@ export default function OnlineLobby({onBack,onRequestUpdate,savedMaps:mapsProp=[
       supabase.from('online_games').select('*').eq('is_custom',true).eq('status','waiting').eq('is_public',true).order('created_at',{ascending:false}).limit(40),
       supabase.from('online_games').select('*').eq('status','active').eq('is_public',true).order('created_at',{ascending:false}).limit(40)
     ]);
-    if(custom.data)setCustomGames(custom.data);
-    if(live.data)setLiveGames(live.data);
+    const all=[...(custom.data||[]),...(live.data||[])];
+    const ids=[...new Set(all.map(g=>g.white_id).filter(Boolean))];
+    const [profilesResult,ratingsResult]=ids.length?await Promise.all([
+      supabase.from('profiles').select('id,username').in('id',ids),
+      supabase.from('player_ratings').select('user_id,bullet,blitz,rapid').in('user_id',ids)
+    ]):[{data:[]},{data:[]}];
+    const names=Object.fromEntries((profilesResult.data||[]).map(p=>[p.id,p.username]));
+    const ratingRows=Object.fromEntries((ratingsResult.data||[]).map(p=>[p.user_id,p]));
+    const decorate=g=>({...g,creator_name:g.white_is_anonymous?'Anon':names[g.white_id]||'Игрок',creator_rating:g.white_is_anonymous?null:ratingRows[g.white_id]?.[g.speed]??null});
+    if(custom.data)setCustomGames(custom.data.map(decorate));
+    if(live.data)setLiveGames(live.data.map(decorate));
   }
   useEffect(()=>{if(access!=='ready')return;refreshGames();const id=setInterval(refreshGames,10000);return()=>clearInterval(id)},[access]);
   const filteredGames=customGames.filter(g=>(filterSpeed==='all'||g.speed===filterSpeed)&&(filterTime==='all'||g.time_control===filterTime)&&(filterPassword==='all'||(filterPassword==='protected'?!!g.password_digest:!g.password_digest)));
@@ -361,10 +370,11 @@ export default function OnlineLobby({onBack,onRequestUpdate,savedMaps:mapsProp=[
         <div className="online-rule-note">Дополнительные правила появятся здесь. Сейчас используются стандартные шахматные правила.</div>
         <button className="online-primary" onClick={createCustom} disabled={busy}>{busy?'СОЗДАЁМ…':'СОЗДАТЬ ПАРТИЮ'}</button>
       </div>:<><div className="online-filters"><select value={filterSpeed} onChange={e=>setFilterSpeed(e.target.value)}><option value="all">Любой режим</option>{Object.keys(CONTROLS).map(k=><option key={k} value={k}>{LABELS[k]}</option>)}</select><select value={filterTime} onChange={e=>setFilterTime(e.target.value)}><option value="all">Любое время</option>{Object.values(CONTROLS).flat().map(t=><option key={t}>{t}</option>)}</select><select value={filterPassword} onChange={e=>setFilterPassword(e.target.value)}><option value="all">Любой доступ</option><option value="open">Без пароля</option><option value="protected">С паролем</option></select></div>
-        <div className="online-game-list">{filteredGames.length?filteredGames.map(g=><button key={g.id} className="online-game-card" onClick={()=>setSelectedGame(g)}><b>{g.board_name}</b><span>{LABELS[g.speed]} · {g.time_control} · {g.board_width}×{g.board_height}</span><small>{g.rated?'РЕЙТИНГОВАЯ':'ДРУЖЕСКАЯ'} {g.password_digest?' · 🔒 ПАРОЛЬ':''}</small></button>):<div className="online-empty">Пока нет ожидающих партий.</div>}</div></>}
+        <div className="online-game-list">{filteredGames.length?filteredGames.map(g=><button key={g.id} className="online-game-card" onClick={()=>setSelectedGame(g)}><b>{g.board_name}</b><span>{g.creator_name||'Игрок'} · {g.creator_rating===null?'без ELO':g.creator_rating+' ELO'}</span><span>{LABELS[g.speed]} · {g.time_control} · {g.board_width}×{g.board_height}</span><small>{g.rated?'РЕЙТИНГОВАЯ':'ДРУЖЕСКАЯ'} {g.has_password?' · 🔒 ПАРОЛЬ':''}</small></button>):<div className="online-empty">Пока нет ожидающих партий.</div>}</div></>}
       {selectedGame&&!selectedGame.create&&<div className="online-preview">
-        <button className="online-close" onClick={()=>setSelectedGame(null)}><X size={15}/></button><b>{selectedGame.board_name}</b><p>{selectedGame.board_width}×{selectedGame.board_height} · {LABELS[selectedGame.speed]} · {selectedGame.time_control}</p><small>{selectedGame.rated?'Рейтинговая партия':'Дружеская партия'} · {selectedGame.password_digest?'Защищена паролем':'Без пароля'}</small>
-        {selectedGame.password_digest&&<input type="password" value={joinPassword} onChange={e=>setJoinPassword(e.target.value)} placeholder="Пароль партии"/>}
+        <button className="online-close" onClick={()=>setSelectedGame(null)}><X size={15}/></button><b>{selectedGame.board_name}</b><p>{selectedGame.creator_name||'Игрок'} · {selectedGame.creator_rating===null?'без ELO':selectedGame.creator_rating+' ELO'}</p><p>{selectedGame.board_width}×{selectedGame.board_height} · {LABELS[selectedGame.speed]} · {selectedGame.time_control}</p><small>{selectedGame.rated?'Рейтинговая партия':'Дружеская партия'} · {selectedGame.has_password?'Защищена паролем':'Без пароля'}</small>
+        {selectedGame.map_data?.board&&<div className="online-preview-board">{Array.from({length:8},(_,ri)=>Array.from({length:8},(_,fi)=>{const square=String.fromCharCode(97+fi)+(8-ri),piece=selectedGame.map_data.board[square];return <span key={square} className={(ri+fi)%2?'dark':'light'}>{piece&&<PieceIcon color={piece.color} type={piece.type} size="85%"/>}</span>}))}</div>}
+        {selectedGame.has_password&&<input type="password" value={joinPassword} onChange={e=>setJoinPassword(e.target.value)} placeholder="Пароль партии"/>}
         <button className="online-primary" onClick={()=>joinCustom(selectedGame)} disabled={busy}>{busy?'ПОДКЛЮЧАЕМСЯ…':'ПРИНЯТЬ ПАРТИЮ'}</button>
       </div>}
     </div>}
