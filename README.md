@@ -116,10 +116,17 @@ Versions follow Semantic Versioning where practical. The authoritative app versi
 
 ## Changelog
 
+### 0.1.18
+
+- Restored custom-game rewind and replay controls, including one-ply back/forward navigation and turn undo.
+- Separated the telekinetic's normal 3×3 king-like movement from its 5×5 telekinesis range.
+- Friendly pieces in telekinetic range are selected directly for repositioning; the eat/telekinesis choice is reserved for enemy pieces.
+- Telekinetically moved pawns now prompt for promotion; the player can choose queen, rook, bishop, or knight.
+
 ### 0.1.17
 
-- Telekinetic pieces now use a 3×3 targeting zone; selecting one reveals blue markers only for that selected telekinetic.
-- Selecting a target opens a contextual choice between telekinesis and a normal capture, when legal.
+- Telekinetic pieces use a 3×3 normal-movement zone and a 5×5 telekinesis zone.
+- Selecting an enemy target opens a contextual choice between telekinesis and a normal capture, when legal.
 - Telekinesis can move its own source piece, but cannot move another telekinetic; it can move friendly or enemy pieces.
 - Telekinesis starts discharged and recharges over two of that side's turns.
 - Chaos AI now considers cannibal self-captures and telekinetic repositioning in its move search.
