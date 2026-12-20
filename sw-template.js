@@ -64,15 +64,22 @@ self.addEventListener('fetch',event=>{
  }
  event.respondWith((async()=>{
   const cache=await caches.open(CACHE);
+  const isDocument=event.request.mode==='navigate'||url.pathname===new URL('index.html',self.registration.scope).pathname;
+  if(isDocument){
+   try{
+    const response=await fetch(new Request(event.request,{cache:'no-store'}));
+    if(response.ok)await cache.put(new URL('index.html',self.registration.scope).href,response.clone());
+    return response;
+   }catch(error){
+    return (await cache.match(new URL('index.html',self.registration.scope).href))||Response.error();
+   }
+  }
   const cached=await cache.match(event.request);
   if(cached)return cached;
   try{
    const response=await fetch(event.request);
    if(response.ok&&response.type==='basic')await cache.put(event.request,response.clone());
    return response;
-  }catch(error){
-   if(event.request.mode==='navigate')return (await cache.match(new URL('index.html',self.registration.scope).href))||Response.error();
-   return Response.error();
-  }
+  }catch(error){return Response.error();}
  })());
 });
