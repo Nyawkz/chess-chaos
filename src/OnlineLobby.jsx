@@ -276,6 +276,8 @@ export default function OnlineLobby({onBack,onRequestUpdate,savedMaps:mapsProp=[
   const [filterSpeed,setFilterSpeed]=useState('all');
   const [filterTime,setFilterTime]=useState('all');
   const [filterPassword,setFilterPassword]=useState('all');
+  const [searchTerm,setSearchTerm]=useState('');
+  const [filterRules,setFilterRules]=useState('all');
   const [user,setUser]=useState(null);
 
   useEffect(()=>{
@@ -292,7 +294,6 @@ export default function OnlineLobby({onBack,onRequestUpdate,savedMaps:mapsProp=[
         const parts=v=>String(v||'0').split('.').map(Number);
         const compare=(a,b)=>{for(let i=0;i<Math.max(parts(a).length,parts(b).length);i++){const d=(parts(a)[i]||0)-(parts(b)[i]||0);if(d)return d}return 0};
         if(compare(local,remote.version)<0)setAccess('outdated');
-        else if(compare(local,remote.version)>0)setAccess('outdated');
         else setAccess('ready');
       }catch(e){if(alive)setAccess(navigator.onLine?'error':'offline')}
     };
@@ -363,7 +364,7 @@ export default function OnlineLobby({onBack,onRequestUpdate,savedMaps:mapsProp=[
     if(live.data)setLiveGames(live.data.map(decorate));
   }
   useEffect(()=>{if(access!=='ready')return;refreshGames();const id=setInterval(refreshGames,10000);return()=>clearInterval(id)},[access]);
-  const filteredGames=customGames.filter(g=>(filterSpeed==='all'||g.speed===filterSpeed)&&(filterTime==='all'||g.time_control===filterTime)&&(filterPassword==='all'||(filterPassword==='protected'?!!g.has_password:!g.has_password)));
+  const filteredGames=customGames.filter(g=>(filterSpeed==='all'||g.speed===filterSpeed)&&(filterTime==='all'||g.time_control===filterTime)&&(filterPassword==='all'||(filterPassword==='protected'?!!g.has_password:!g.has_password))&&(filterRules==='all'||!Object.keys(g.special_rules||{}).length)&&(!searchTerm||String(g.board_name||'').toLowerCase().includes(searchTerm.toLowerCase())||String(g.creator_name||'').toLowerCase().includes(searchTerm.toLowerCase())));
   const mapList=[CLASSIC_MAP,...savedMaps];
   const chosenMap=mapList.find(m=>m.id===mapId)||CLASSIC_MAP;
   async function createCustom(){
@@ -429,10 +430,10 @@ export default function OnlineLobby({onBack,onRequestUpdate,savedMaps:mapsProp=[
         <label>ПАРОЛЬ ДЛЯ ДРУГА<input type="password" value={password} onChange={e=>setPassword(e.target.value)} maxLength={64} placeholder="Необязательно"/></label>
         <div className="online-rule-note">Дополнительные правила появятся здесь. Сейчас используются стандартные шахматные правила.</div>
         <button className="online-primary" onClick={createCustom} disabled={busy}>{busy?'СОЗДАЁМ…':'СОЗДАТЬ ПАРТИЮ'}</button>
-      </div>:<><div className="online-filters"><select value={filterSpeed} onChange={e=>setFilterSpeed(e.target.value)}><option value="all">Любой режим</option>{Object.keys(CONTROLS).map(k=><option key={k} value={k}>{LABELS[k]}</option>)}</select><select value={filterTime} onChange={e=>setFilterTime(e.target.value)}><option value="all">Любое время</option>{Object.values(CONTROLS).flat().map(t=><option key={t}>{t}</option>)}</select><select value={filterPassword} onChange={e=>setFilterPassword(e.target.value)}><option value="all">Любой доступ</option><option value="open">Без пароля</option><option value="protected">С паролем</option></select></div>
-        <div className="online-game-list">{filteredGames.length?filteredGames.map(g=><button key={g.id} className="online-game-card" onClick={()=>setSelectedGame(g)}><b>{g.board_name}</b><span>{g.creator_name||'Игрок'} · {g.creator_rating===null?'без ELO':g.creator_rating+' ELO'}</span><span>{LABELS[g.speed]} · {g.time_control} · {g.board_width}×{g.board_height}</span><small>{g.rated?'РЕЙТИНГОВАЯ':'ДРУЖЕСКАЯ'} {g.has_password?' · 🔒 ПАРОЛЬ':''}</small></button>):<div className="online-empty">Пока нет ожидающих партий.</div>}</div></>}
+      </div>:<><div className="online-search-bar"><Search size={14}/><input value={searchTerm} onChange={e=>setSearchTerm(e.target.value)} placeholder="Название карты или никнейм"/></div><div className="online-filters"><select value={filterSpeed} onChange={e=>setFilterSpeed(e.target.value)}><option value="all">Любой режим</option>{Object.keys(CONTROLS).map(k=><option key={k} value={k}>{LABELS[k]}</option>)}</select><select value={filterTime} onChange={e=>setFilterTime(e.target.value)}><option value="all">Любое время</option>{Object.values(CONTROLS).flat().map(t=><option key={t}>{t}</option>)}</select><select value={filterPassword} onChange={e=>setFilterPassword(e.target.value)}><option value="all">Любой доступ</option><option value="open">Без пароля</option><option value="protected">С паролем</option></select><select value={filterRules} onChange={e=>setFilterRules(e.target.value)}><option value="all">Любые правила</option><option value="standard">Без доп. правил</option></select></div>
+        <div className="online-game-list">{filteredGames.length?filteredGames.map(g=><button key={g.id} className="online-game-card" onClick={()=>setSelectedGame(g)}><b>{g.board_name}</b><span>{g.creator_name||'Игрок'} · {g.rated?(g.creator_rating===null?'без ELO':g.creator_rating+' ELO'):'дружеская'}</span><span>{LABELS[g.speed]} · {g.time_control} · {g.board_width}×{g.board_height}</span><small>{g.rated?'РЕЙТИНГОВАЯ':'ДРУЖЕСКАЯ'} {g.has_password?' · 🔒 ПАРОЛЬ':''}</small></button>):<div className="online-empty">Пока нет ожидающих партий.</div>}</div></>}
       {selectedGame&&!selectedGame.create&&<div className="online-preview">
-        <button className="online-close" onClick={()=>setSelectedGame(null)}><X size={15}/></button><b>{selectedGame.board_name}</b><p>{selectedGame.creator_name||'Игрок'} · {selectedGame.creator_rating===null?'без ELO':selectedGame.creator_rating+' ELO'}</p><p>{selectedGame.board_width}×{selectedGame.board_height} · {LABELS[selectedGame.speed]} · {selectedGame.time_control}</p><small>{selectedGame.rated?'Рейтинговая партия':'Дружеская партия'} · {selectedGame.has_password?'Защищена паролем':'Без пароля'}</small>
+        <button className="online-close" onClick={()=>setSelectedGame(null)}><X size={15}/></button><b>{selectedGame.board_name}</b><p>{selectedGame.creator_name||'Игрок'} · {selectedGame.rated?(selectedGame.creator_rating===null?'без ELO':selectedGame.creator_rating+' ELO'):'дружеская'}</p><p>{selectedGame.board_width}×{selectedGame.board_height} · {LABELS[selectedGame.speed]} · {selectedGame.time_control}</p><small>{selectedGame.rated?'Рейтинговая партия':'Дружеская партия'} · {selectedGame.has_password?'Защищена паролем':'Без пароля'}</small><small>Правила: {Object.keys(selectedGame.special_rules||{}).length?'Дополнительные правила':'стандартные шахматы'}</small>
         {selectedGame.map_data?.board&&<div className="online-preview-board">{Array.from({length:8},(_,ri)=>Array.from({length:8},(_,fi)=>{const square=String.fromCharCode(97+fi)+(8-ri),piece=selectedGame.map_data.board[square];return <span key={square} className={(ri+fi)%2?'dark':'light'}>{piece&&<PieceIcon color={piece.color} type={piece.type} size="85%"/>}</span>}))}</div>}
         {selectedGame.has_password&&<input type="password" value={joinPassword} onChange={e=>setJoinPassword(e.target.value)} placeholder="Пароль партии"/>}
         <button className="online-primary" onClick={()=>joinCustom(selectedGame)} disabled={busy}>{busy?'ПОДКЛЮЧАЕМСЯ…':'ПРИНЯТЬ ПАРТИЮ'}</button>
