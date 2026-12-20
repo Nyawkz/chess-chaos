@@ -9,7 +9,7 @@ import { ArrowLeft, Search, Eye, Swords, Trophy, Clock3, LockKeyhole, X, Flag, M
 const CONTROLS = {
   bullet: ['1+0','1+1','2+0'],
   blitz: ['3+0','5+0','5+5'],
-  rapid: ['10+0','10+1','15+0'],
+  rapid: ['10+0','10+10','15+0'],
 };
 const LABELS = { bullet: 'ПУЛЯ', blitz: 'БЛИЦ', rapid: 'РАПИД' };
 const timeLabel = value => String(value||'').endsWith('+0') ? String(value).slice(0,-2) : value;
@@ -240,7 +240,7 @@ function OnlineMatch({ gameId, onBack, spectator=false }) {
   const legal=selected?chess.moves({square:selected,verbose:true}).map(m=>m.to):[];
   const myRating=ratings[user?.id]?.[speedKey];
   return <section className="online-match">
-    <div className="online-match-head"><button className="online-back" onClick={onBack}><ArrowLeft size={16}/> НАЗАД</button><span>{game.is_custom?game.board_name:'КЛАССИЧЕСКАЯ ПАРТИЯ'} · {timeLabel(game.time_control)}</span><span className={'online-live-state '+game.status}>{game.status==='active'?'LIVE':game.status==='finished'?'ЗАВЕРШЕНА':'ОЖИДАНИЕ'}</span></div>
+    <div className="online-match-head"><button className="online-back" onClick={()=>sectionOpen?setSectionOpen(false):onBack()}><ArrowLeft size={16}/> {sectionOpen?'РАЗДЕЛЫ':'НАЗАД'}</button><span>{game.is_custom?game.board_name:'КЛАССИЧЕСКАЯ ПАРТИЯ'} · {timeLabel(game.time_control)}</span><span className={'online-live-state '+game.status}>{game.status==='active'?'LIVE':game.status==='finished'?'ЗАВЕРШЕНА':'ОЖИДАНИЕ'}</span></div>
     <div className="online-players">
       {(orientation==='white'?['black','white']:['white','black']).map(color=>{
         const id=color==='white'?game.white_id:game.black_id,anonymous=color==='white'?game.white_is_anonymous:game.black_is_anonymous;
@@ -270,6 +270,7 @@ function OnlineMatch({ gameId, onBack, spectator=false }) {
 
 export default function OnlineLobby({onBack,onRequestUpdate,savedMaps:mapsProp=[]}) {
   const [tab,setTab]=useState('random');
+  const [sectionOpen,setSectionOpen]=useState(false);
   const [speed,setSpeed]=useState('blitz');
   const [timeControl,setTimeControl]=useState('5+0');
   const [queueing,setQueueing]=useState(false);
@@ -426,20 +427,23 @@ export default function OnlineLobby({onBack,onRequestUpdate,savedMaps:mapsProp=[
 
   return <main className="app-shell"><section className="online-screen">
     <header className="online-header"><button className="online-back" onClick={onBack}><ArrowLeft size={16}/> НАЗАД</button><div><b>CHESS CHAOS / ONLINE</b><small>СЕТЕВАЯ ИГРА</small></div><span className="online-version">v{remoteVersion}</span><AuthControls/></header>
-    <nav className="online-tabs">
-      <button className={tab==='random'?'active':''} onClick={()=>setTab('random')}><Search/>СЛУЧАЙНО</button>
-      <button className={tab==='custom'?'active':''} onClick={()=>{setTab('custom');refreshGames()}}><Swords/>ЗАОЧНЫЕ</button>
-      <button className={tab==='spectate'?'active':''} onClick={()=>{setTab('spectate');refreshGames()}}><Eye/>ПРОСМОТР</button>
-      <button className={tab==='tournaments'?'active':''} onClick={()=>setTab('tournaments')}><Trophy/>ТУРНИРЫ</button>
-    </nav>
-    {tab==='random'&&<div className="online-panel">
+    {!sectionOpen?<div className="online-section-picker">
+      <div className="online-section-kicker">01 / ONLINE</div><h2>Выбери раздел.</h2><p>Сначала выбери формат сетевой игры.</p>
+      <div className="online-section-cards">
+        <button className={tab==='random'?'selected':''} onClick={()=>setTab('random')}><Search/><span><b>СЛУЧАЙНЫЕ</b><small>Быстрый подбор соперника и классические шахматы.</small></span><i>01</i></button>
+        <button className={tab==='custom'?'selected':''} onClick={()=>{setTab('custom');refreshGames()}}><Swords/><span><b>НАСТРАИВАЕМЫЕ</b><small>Создавай свои партии или присоединяйся к чужим.</small></span><i>02</i></button>
+        <button className={tab==='spectate'?'selected':''} onClick={()=>{setTab('spectate');refreshGames()}}><Eye/><span><b>ПРОСМОТР</b><small>Наблюдай за активными онлайн-партиями.</small></span><i>03</i></button>
+        <button className={tab==='tournaments'?'selected':''} onClick={()=>setTab('tournaments')}><Trophy/><span><b>ТУРНИРЫ</b><small>Сетки и соревнования — скоро.</small></span><i>04</i></button>
+      </div>
+      <button className="online-primary" onClick={()=>setSectionOpen(true)}>ПРОДОЛЖИТЬ <ArrowLeft size={16}/></button>
+    </div>:<div className="online-section-nav"><button onClick={()=>setSectionOpen(false)}><ArrowLeft size={14}/> ВСЕ РАЗДЕЛЫ</button><span>{({random:'СЛУЧАЙНЫЕ',custom:'НАСТРАИВАЕМЫЕ',spectate:'ПРОСМОТР',tournaments:'ТУРНИРЫ'})[tab]}</span></div>}
+    {sectionOpen&&tab==='random'&&<div className="online-panel">
       <div className="online-section-kicker">01 / MATCHMAKING</div><h2>Найди соперника.</h2><p>Классические шахматы. Стороны определяются случайно.</p>
-      <div className="online-speed-row">{Object.keys(CONTROLS).map(key=><button key={key} className={speed===key?'active':''} onClick={()=>{setSpeed(key);setTimeControl(CONTROLS[key][0])}}>{LABELS[key]}</button>)}</div>
-      <div className="online-time-grid">{CONTROLS[speed].map(t=><button key={t} className={timeControl===t?'active':''} onClick={()=>setTimeControl(t)}><Clock3 size={15}/><b>{timeLabel(t)}</b></button>)}</div>
+      <div className="online-time-groups">{Object.keys(CONTROLS).map(key=><div className="online-time-group" key={key}><div className="online-time-title">{LABELS[key]}</div><div className="online-time-grid">{CONTROLS[key].map(t=><button key={t} className={timeControl===t?'active':''} onClick={()=>{setSpeed(key);setTimeControl(t)}}><Clock3 size={15}/><b>{timeLabel(t)}</b></button>)}</div></div>)}</div>
       <div className="online-rating-note"><span>РЕЙТИНГ</span><b>{user?.is_anonymous?'Без рейтинга':user?'Учитывается':'После входа в аккаунт'}</b><small>Гости играют примерно в диапазоне 300–600 ELO.</small></div>
       {queueing?<div className="online-searching"><i/><b>ИЩЕМ СОПЕРНИКА</b><small>{LABELS[speed]} · {timeControl}</small><button onClick={cancelSearch}>ОТМЕНИТЬ ПОИСК</button></div>:<button className="online-primary" disabled={busy} onClick={findOpponent}>{busy?'ПОДКЛЮЧАЕМСЯ…':'НАЙТИ СОПЕРНИКА'} <Search size={16}/></button>}
     </div>}
-    {tab==='custom'&&<div className="online-panel online-custom-panel">
+    {sectionOpen&&tab==='custom'&&<div className="online-panel online-custom-panel">
       <div className="online-section-kicker">02 / CUSTOM MATCHES</div><h2>Заочные партии.</h2>
       <div className="online-subtabs"><button className={!selectedGame?'active':''} onClick={()=>setSelectedGame(null)}>НАЙТИ</button><button onClick={()=>setSelectedGame({create:true})}>СОЗДАТЬ</button></div>
       {selectedGame?.create?<div className="online-create-form">
@@ -458,8 +462,8 @@ export default function OnlineLobby({onBack,onRequestUpdate,savedMaps:mapsProp=[
         <button className="online-primary" onClick={()=>joinCustom(selectedGame)} disabled={busy}>{busy?'ПОДКЛЮЧАЕМСЯ…':'ПРИНЯТЬ ПАРТИЮ'}</button>
       </div>}
     </div>}
-    {tab==='spectate'&&<div className="online-panel"><div className="online-section-kicker">03 / LIVE GAMES</div><h2>Смотри партии.</h2><div className="online-game-list">{liveGames.length?liveGames.slice(0,5).map(g=><button key={g.id} className="online-game-card" onClick={()=>openSpectator(g)}><b>{g.white_name||'Игрок'} VS {g.black_name||'Игрок'}</b><span>{g.rated?`${g.white_rating??'—'} / ${g.black_rating??'—'} ELO`:'ДРУЖЕСКАЯ'}</span><span>{g.board_name||'Классическая'} · {g.speed.toUpperCase()} · {timeLabel(g.time_control)} · {g.is_custom?'ПОЛЬЗОВАТЕЛЬСКАЯ КАРТА '+g.board_width+'×'+g.board_height:'КЛАССИКА'}</span><small>{g.rated?'РЕЙТИНГОВАЯ':'ДРУЖЕСКАЯ'} · LIVE</small></button>):<div className="online-empty">Сейчас нет публичных активных партий.</div>}</div></div>}
-    {tab==='tournaments'&&<div className="online-panel online-coming"><Trophy size={38}/><div className="online-section-kicker">04 / COMPETITIVE</div><h2>Турниры.</h2><p>Раздел в разработке. Здесь появятся сетки, расписание и таблицы лидеров.</p><span>COMING SOON</span></div>}
+    {sectionOpen&&tab==='spectate'&&<div className="online-panel"><div className="online-section-kicker">03 / LIVE GAMES</div><h2>Смотри партии.</h2><div className="online-game-list">{liveGames.length?liveGames.slice(0,5).map(g=><button key={g.id} className="online-game-card" onClick={()=>openSpectator(g)}><b>{g.white_name||'Игрок'} VS {g.black_name||'Игрок'}</b><span>{g.rated?`${g.white_rating??'—'} / ${g.black_rating??'—'} ELO`:'ДРУЖЕСКАЯ'}</span><span>{g.board_name||'Классическая'} · {g.speed.toUpperCase()} · {timeLabel(g.time_control)} · {g.is_custom?'ПОЛЬЗОВАТЕЛЬСКАЯ КАРТА '+g.board_width+'×'+g.board_height:'КЛАССИКА'}</span><small>{g.rated?'РЕЙТИНГОВАЯ':'ДРУЖЕСКАЯ'} · LIVE</small></button>):<div className="online-empty">Сейчас нет публичных активных партий.</div>}</div></div>}
+    {sectionOpen&&tab==='tournaments'&&<div className="online-panel online-coming"><Trophy size={38}/><div className="online-section-kicker">04 / COMPETITIVE</div><h2>Турниры.</h2><p>Раздел в разработке. Здесь появятся сетки, расписание и таблицы лидеров.</p><span>COMING SOON</span></div>}
     {error&&<div className="online-error">{error}</div>}
     <footer className="online-footer">ГОСТЬ ИГРАЕТ КАК ANON · РЕЙТИНГ ДОСТУПЕН ПОСЛЕ РЕГИСТРАЦИИ</footer>
   </section></main>;
