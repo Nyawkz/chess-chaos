@@ -5,6 +5,7 @@ import PieceIcon from './PieceIcon.jsx';
 import AuthControls from './AuthControls.jsx';
 import { readSavedMaps } from './mapSecurity.js';
 import { ArrowLeft, Search, Eye, Swords, Trophy, Clock3, LockKeyhole, X, Flag, MessageCircle, RefreshCw, ArrowRight } from 'lucide-react';
+import packageInfo from '../package.json';
 
 const CONTROLS = {
   bullet: ['1+0','1+1','2+0'],
@@ -13,7 +14,8 @@ const CONTROLS = {
 };
 const LABELS = { bullet: 'ПУЛЯ', blitz: 'БЛИЦ', rapid: 'РАПИД' };
 const timeLabel = value => String(value||'').endsWith('+0') ? String(value).slice(0,-2) : value;
-const APP_VERSION = '0.1.8';
+const APP_VERSION = packageInfo.version;
+const compareVersions = (a,b) => { const left=String(a||'0').split('.').map(Number), right=String(b||'0').split('.').map(Number); for(let i=0;i<Math.max(left.length,right.length);i++){const delta=(left[i]||0)-(right[i]||0);if(delta)return delta} return 0; };
 const CLASSIC_MAP = {
   id: 'classic', name: 'Классическая', width: 8, height: 8,
   board: Object.fromEntries(
@@ -317,9 +319,7 @@ export default function OnlineLobby({onBack,onRequestUpdate,savedMaps:mapsProp=[
         const remote=await response.json();
         if(!alive)return;
         setRemoteVersion(remote.version||'');
-        const parts=v=>String(v||'0').split('.').map(Number);
-        const compare=(a,b)=>{for(let i=0;i<Math.max(parts(a).length,parts(b).length);i++){const d=(parts(a)[i]||0)-(parts(b)[i]||0);if(d)return d}return 0};
-        if(compare(local,remote.version)<0)setAccess('outdated');
+        if(compareVersions(local,remote.version)<0)setAccess('outdated');
         else setAccess('ready');
       }catch(e){if(alive)setAccess(navigator.onLine?'error':'offline')}
     };
@@ -335,6 +335,20 @@ export default function OnlineLobby({onBack,onRequestUpdate,savedMaps:mapsProp=[
     return()=>subscription.unsubscribe();
   },[]);
 
+  async function verifyLatestBuild(){
+    if(!navigator.onLine){setAccess('offline');throw new Error('Для сетевой игры требуется подключение к интернету.');}
+    const local=await getLocalWorkerVersion();
+    const response=await fetch(import.meta.env.BASE_URL+'version.json?matchmaking-check='+Date.now(),{cache:'no-store'});
+    if(!response.ok)throw new Error('Не удалось проверить версию игры. Попробуйте ещё раз.');
+    const remote=await response.json();
+    setRemoteVersion(remote.version||'');
+    if(compareVersions(local,remote.version)<0){
+      setAccess('outdated');
+      throw new Error('Установлена устаревшая версия. Обновите Chess Chaos перед поиском или созданием партии.');
+    }
+    setAccess('ready');
+  }
+
   async function ensureIdentity(){
     const {data:{session}}=await supabase.auth.getSession();
     if(session?.user){setUser(session.user);return session.user}
@@ -345,6 +359,7 @@ export default function OnlineLobby({onBack,onRequestUpdate,savedMaps:mapsProp=[
   async function findOpponent(){
     setBusy(true);setError('');
     try{
+      await verifyLatestBuild();
       await ensureIdentity();
       const {data,error:e}=await supabase.rpc('find_random_match',{p_speed:speed,p_time_control:timeControl});
       if(e)throw e;
@@ -401,6 +416,7 @@ export default function OnlineLobby({onBack,onRequestUpdate,savedMaps:mapsProp=[
   async function createCustom(){
     setBusy(true);setError('');
     try{
+      await verifyLatestBuild();
       if(chosenMap.width!==8||chosenMap.height!==8)throw new Error('Онлайн-движок пока поддерживает пользовательские карты 8×8. Карты другого размера можно будет добавить после подключения движка шахматных вариантов.');
       const kings=Object.values(chosenMap.board||{}).filter(p=>p.type==='k');
       if(kings.filter(p=>p.color==='w').length!==1||kings.filter(p=>p.color==='b').length!==1)throw new Error('На карте должен быть ровно один белый и один чёрный король.');
@@ -420,6 +436,7 @@ export default function OnlineLobby({onBack,onRequestUpdate,savedMaps:mapsProp=[
   async function joinCustom(g){
     setBusy(true);setError('');
     try{
+      await verifyLatestBuild();
       await ensureIdentity();
       const passwordDigest=await digest(joinPassword);
       const {data,error:e}=await supabase.rpc('join_custom_online_game',{p_game_id:g.id,p_password_digest:passwordDigest});
