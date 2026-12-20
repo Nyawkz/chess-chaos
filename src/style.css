@@ -406,3 +406,44 @@
 .online-time-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .online-panel{overflow-y:auto;overscroll-behavior:contain}
 @media(max-width:560px){.online-section-cards{grid-template-columns:1fr}.online-section-cards>button{min-height:72px}.online-section-picker{justify-content:flex-start}.online-time-groups{gap:9px}.online-time-grid button{min-height:44px}}
+
+
+/* Owner administration */
+.auth-admin-button{border-color:rgba(195,160,91,.55)!important;color:#e8c98d!important}
+.admin-screen{width:min(980px,100%);margin:0 auto;padding:24px 18px 48px;color:var(--text,#eee)}
+.admin-heading{margin:8px 0 22px}
+.admin-back{display:inline-flex;align-items:center;gap:7px;background:none;border:0;color:#aeb4c2;padding:8px 0;margin-bottom:16px;font:700 11px ui-monospace,monospace;letter-spacing:1px}
+.admin-eyebrow{display:flex;align-items:center;gap:7px;color:#d8b879;font:800 10px ui-monospace,monospace;letter-spacing:1.6px}
+.admin-heading h1{font-size:clamp(28px,6vw,42px);letter-spacing:-1.5px;margin:9px 0 5px}
+.admin-heading p,.admin-card p{color:#9ba2b2;font-size:13px;line-height:1.55}
+.admin-card{background:#11151d;border:1px solid #29303c;border-radius:16px;padding:17px;margin:12px 0;min-width:0}
+.admin-card-title{display:flex;align-items:center;gap:9px;font-weight:850;font-size:14px;margin-bottom:10px}
+.admin-card-title svg{width:17px;height:17px;color:#d8b879}
+.admin-status{margin-left:auto;font:800 9px ui-monospace,monospace;color:#9bcf91;letter-spacing:.7px}
+.admin-primary,.admin-secondary{border:1px solid #c5a36a;background:#c5a36a;color:#15130f;border-radius:9px;padding:11px 15px;font:900 10px ui-monospace,monospace;letter-spacing:1px;min-height:42px}
+.admin-secondary{background:#202632;color:#d7dce5;border-color:#394252}
+.admin-qr{display:block;width:190px;height:190px;background:white;padding:8px;border-radius:10px;margin:16px auto}
+.admin-secret{display:flex;gap:10px;align-items:center;justify-content:center;margin:10px auto 16px;max-width:100%;overflow-wrap:anywhere}
+.admin-secret code{font-size:12px;color:#f0d59e;letter-spacing:1px}
+.admin-secret button,.admin-search button{display:grid;place-items:center;background:#252d39;border:1px solid #3b4657;color:#e9edf4;border-radius:8px;width:38px;height:38px;flex:none}
+.admin-code-form{display:flex;gap:9px;max-width:420px;margin:14px auto 0}
+.admin-code-form input{flex:1;min-width:0;background:#080b10;border:1px solid #3a4351;border-radius:9px;color:white;text-align:center;letter-spacing:7px;font:800 19px ui-monospace,monospace;padding:10px}
+.admin-workspace{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(250px,.7fr);gap:12px}
+.admin-search{display:flex;gap:8px}
+.admin-search input,.admin-ban-fields input{min-width:0;flex:1;background:#080b10;border:1px solid #343d4b;border-radius:9px;color:#fff;padding:11px;font-size:13px}
+.admin-users{display:grid;gap:8px;margin-top:12px}
+.admin-user{border:1px solid #2b3340;border-radius:10px;padding:10px;display:grid;gap:8px}
+.admin-user.selected{border-color:#b8955b}
+.admin-user-select{display:flex;justify-content:space-between;align-items:center;text-align:left;background:none;border:0;color:#f1f3f7;padding:0}
+.admin-user-select small,.admin-audit small{color:#8e98a8;font-size:10px}
+.admin-user-actions{display:flex;gap:6px;flex-wrap:wrap}
+.admin-user-actions button{display:inline-flex;align-items:center;gap:4px;background:#242c38;border:1px solid #3b4655;color:#e6eaf0;border-radius:7px;padding:7px 10px;font:800 10px ui-monospace,monospace}
+.admin-user-actions button.danger{color:#ffaaa4;border-color:#75413e}
+.admin-ban-fields{display:flex;gap:8px;margin-top:10px}
+.admin-audit{display:grid;gap:10px;margin-top:14px;max-height:360px;overflow:auto}
+.admin-audit>div{display:grid;gap:4px;padding-bottom:9px;border-bottom:1px solid #29303c}
+.admin-error,.admin-notice{margin:12px 0;padding:11px 13px;border-radius:9px;font-size:12px}
+.admin-error{background:#351c20;color:#ffb7b2;border:1px solid #71383e}
+.admin-notice{background:#1b2b24;color:#b9e2c6;border:1px solid #365a43}
+.admin-footnote{color:#778191;font-size:10px;line-height:1.5;margin-top:18px}
+@media(max-width:700px){.admin-workspace{grid-template-columns:1fr}.admin-screen{padding:18px 13px 36px}.admin-code-form{flex-direction:column}.admin-code-form button{width:100%}.admin-ban-fields{flex-direction:column}}
