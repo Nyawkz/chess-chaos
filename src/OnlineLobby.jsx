@@ -13,7 +13,7 @@ const CONTROLS = {
 };
 const LABELS = { bullet: 'ПУЛЯ', blitz: 'БЛИЦ', rapid: 'РАПИД' };
 const timeLabel = value => String(value||'').endsWith('+0') ? String(value).slice(0,-2) : value;
-const APP_VERSION = '0.1.7';
+const APP_VERSION = '0.1.8';
 const CLASSIC_MAP = {
   id: 'classic', name: 'Классическая', width: 8, height: 8,
   board: Object.fromEntries(
