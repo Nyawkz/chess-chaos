@@ -72,3 +72,26 @@ test('repairs the old inverted default setup in saved and imported maps', () => 
   const saved = sanitizeSavedMap({ id: 'legacy', width: 8, height: 8, board });
   assert.deepEqual(saved.board.h2, { color: 'w', type: 'p' });
 });
+
+test('repairs legacy orientation when the old king was replaced and pieces were removed', () => {
+  const board = {};
+  const back = ['r','n','b','q','k','b','n','r'];
+  for (let x = 0; x < 8; x++) {
+    const file = String.fromCharCode(97 + x);
+    board[file + '1'] = { color: 'b', type: back[x] };
+    board[file + '2'] = { color: 'b', type: 'p' };
+    board[file + '7'] = { color: 'w', type: 'p' };
+    board[file + '8'] = { color: 'w', type: back[x] };
+  }
+  board.e8 = { color: 'w', type: 'c', abilities: ['n'] };
+  delete board.a7;
+  board.a7 = { color: 'w', type: 't' };
+  const imported = parseImportedMap({
+    format: 'chess-chaos-map', version: 1, width: 8, height: 8,
+    board, holes: ['c4']
+  });
+  assert.equal(imported.board.e1.type, 'c');
+  assert.equal(imported.board.a2.type, 't');
+  assert.equal(imported.board.e8.color, 'b');
+  assert.deepEqual(imported.holes, ['c5']);
+});
