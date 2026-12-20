@@ -5,9 +5,11 @@ import knight from '../icons/knight.png';
 import pawn from '../icons/pawn.png';
 import queen from '../icons/queen.png';
 import rook from '../icons/rook.png';
+import cannibalKing from '../icons/Cannibal_king.png';
+import telekinesis from '../icons/Telekinesis.png';
 
-const icons={b:bishop,k:king,n:knight,p:pawn,q:queen,r:rook};
-const names={k:'король',q:'ферзь',r:'ладья',b:'слон',n:'конь',p:'пешка'};
+const icons={b:bishop,k:king,n:knight,p:pawn,q:queen,r:rook,c:cannibalKing,t:telekinesis};
+const names={k:'король',q:'ферзь',r:'ладья',b:'слон',n:'конь',p:'пешка',c:'король-каннибал',t:'телекинетик'};
 
 export default function PieceIcon({color='w',type='p',className='',size='1em',title}){
   const white=color==='w'||color==='white';
