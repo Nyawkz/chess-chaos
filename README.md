@@ -61,6 +61,14 @@ The project source is licensed under MIT. Third-party components retain their ow
 
 Versions follow Semantic Versioning where practical. The authoritative app version is `package.json`; Vite generates `version.json` from it during the build.
 
+### 0.1.12 — 2026-12-20
+
+**Fixed**
+- Random matchmaking now retries server-side while a player is queued instead of only polling queue status.
+- The first 15 seconds prioritize opponents within 150 ELO; after that, matchmaking expands to the closest available rating for the same speed and time control.
+- Either player's 15-second wait can trigger the expanded search, so an older queue entry can be matched as soon as another player arrives.
+- The server serializes each player's queue requests and validates the client version before matching.
+
 ### 0.1.8 — 2026-12-20
 
 **Fixed**
