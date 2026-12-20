@@ -34,7 +34,12 @@ export default function AdminPanel({ onBack }) {
         if (factorError) throw factorError;
         const verified = (data?.totp || []).find(item => item.status === 'verified');
         setFactor(verified || null);
-        if (!verified) setNotice('Сначала привяжи Google Authenticator. QR-код и секрет будут показаны только здесь.');
+        if (verified) {
+          const { data: sessionStatus } = await supabase.functions.invoke('admin-console', { body: { action: 'session_status' } });
+          if (sessionStatus?.validForSeconds > 0) setUnlockedUntil(Date.now() + sessionStatus.validForSeconds * 1000);
+        } else {
+          setNotice('Сначала привяжи Google Authenticator. QR-код и секрет будут показаны только здесь.');
+        }
       } catch (e) {
         if (alive) setError(e.message || 'Не удалось проверить административный доступ.');
       } finally {
