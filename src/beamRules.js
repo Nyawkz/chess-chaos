@@ -33,7 +33,7 @@ export function fireBeam(board, from, dx, dy, width, height) {
   return next;
 }
 
-export function beamCanFire(board, from, dx, dy, width, height, color) {
+export function beamCanFire(board, from, dx, dy, width, height, color, holes = []) {
   const ray = beamRaySquares(from, dx, dy, width, height);
   if (!ray.some(square => board[square] && board[square].type !== 'k' && board[square].type !== 'c')) return false;
   const next = fireBeam(board, from, dx, dy, width, height);
@@ -50,7 +50,7 @@ export function beamCanFire(board, from, dx, dy, width, height, color) {
       const diagonal=Math.abs(dx2)===Math.abs(dy2)&&dx2!==0, straight=(dx2===0)!==(dy2===0);
       if ((types.includes('b')&&diagonal)||(types.includes('r')&&straight)||(types.includes('q')&&(diagonal||straight))) {
         let cx=x+Math.sign(dx2),cy=y+Math.sign(dy2),clear=true;
-        while(cx!==kx||cy!==ky){const blocker=nameAt(cx,cy);if(next[blocker]){clear=false;break;}cx+=Math.sign(dx2);cy+=Math.sign(dy2);}
+        while(cx!==kx||cy!==ky){const blocker=nameAt(cx,cy);if(next[blocker]||holes.includes(blocker)){clear=false;break;}cx+=Math.sign(dx2);cy+=Math.sign(dy2);}
         if(clear)return false;
       }
     }
