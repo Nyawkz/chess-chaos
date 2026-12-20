@@ -55,6 +55,9 @@ Deno.serve(async (req: Request) => {
     if (claims.aal !== "aal2" || latestTotp <= 0 || ageSeconds < 0 || ageSeconds > 60) {
       return json({ error: "MFA_REQUIRED", message: "Verify your authenticator code to continue." }, 428);
     }
+    if (action === "session_status") {
+      return json({ validForSeconds: Math.max(0, 60 - ageSeconds) });
+    }
 
     const targetId = String(body?.userId || "");
     if (["set_title", "remove_title", "ban", "unban"].includes(action) && !UUID.test(targetId)) {
