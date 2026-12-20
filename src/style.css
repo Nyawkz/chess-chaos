@@ -544,3 +544,11 @@
 .map-cell.hole{visibility:visible;pointer-events:auto;background:#0a100c!important;cursor:pointer}
 
 .custom-tele-status,.map-tele-status{display:block;color:#78d9ff;font:700 9px ui-monospace,monospace;text-align:center;letter-spacing:.35px;padding:4px 6px}
+
+
+/* Compact contextual actions for the telekinetic's dual-purpose target */
+.custom-tele-choice{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin:8px auto;padding:8px 10px;width:min(100%,520px);border:1px solid #3c6174;border-radius:8px;background:#101b22;box-shadow:0 8px 24px #0005}
+.custom-tele-choice span{width:100%;text-align:center;color:#c5e8f7;font:700 10px ui-monospace,monospace;letter-spacing:.35px}
+.custom-tele-choice button{min-height:32px;padding:0 12px;border:1px solid #4f9abd;border-radius:5px;background:#18384a;color:#c9efff;font:800 9px ui-monospace,monospace;letter-spacing:.45px}
+.custom-tele-choice button:disabled{opacity:.35;cursor:not-allowed}
+.custom-tele-choice button.cancel{border-color:#52616a;background:#202a30;color:#aab8bf}
