@@ -13,7 +13,7 @@ function AvatarView({ avatar, className = '' }) {
   useEffect(() => setFailed(false), [avatar]);
   const isRemote = typeof avatar === 'string' && /^https?:\/\//i.test(avatar);
   const isPreview = typeof avatar === 'string' && /^blob:/i.test(avatar);
-  const isStoragePath = typeof avatar === 'string' && /^[0-9a-f-]{36}\/avatar\.webp$/i.test(avatar);
+  const isStoragePath = typeof avatar === 'string' && /^[0-9a-f-]{36}\/avatar-[0-9a-f-]{36}\.webp$/i.test(avatar);
   const src = isRemote || isPreview ? avatar : isStoragePath
     ? supabase.storage.from(AVATAR_BUCKET).getPublicUrl(avatar).data.publicUrl
     : '';
