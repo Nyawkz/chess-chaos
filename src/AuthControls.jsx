@@ -22,7 +22,8 @@ export default function AuthControls() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [username, setUsername] = useState('');
-  const [avatarFile, setAvatarFile] = useState(null);\n  const [removeAvatar, setRemoveAvatar] = useState(false);
+  const [avatarFile, setAvatarFile] = useState(null);
+  const [removeAvatar, setRemoveAvatar] = useState(false);
   const [avatarPreview, setAvatarPreview] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -292,7 +293,7 @@ export default function AuthControls() {
         <p>{modal === 'register' ? 'Зарегистрируйся с помощью почты и пароля или Google.' : modal === 'verify' ? 'Введи шестизначный код, отправленный на ' + email + '.' : modal === 'profile' ? 'Этот никнейм и аватар будут отображаться другим игрокам.' : modal === 'reset' ? 'Восстанови доступ к своему аккаунту.' : 'Войди, чтобы продолжить.'}</p>
 
         {modal === 'verify' ? <form onSubmit={submit}>
-          <label className="auth-field"><span>КОД ИЗ ПИСЬМА</span><i><ShieldCheck size={15}/><input inputMode="numeric" autoComplete="one-time-code" type="text" value={otp} onChange={e => setOtp(e.target.value.replace(/\\D/g, '').slice(0, 6))} placeholder="000000" pattern="[0-9]{6}" maxLength={6} required/></i></label>
+          <label className="auth-field"><span>КОД ИЗ ПИСЬМА</span><i><ShieldCheck size={15}/><input inputMode="numeric" autoComplete="one-time-code" type="text" value={otp} onChange={e => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="000000" pattern="[0-9]{6}" maxLength={6} required/></i></label>
           {error && <div className="auth-error" role="alert">{error}</div>}
           {notice && <div className="auth-notice" role="status">{notice}</div>}
           <button className="auth-submit" type="submit" disabled={busy || otp.length !== 6}>{busy ? 'ПРОВЕРЯЮ…' : 'ПОДТВЕРДИТЬ ПОЧТУ'}</button>
