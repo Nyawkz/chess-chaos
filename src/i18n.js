@@ -229,6 +229,63 @@ Object.assign(accountTranslations.en, {'04 / COMPETITIVE':'04 / COMPETITIVE','CO
 Object.assign(accountTranslations.es, {'04 / COMPETITIVE':'04 / COMPETICIÓN','COMING SOON':'PRÓXIMAMENTE','Любой режим':'Cualquier modo','Любое время':'Cualquier tiempo','Любой доступ':'Cualquier acceso','РЕЙТИНГОВАЯ ПАРТИЯ':'PARTIDA CLASIFICATORIA','ПАРОЛЬ ДЛЯ ДРУГА':'CONTRASEÑA PARA UN AMIGO','КАРТА':'TABLERO','КОНТРОЛЬ ВРЕМЕНИ':'CONTROL DE TIEMPO','Необязательно':'Opcional'});
 Object.assign(accountTranslations.fr, {'04 / COMPETITIVE':'04 / COMPÉTITION','COMING SOON':'BIENTÔT','Любой режим':'Tous les modes','Любое время':'Toutes les durées','Любой доступ':'Tous les accès','РЕЙТИНГОВАЯ ПАРТИЯ':'PARTIE CLASSÉE','ПАРОЛЬ ДЛЯ ДРУГА':'MOT DE PASSE POUR UN AMI','КАРТА':'PLATEAU','КОНТРОЛЬ ВРЕМЕНИ':'CONTRÔLE DU TEMPS','Необязательно':'Facultatif'});
 Object.assign(accountTranslations.zh, {'04 / COMPETITIVE':'04 / 竞技','COMING SOON':'即将推出','Любой режим':'所有模式','Любое время':'所有时长','Любой доступ':'所有访问方式','РЕЙТИНГОВАЯ ПАРТИЯ':'排位赛','ПАРОЛЬ ДЛЯ ДРУГА':'好友密码','КАРТА':'棋盘','КОНТРОЛЬ ВРЕМЕНИ':'时间控制','Необязательно':'可选'});
+Object.assign(accountTranslations.en, {
+  '01 / ONLINE':'01 / ONLINE','Выбери раздел.':'Choose a section.','Сначала выбери формат сетевой игры.':'Choose an online game mode first.',
+  'СЛУЧАЙНЫЕ':'RANDOM','Быстрый подбор соперника и классические шахматы.':'Quick matchmaking and classic chess.',
+  'НАСТРАИВАЕМЫЕ':'CUSTOM','Создавай свои партии или присоединяйся к чужим.':'Create your own matches or join others.',
+  'ВСЕ РАЗДЕЛЫ':'ALL SECTIONS','02 / CUSTOM MATCHES':'02 / CUSTOM MATCHES','03 / LIVE GAMES':'03 / LIVE GAMES',
+  'Заочные партии.':'Custom matches.','Смотри партии.':'Watch games.','Турниры.':'Tournaments.',
+  'Любой режим':'Any mode','Любое время':'Any time','Любой доступ':'Any access','Без пароля':'No password','С паролем':'Password protected',
+  'Любые правила':'Any rules','Без доп. правил':'No extra rules','Название карты или никнейм':'Board name or username',
+  'Пока нет ожидающих партий.':'No waiting matches yet.','Пока нет публичных активных партий.':'No public live games right now.',
+  'Дополнительные правила появятся здесь. Сейчас используются стандартные шахматные правила.':'Additional rules will appear here. Standard chess rules are used for now.',
+  'Правила:':'Rules:','Защищена паролем':'Password protected','Без пароля':'No password',
+  'РЕЙТИНГОВАЯ':'RATED','ДРУЖЕСКАЯ':'CASUAL','ПАРОЛЬ':'PASSWORD','ОТМЕНИТЬ ПОИСК':'CANCEL SEARCH',
+  'РЕЙТИНГ':'RATING','ИЩЕМ СОПЕРНИКА':'FINDING AN OPPONENT','НАЙТИ СОПЕРНИКА':'FIND OPPONENT',
+  'РАЗДЕЛЫ':'SECTIONS','ОЖИДАНИЕ':'WAITING','ПОЛЬЗОВАТЕЛЬСКАЯ КАРТА ':'CUSTOM BOARD '
+});
+Object.assign(accountTranslations.es, {
+  '01 / ONLINE':'01 / EN LÍNEA','Выбери раздел.':'Elige una sección.','Сначала выбери формат сетевой игры.':'Primero elige un modo de juego en línea.',
+  'СЛУЧАЙНЫЕ':'ALEATORIAS','Быстрый подбор соперника и классические шахматы.':'Emparejamiento rápido y ajedrez clásico.',
+  'НАСТРАИВАЕМЫЕ':'PERSONALIZADAS','Создавай свои партии или присоединяйся к чужим.':'Crea tus partidas o únete a otras.',
+  'ВСЕ РАЗДЕЛЫ':'TODAS LAS SECCIONES','02 / CUSTOM MATCHES':'02 / PARTIDAS PERSONALIZADAS','03 / LIVE GAMES':'03 / PARTIDAS EN DIRECTO',
+  'Заочные партии.':'Partidas personalizadas.','Смотри партии.':'Ver partidas.','Турниры.':'Torneos.',
+  'Любой режим':'Cualquier modo','Любое время':'Cualquier duración','Любой доступ':'Cualquier acceso','Без пароля':'Sin contraseña','С паролем':'Con contraseña',
+  'Любые правила':'Cualquier regla','Без доп. правил':'Sin reglas adicionales','Название карты или никнейм':'Nombre del tablero o jugador',
+  'Пока нет ожидающих партий.':'No hay partidas esperando.','Пока нет публичных активных партий.':'No hay partidas públicas en directo.',
+  'Дополнительные правила появятся здесь. Сейчас используются стандартные шахматные правила.':'Aquí aparecerán reglas adicionales. Por ahora se usan las reglas clásicas.',
+  'Правила:':'Reglas:','РЕЙТИНГОВАЯ':'CLASIFICADA','ДРУЖЕСКАЯ':'AMISTOSA','ПАРОЛЬ':'CONTRASEÑA',
+  'ОТМЕНИТЬ ПОИСК':'CANCELAR BÚSQUEDA','РЕЙТИНГ':'CLASIFICACIÓN','ИЩЕМ СОПЕРНИКА':'BUSCANDO RIVAL',
+  'НАЙТИ СОПЕРНИКА':'BUSCAR RIVAL','РАЗДЕЛЫ':'SECCIONES','ОЖИДАНИЕ':'ESPERANDO','ПОЛЬЗОВАТЕЛЬСКАЯ КАРТА ':'TABLERO PERSONALIZADO '
+});
+Object.assign(accountTranslations.fr, {
+  '01 / ONLINE':'01 / EN LIGNE','Выбери раздел.':'Choisissez une section.','Сначала выбери формат сетевой игры.':'Choisissez d’abord un mode de jeu en ligne.',
+  'СЛУЧАЙНЫЕ':'ALÉATOIRES','Быстрый подбор соперника и классические шахматы.':'Recherche rapide d’adversaire et échecs classiques.',
+  'НАСТРАИВАЕМЫЕ':'PERSONNALISÉES','Создавай свои партии или присоединяйся к чужим.':'Créez vos parties ou rejoignez celles des autres.',
+  'ВСЕ РАЗДЕЛЫ':'TOUTES LES SECTIONS','02 / CUSTOM MATCHES':'02 / PARTIES PERSONNALISÉES','03 / LIVE GAMES':'03 / PARTIES EN DIRECT',
+  'Заочные партии.':'Parties personnalisées.','Смотри партии.':'Voir les parties.','Турниры.':'Tournois.',
+  'Любой режим':'Tous les modes','Любое время':'Toutes les durées','Любой доступ':'Tous les accès','Без пароля':'Sans mot de passe','С паролем':'Avec mot de passe',
+  'Любые правила':'Toutes les règles','Без доп. правил':'Sans règles supplémentaires','Название карты или никнейм':'Nom du plateau ou pseudo',
+  'Пока нет ожидающих партий.':'Aucune partie en attente.','Пока нет публичных активных партий.':'Aucune partie publique en direct.',
+  'Дополнительные правила появятся здесь. Сейчас используются стандартные шахматные правила.':'Les règles supplémentaires apparaîtront ici. Les règles classiques sont utilisées pour le moment.',
+  'Правила:':'Règles :','РЕЙТИНГОВАЯ':'CLASSÉE','ДРУЖЕСКАЯ':'AMICALE','ПАРОЛЬ':'MOT DE PASSE',
+  'ОТМЕНИТЬ ПОИСК':'ANNULER LA RECHERCHE','РЕЙТИНГ':'CLASSEMENT','ИЩЕМ СОПЕРНИКА':'RECHERCHE D’ADVERSAIRE',
+  'НАЙТИ СОПЕРНИКА':'TROUVER UN ADVERSAIRE','РАЗДЕЛЫ':'SECTIONS','ОЖИДАНИЕ':'EN ATTENTE','ПОЛЬЗОВАТЕЛЬСКАЯ КАРТА ':'PLATEAU PERSONNALISÉ '
+});
+Object.assign(accountTranslations.zh, {
+  '01 / ONLINE':'01 / 在线','Выбери раздел.':'选择一个版块。','Сначала выбери формат сетевой игры.':'请先选择在线游戏模式。',
+  'СЛУЧАЙНЫЕ':'随机匹配','Быстрый подбор соперника и классические шахматы.':'快速匹配对手，进行经典国际象棋。',
+  'НАСТРАИВАЕМЫЕ':'自定义对局','Создавай свои партии или присоединяйся к чужим.':'创建自己的对局或加入其他玩家的对局。',
+  'ВСЕ РАЗДЕЛЫ':'所有版块','02 / CUSTOM MATCHES':'02 / 自定义对局','03 / LIVE GAMES':'03 / 实时对局',
+  'Заочные партии.':'自定义对局。','Смотри партии.':'观看对局。','Турниры.':'锦标赛。',
+  'Любой режим':'所有模式','Любое время':'所有时长','Любой доступ':'所有访问方式','Без пароля':'无密码','С паролем':'有密码',
+  'Любые правила':'所有规则','Без доп. правил':'无额外规则','Название карты или никнейм':'棋盘名称或用户名',
+  'Пока нет ожидающих партий.':'暂无等待中的对局。','Пока нет публичных активных партий.':'当前没有公开进行中的对局。',
+  'Дополнительные правила появятся здесь. Сейчас используются стандартные шахматные правила.':'额外规则将在此显示。目前使用标准国际象棋规则。',
+  'Правила:':'规则：','РЕЙТИНГОВАЯ':'排位','ДРУЖЕСКАЯ':'友谊','ПАРОЛЬ':'密码',
+  'ОТМЕНИТЬ ПОИСК':'取消搜索','РЕЙТИНГ':'等级分','ИЩЕМ СОПЕРНИКА':'正在寻找对手',
+  'НАЙТИ СОПЕРНИКА':'寻找对手','РАЗДЕЛЫ':'版块','ОЖИДАНИЕ':'等待中','ПОЛЬЗОВАТЕЛЬСКАЯ КАРТА ':'自定义棋盘 '
+});
 for (const [code, entries] of Object.entries(accountTranslations)) Object.assign(dictionaries[code], entries);
 
 export function getText(key, code = getLanguage()) { return dictionaries[code]?.[key] || key; }
