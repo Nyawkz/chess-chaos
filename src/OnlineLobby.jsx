@@ -188,10 +188,10 @@ function OnlineMatch({ gameId, onBack, spectator=false }) {
           const line=String(event.data);
           if(line==='uciok'){worker.postMessage('isready');arm();return}
           if(line==='readyok'&&stage==='init'){startBefore();return}
-          const score=line.match(/score (cp|mate) (-?\\d+)/);
+          const score=line.match(/score (cp|mate) (-?\d+)/);
           if(score){const n=Number(score[2]);const value=score[1]==='mate'?(n>0?100000:-100000):n;if(stage==='before')beforeScore=value;else if(stage==='after')afterScore=value}
           if(line.startsWith('bestmove')){
-            const move=line.split(/\\s+/)[1]||'';
+            const move=line.split(/\s+/)[1]||'';
             if(stage==='before'){
               bestMove=move;stage='after';worker.postMessage('position fen '+history[index].fen);worker.postMessage('go depth 12');arm();return;
             }
