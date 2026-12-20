@@ -142,9 +142,11 @@ export default function App(){
    }catch{}
   };
   check();
-  const onController=()=>window.location.reload();
+  let reloadStarted=false;
+  const reloadOnce=()=>{if(reloadStarted)return;reloadStarted=true;window.location.reload()};
+  const onController=()=>reloadOnce();
   const onMessage=event=>{
-   if(event.data?.type==='UPDATE_APPLIED')window.location.reload();
+   if(event.data?.type==='UPDATE_APPLIED')reloadOnce();
    if(event.data?.type==='UPDATE_FAILED')setUpdateReady(true);
   };
   navigator.serviceWorker.addEventListener('controllerchange',onController);
