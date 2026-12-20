@@ -16,7 +16,7 @@ function attacked(board,target,color,w,h){
  for(const [s,p] of Object.entries(board)){
   if(p.color!==color)continue;
   const [x,y]=coords(s,w),dx=tx-x,dy=ty-y,ax=Math.abs(dx),ay=Math.abs(dy);
-  const types=p.type==='c'?['k',...(p.abilities||[])]:[p.type];
+  const types=p.type==='c'?['k',...(p.abilities||[])]:p.type==='t'?['k']:[p.type];
   if(types.includes('p')&&ax===1&&dy===(color==='w'?1:-1))return true;
   if(types.includes('n')&&ax*ay===2)return true;
   if(types.includes('k')&&Math.max(ax,ay)===1)return true;
