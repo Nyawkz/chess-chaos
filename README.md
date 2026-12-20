@@ -61,6 +61,19 @@ The project source is licensed under MIT. Third-party components retain their ow
 
 Versions follow Semantic Versioning where practical. The authoritative app version is `package.json`; Vite generates `version.json` from it during the build.
 
+### 0.1.13 — 2026-12-21
+
+**Added**
+- Added the Cannibal King (16 pawns): it replaces the standard king, can capture friendly or enemy non-king pieces, and permanently inherits their movement abilities.
+- Added the Telekinetic (10 pawns): it moves one square like a king and can teleport a non-king piece to an empty square within its 5×5 area once every two of its owner's turns.
+- Added both supplied piece textures to the custom map editor and saved-map format.
+
+**Rules**
+- A side cannot place both a standard king and a Cannibal King.
+- Cannibal King movement abilities stack after captures; capturing a Telekinetic also grants the telekinesis ability.
+- Telekinesis cannot move either king, and the move is rejected if it leaves the user's own king in check.
+- Chaos AI is used for custom maps containing special pieces because Stockfish's standard chess position format cannot represent them.
+
 ### 0.1.12 — 2026-12-20
 
 **Fixed**
