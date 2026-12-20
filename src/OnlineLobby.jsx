@@ -361,7 +361,7 @@ export default function OnlineLobby({onBack,onRequestUpdate,savedMaps:mapsProp=[
     try{
       await verifyLatestBuild();
       await ensureIdentity();
-      const {data,error:e}=await supabase.rpc('find_random_match',{p_speed:speed,p_time_control:timeControl,p_client_version:APP_VERSION});
+      const {data,error:e}=await supabase.rpc('find_random_match_v2',{p_speed:speed,p_time_control:timeControl,p_client_version:APP_VERSION});
       if(e)throw e;
       const result=Array.isArray(data)?data[0]:data;
       if(result?.matched&&result.game_id){setGameId(result.game_id);setQueueing(false)}
