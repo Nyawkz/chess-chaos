@@ -58,6 +58,15 @@ Deno.serve(async (req: Request) => {
     if (authError || !authData.user) return json({ error: "Invalid session" }, 401);
     const user = authData.user;
     const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data: activeBan, error: banLookupError } = await admin.from("cc_account_bans")
+      .select("reason, banned_until")
+      .eq("user_id", user.id)
+      .is("revoked_at", null)
+      .maybeSingle();
+    if (banLookupError) throw banLookupError;
+    if (activeBan && (!activeBan.banned_until || new Date(activeBan.banned_until).getTime() > Date.now())) {
+      return json({ error: "Account is banned", reason: activeBan.reason, bannedUntil: activeBan.banned_until }, 403);
+    }
     const body = await req.json();
     const { data: game, error: loadError } = await admin.from("online_games").select("*").eq("id", body.gameId).single();
     if (loadError || !game) return json({ error: "Game not found" }, 404);
