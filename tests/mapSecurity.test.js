@@ -99,14 +99,13 @@ test('repairs legacy orientation when the old king was replaced and pieces were 
 
 test('accepts Beam pieces and preserves an inherited Beam ability', () => {
   const board = {
-    a1: { color: 'w', type: 'k' },
+    a1: { color: 'w', type: 'c', abilities: ['m'] },
     d4: { color: 'b', type: 'k' },
     b2: { color: 'w', type: 'm' },
-    c2: { color: 'b', type: 'm' },
-    a2: { color: 'w', type: 'c', abilities: ['m'] }
+    c2: { color: 'b', type: 'm' }
   };
   const imported = parseImportedMap({ ...validMap, board });
   assert.equal(imported.board.b2.type, 'm');
   assert.equal(imported.board.c2.type, 'm');
-  assert.deepEqual(imported.board.a2.abilities, ['m']);
+  assert.deepEqual(imported.board.a1.abilities, ['m']);
 });
