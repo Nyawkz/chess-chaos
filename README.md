@@ -55,6 +55,10 @@ Never add any of the following to the repository, frontend bundle, issues, or lo
 
 Supabase Edge Functions may read privileged credentials from their server-side environment. Do not copy those values into source files. See [SECURITY.md](SECURITY.md).
 
+## Third-party licenses
+
+The project source is licensed under MIT. Third-party components retain their own licenses: the Stockfish npm engine is GPL-3.0, Fairy-Stockfish is distributed under GPL-3.0, and the Lichess opening book data used by the app is CC0. Their license and attribution files are included or fetched into the production artifact by the build workflow where applicable.
+
 ## Version and audit log
 
 Versions follow Semantic Versioning where practical. The authoritative app version is `package.json`; Vite generates `version.json` from it during the build.
