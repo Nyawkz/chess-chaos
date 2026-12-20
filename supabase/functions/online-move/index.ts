@@ -34,7 +34,11 @@ function fenFromMap(map: any) {
     rows.push(row);
   }
   if (whiteKings !== 1 || blackKings !== 1) throw new Error("The custom board must contain exactly one king per side.");
-  return rows.join("/") + " w - - 0 1";
+  const board = map.board;
+  const whiteCastle = board.e1?.type === "k" && board.e1?.color === "w" && board.a1?.type === "r" && board.a1?.color === "w" && board.h1?.type === "r" && board.h1?.color === "w";
+  const blackCastle = board.e8?.type === "k" && board.e8?.color === "b" && board.a8?.type === "r" && board.a8?.color === "b" && board.h8?.type === "r" && board.h8?.color === "b";
+  const castling = (whiteCastle ? "KQ" : "") + (blackCastle ? "kq" : "");
+  return rows.join("/") + " w " + (castling || "-") + " - 0 1";
 }
 
 Deno.serve(async (req: Request) => {
