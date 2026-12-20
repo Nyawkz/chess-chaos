@@ -116,6 +116,13 @@ Versions follow Semantic Versioning where practical. The authoritative app versi
 
 ## Changelog
 
+### 0.1.19
+- Added Beam (8 pawns): rook movement without castling and a Rage-powered line blast.
+- Captures charge the shared Rage meter; at 5 points a Beam can destroy every non-king piece on a chosen rank/file ray, including friendly pieces.
+- Added the two-stage diagonal-corner / rook-line targeting UI, blue/red side colors, and Beam-aware Chaos AI evaluation and firing.
+- Beam pieces and inherited Beam abilities are supported in custom maps; added rule tests.
+
+
 ### 0.1.18
 
 - Restored custom-game rewind and replay controls, including one-ply back/forward navigation and turn undo.
