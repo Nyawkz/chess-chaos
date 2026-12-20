@@ -75,6 +75,7 @@ Versions follow Semantic Versioning where practical. The authoritative app versi
 - Rapid controls now include 10+10 instead of 10+1.
 - Online section navigation now has a clear return path to the section picker.
 - Version metadata and lockfile updated together.
+- Supabase matchmaking and custom-room RPCs now accept the 10+10 rapid control.
 
 **Security review**
 - Reviewed tracked source, workflow, Supabase Edge Functions, migrations, and environment example for common secret patterns.
