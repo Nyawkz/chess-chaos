@@ -34,7 +34,7 @@ Deno.serve(async (req: Request) => {
       return json({ error: "Invalid session" }, 401);
     }
     const user = userData.user;
-    const token = authorization.replace(/^Bearer\\s+/i, "");
+    const token = authorization.replace(/^Bearer\s+/i, "");
     const encodedClaims = token.split(".")[1];
     if (!encodedClaims) return json({ error: "Invalid session" }, 401);
     const normalizedClaims = encodedClaims.replace(/-/g, "+").replace(/_/g, "/");
