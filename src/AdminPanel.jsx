@@ -190,11 +190,19 @@ export default function AdminPanel({ onBack }) {
             <button onClick={() => {setSelected(player);run({action:'remove_title',userId:player.id})}}>×</button>
           </div>
           <div className="admin-user-actions">
-            <button className="danger" onClick={() => {setSelected(player);run({action:'ban',userId:player.id,reason:reason || 'Нарушение правил',hours:banHours ? Number(banHours) : null})}}><Ban size={13}/> БАН</button>
+            <button className="danger" onClick={() => setSelected(player)}><Ban size={13}/> БАН</button>
             <button onClick={() => {setSelected(player);run({action:'unban',userId:player.id})}}><RefreshCw size={13}/> РАЗБАН</button>
           </div>
         </div>)}</div>
-        {selected && <div className="admin-ban-fields"><input value={reason} onChange={e => setReason(e.target.value)} placeholder="Причина бана"/><input type="number" min="1" value={banHours} onChange={e => setBanHours(e.target.value)} placeholder="Часы (пусто — навсегда)"/></div>}
+        {selected && <div className="admin-ban-fields">
+          <input value={reason} onChange={e => setReason(e.target.value)} placeholder="Причина бана"/>
+          <input type="number" min="1" value={banHours} onChange={e => setBanHours(e.target.value)} placeholder="Часы (пусто — навсегда)"/>
+          <button className="admin-primary" type="button" onClick={() => {
+            if (window.confirm(`Заблокировать ${selected.username}? Пустое поле срока означает постоянный бан.`)) {
+              run({action:'ban',userId:selected.id,reason:reason || 'Нарушение правил',hours:banHours ? Number(banHours) : null});
+            }
+          }}>ПОДТВЕРДИТЬ БАН</button>
+        </div>}
       </div>
       <div className="admin-card">
         <div className="admin-card-title"><History/> Журнал операций</div>
