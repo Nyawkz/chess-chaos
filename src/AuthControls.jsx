@@ -80,10 +80,11 @@ export default function AuthControls() {
       } else {
         let pending = null;
         try { pending = JSON.parse(localStorage.getItem(PENDING_KEY) || 'null'); } catch {}
-        if (pending) {
-          setUsername(pending.username || '');
-          setAvatar(pending.avatar || 'knight');
+        if (pending && typeof pending.email === 'string' && pending.email.toLowerCase() === String(session.user.email || '').toLowerCase()) {
+          setUsername(typeof pending.username === 'string' ? pending.username.slice(0, 16) : '');
+          setAvatar(AVATARS.some(item => item.id === pending.avatar) ? pending.avatar : 'knight');
         } else {
+          localStorage.removeItem(PENDING_KEY);
           const suggested = (session.user.user_metadata?.full_name || session.user.user_metadata?.name || session.user.email?.split('@')[0] || '').replace(/[^a-zA-Z0-9_]/g, '').slice(0, 16);
           setUsername(suggested.length >= 3 ? suggested : '');
           setAvatar('knight');
@@ -147,7 +148,7 @@ export default function AuthControls() {
       if (modal === 'register') {
         const clean = username.trim();
         if (!/^[A-Za-z0-9_]{3,16}$/.test(clean)) throw new Error('Никнейм: от 3 до 16 символов, только латиница, цифры и _.');
-        localStorage.setItem(PENDING_KEY, JSON.stringify({ username: clean, avatar }));
+        localStorage.setItem(PENDING_KEY, JSON.stringify({ email: email.trim().toLowerCase(), username: clean, avatar }));
         const { data, error: authError } = await supabase.auth.signUp({
           email: email.trim(),
           password,
@@ -196,12 +197,14 @@ export default function AuthControls() {
   async function googleLogin() {
     setBusy(true);
     setError('');
-    const { error: authError } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: window.location.origin + window.location.pathname }
-    });
-    if (authError) {
-      setError(authError.message || 'Не удалось войти через Google.');
+    try {
+      const { error: authError } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: window.location.origin + window.location.pathname }
+      });
+      if (authError) throw authError;
+    } catch (e) {
+      setError(e.message || 'Не удалось войти через Google.');
       setBusy(false);
     }
   }

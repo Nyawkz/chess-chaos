@@ -1,0 +1,46 @@
+const KEY = 'cc-map-library-v1';
+const PIECES = new Set(['p', 'n', 'b', 'r', 'q', 'k']);
+const FILE_INDEX = file => file.charCodeAt(0) - 97;
+function cleanBoard(board, width, height) {
+  if (!board || typeof board !== 'object' || Array.isArray(board)) return null;
+  const entries = Object.entries(board);
+  if (entries.length > width * height) return null;
+  const clean = {};
+  for (const [square, piece] of entries) {
+    if (!/^[a-p](?:[1-9]|1[0-6])$/.test(square)) return null;
+    const file = FILE_INDEX(square[0]), rank = Number(square.slice(1));
+    if (file < 0 || file >= width || rank < 1 || rank > height) return null;
+    if (!piece || typeof piece !== 'object' || Array.isArray(piece)) return null;
+    if (!['w', 'b'].includes(piece.color) || !PIECES.has(piece.type)) return null;
+    clean[square] = { color: piece.color, type: piece.type };
+  }
+  return clean;
+}
+function validSize(width, height) {
+  return Number.isInteger(width) && Number.isInteger(height) && width >= 4 && width <= 16 && height >= 4 && height <= 16;
+}
+export function sanitizeSavedMap(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  if (typeof value.id !== 'string' || value.id.length < 1 || value.id.length > 80) return null;
+  if (!validSize(value.width, value.height)) return null;
+  const board = cleanBoard(value.board, value.width, value.height);
+  if (!board) return null;
+  const name = typeof value.name === 'string' ? value.name.trim().slice(0, 40) : '';
+  return { id: value.id, name: name || 'Без названия', width: value.width, height: value.height, board };
+}
+export function readSavedMaps() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(KEY) || '[]');
+    if (!Array.isArray(raw)) return [];
+    return raw.slice(-100).map(sanitizeSavedMap).filter(Boolean);
+  } catch { return []; }
+}
+export function parseImportedMap(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  if (value.format !== 'chess-chaos-map' || value.version !== 1) return null;
+  if (!validSize(value.width, value.height)) return null;
+  const board = cleanBoard(value.board, value.width, value.height);
+  if (!board) return null;
+  const name = typeof value.name === 'string' ? value.name.trim().slice(0, 40) : '';
+  return { name: name || 'Импорт', width: value.width, height: value.height, board };
+}

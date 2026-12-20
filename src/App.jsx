@@ -5,6 +5,7 @@ import MapEditor from './MapEditor.jsx';
 import CustomMapGame from './CustomMapGame.jsx';
 import PieceIcon from './PieceIcon.jsx';
 import AuthControls from './AuthControls.jsx';
+import { readSavedMaps } from './mapSecurity.js';
 import {fairyBestMove} from './fairyEngine.js';
 import {ArrowLeft,ArrowRight,ArrowLeftRight,Brain,Crown,Users,Zap,RotateCcw,Flag,Settings,Volume2,VolumeX,ChevronRight,Home,Play,Check,Download} from 'lucide-react';
 
@@ -86,8 +87,8 @@ function chooseMove(game,level){
  return best;
 }
 export default function App(){
- const [page,setPage]=useState('home'),[mode,setMode]=useState('bot'),[engine,setEngine]=useState('custom'),[level,setLevel]=useState('5'),[side,setSide]=useState('w'); const [savedMaps,setSavedMaps]=useState(()=>{try{return JSON.parse(localStorage.getItem('cc-map-library-v1')||'[]')}catch{return[]}}),[selectedMapId,setSelectedMapId]=useState('classic'); const [analysis,setAnalysis]=useState([]),[analyzing,setAnalyzing]=useState(false),[analysisError,setAnalysisError]=useState(''),[updateReady,setUpdateReady]=useState(false),[liveAnalysis,setLiveAnalysis]=useState(false),[openingName,setOpeningName]=useState(''),[moveAnalysisBusy,setMoveAnalysisBusy]=useState(false),[celebration,setCelebration]=useState(null); const waitingWorker=useRef(null),registrationRef=useRef(null);
- useEffect(()=>{if(page==='setup'){try{setSavedMaps(JSON.parse(localStorage.getItem('cc-map-library-v1')||'[]'))}catch{setSavedMaps([])}}},[page]);
+ const [page,setPage]=useState('home'),[mode,setMode]=useState('bot'),[engine,setEngine]=useState('custom'),[level,setLevel]=useState('5'),[side,setSide]=useState('w'); const [savedMaps,setSavedMaps]=useState(readSavedMaps),[selectedMapId,setSelectedMapId]=useState('classic'); const [analysis,setAnalysis]=useState([]),[analyzing,setAnalyzing]=useState(false),[analysisError,setAnalysisError]=useState(''),[updateReady,setUpdateReady]=useState(false),[liveAnalysis,setLiveAnalysis]=useState(false),[openingName,setOpeningName]=useState(''),[moveAnalysisBusy,setMoveAnalysisBusy]=useState(false),[celebration,setCelebration]=useState(null); const waitingWorker=useRef(null),registrationRef=useRef(null);
+ useEffect(()=>{if(page==='setup')setSavedMaps(readSavedMaps())},[page]);
 
 
  const [game,setGame]=useState(newGame),[history,setHistory]=useState([]),[timeline,setTimeline]=useState([newGame().fen()]),[reviewIndex,setReviewIndex]=useState(null),[selected,setSelected]=useState(null),[last,setLast]=useState(null),[thinking,setThinking]=useState(false),[tab,setTab]=useState('moves'),[flipped,setFlipped]=useState(false),[muted,setMuted]=useState(false),[installPrompt,setInstallPrompt]=useState(null),[engineStatus,setEngineStatus]=useState('idle'),[promotion,setPromotion]=useState(null),[animatingMove,setAnimatingMove]=useState(null),[engineError,setEngineError]=useState(''),[stockfishEval,setStockfishEval]=useState(null);
