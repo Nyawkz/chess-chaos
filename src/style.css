@@ -575,3 +575,10 @@
 @keyframes beamPulse{from{transform:scale(.8);opacity:.7}to{transform:scale(1.1);opacity:1}}
 .custom-square.selected:has(.beam-corner),.custom-square.selected:has(.beam-direction){box-shadow:inset 0 0 0 3px #ff5265}
 @media(max-width:700px){.rage-meter{min-height:29px;font-size:8px}.rage-meter>div i{height:6px}}
+
+.map-cell .beam-corner,.map-cell .beam-direction{position:absolute;z-index:5;pointer-events:none;border-radius:50%}
+.map-cell .beam-corner{width:24%;height:24%;box-shadow:0 0 8px currentColor;animation:beamPulse 1s ease-in-out infinite alternate}
+.map-cell .beam-direction{width:22%;height:22%;border:2px solid currentColor;background:currentColor;opacity:.82;box-shadow:0 0 9px currentColor}
+.map-cell .beam-red{color:#ff334f;background:#ff334f}
+.map-cell .beam-blue{color:#36caff;background:#36caff}
+.map-tools .rage-meter{width:100%;margin-top:8px}
