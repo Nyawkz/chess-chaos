@@ -540,3 +540,5 @@
 .custom-moving-piece.white{filter:drop-shadow(0 1px 2px #263326)}
 .custom-moving-piece.black{filter:drop-shadow(0 1px 1px #e2e4d388)}
 @keyframes customPieceTravel{from{transform:translate(0,0)}to{transform:translate(var(--dx),var(--dy))}}
+
+.map-cell.hole{visibility:visible;pointer-events:auto;background:#0a100c!important;cursor:pointer}
