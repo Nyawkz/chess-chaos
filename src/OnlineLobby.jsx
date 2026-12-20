@@ -355,14 +355,14 @@ export default function OnlineLobby({onBack,onRequestUpdate,savedMaps:mapsProp=[
       supabase.from('online_games').select('*').eq('status','active').eq('is_public',true).order('created_at',{ascending:false}).limit(40)
     ]);
     const all=[...(custom.data||[]),...(live.data||[])];
-    const ids=[...new Set(all.map(g=>g.white_id).filter(Boolean))];
+    const ids=[...new Set(all.flatMap(g=>[g.white_id,g.black_id]).filter(Boolean))];
     const [profilesResult,ratingsResult]=ids.length?await Promise.all([
       supabase.from('profiles').select('id,username').in('id',ids),
       supabase.from('player_ratings').select('user_id,bullet,blitz,rapid').in('user_id',ids)
     ]):[{data:[]},{data:[]}];
     const names=Object.fromEntries((profilesResult.data||[]).map(p=>[p.id,p.username]));
     const ratingRows=Object.fromEntries((ratingsResult.data||[]).map(p=>[p.user_id,p]));
-    const decorate=g=>({...g,creator_name:g.white_is_anonymous?'Anon':names[g.white_id]||'Игрок',creator_rating:g.white_is_anonymous?null:ratingRows[g.white_id]?.[g.speed]??null});
+    const decorate=g=>({...g,white_name:g.white_is_anonymous?'Anon':names[g.white_id]||'Игрок',black_name:g.black_id?(g.black_is_anonymous?'Anon':names[g.black_id]||'Игрок'):'Ожидание',white_rating:g.white_is_anonymous?null:ratingRows[g.white_id]?.[g.speed]??null,black_rating:g.black_is_anonymous?null:ratingRows[g.black_id]?.[g.speed]??null,creator_name:g.white_is_anonymous?'Anon':names[g.white_id]||'Игрок',creator_rating:g.white_is_anonymous?null:ratingRows[g.white_id]?.[g.speed]??null});
     if(custom.data)setCustomGames(custom.data.map(decorate));
     if(live.data)setLiveGames(live.data.map(decorate));
   }
@@ -442,7 +442,7 @@ export default function OnlineLobby({onBack,onRequestUpdate,savedMaps:mapsProp=[
         <button className="online-primary" onClick={()=>joinCustom(selectedGame)} disabled={busy}>{busy?'ПОДКЛЮЧАЕМСЯ…':'ПРИНЯТЬ ПАРТИЮ'}</button>
       </div>}
     </div>}
-    {tab==='spectate'&&<div className="online-panel"><div className="online-section-kicker">03 / LIVE GAMES</div><h2>Смотри партии.</h2><div className="online-game-list">{liveGames.length?liveGames.map(g=><button key={g.id} className="online-game-card" onClick={()=>openSpectator(g)}><b>{g.board_name||'Классическая'} · {g.speed.toUpperCase()}</b><span>{g.creator_name||'Игрок'} · {g.creator_rating===null?'без ELO':g.creator_rating+' ELO'}</span><span>{timeLabel(g.time_control)} · {g.is_custom?'ПОЛЬЗОВАТЕЛЬСКАЯ КАРТА':'КЛАССИКА'}</span><small>{g.rated?'РЕЙТИНГОВАЯ':'ДРУЖЕСКАЯ'} · LIVE</small></button>):<div className="online-empty">Сейчас нет публичных активных партий.</div>}</div></div>}
+    {tab==='spectate'&&<div className="online-panel"><div className="online-section-kicker">03 / LIVE GAMES</div><h2>Смотри партии.</h2><div className="online-game-list">{liveGames.length?liveGames.map(g=><button key={g.id} className="online-game-card" onClick={()=>openSpectator(g)}><b>{g.white_name||'Игрок'} VS {g.black_name||'Игрок'}</b><span>{g.rated?`${g.white_rating??'—'} / ${g.black_rating??'—'} ELO`:'ДРУЖЕСКАЯ'}</span><span>{g.board_name||'Классическая'} · {g.speed.toUpperCase()} · {timeLabel(g.time_control)} · {g.is_custom?'ПОЛЬЗОВАТЕЛЬСКАЯ КАРТА':'КЛАССИКА'}</span><small>{g.rated?'РЕЙТИНГОВАЯ':'ДРУЖЕСКАЯ'} · LIVE</small></button>):<div className="online-empty">Сейчас нет публичных активных партий.</div>}</div></div>}
     {tab==='tournaments'&&<div className="online-panel online-coming"><Trophy size={38}/><div className="online-section-kicker">04 / COMPETITIVE</div><h2>Турниры.</h2><p>Раздел в разработке. Здесь появятся сетки, расписание и таблицы лидеров.</p><span>COMING SOON</span></div>}
     {error&&<div className="online-error">{error}</div>}
     <footer className="online-footer">ГОСТЬ ИГРАЕТ КАК ANON · РЕЙТИНГ ДОСТУПЕН ПОСЛЕ РЕГИСТРАЦИИ</footer>
