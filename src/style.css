@@ -519,3 +519,8 @@
 .custom-tele-controls span{color:#9eaf96;font-size:10px}
 .custom-square .tele-target{position:absolute;inset:8%;z-index:2;border:2px solid #f3c76a;border-radius:50%;pointer-events:none}
 .custom-square .tele-destination{position:absolute;inset:25%;z-index:2;border:2px dashed #bce78b;border-radius:50%;pointer-events:none}
+
+/* Player-side selector: fit two or three choices without overflow */
+.side-group .choice-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px}
+.side-group .choice{min-width:0;width:100%;padding-inline:8px;white-space:nowrap}
+.random-side-icon{width:24px;height:24px;display:grid;place-items:center;border:1px solid currentColor;border-radius:50%;font:900 15px ui-monospace,monospace}
