@@ -72,6 +72,27 @@ Object.assign(extra.es, {'WHITE TO MOVE':'JUEGAN BLANCAS','BLACK TO MOVE':'JUEGA
 Object.assign(extra.fr, {'WHITE TO MOVE':'AUX BLANCS DE JOUER','BLACK TO MOVE':'AUX NOIRS DE JOUER','WHITE':'BLANCS','BLACK':'NOIRS','CUSTOM BOARD':'ÉCHIQUIER PERSONNALISÉ','LOCAL MATCH':'PARTIE LOCALE','POSITION EDITOR':'ÉDITEUR DE POSITION','MAP LAB':'LABORATOIRE DE CARTES'});
 Object.assign(extra.zh, {'WHITE TO MOVE':'白方走棋','BLACK TO MOVE':'黑方走棋','WHITE':'白方','BLACK':'黑方','CUSTOM BOARD':'自定义棋盘','LOCAL MATCH':'本地对局','POSITION EDITOR':'局面编辑器','MAP LAB':'棋盘实验室'});
 
+
+const editorExtras = {
+'КЛИК ПО КЛЕТКЕ · ПЕРЕМЕЩЕНИЕ ФИГУР · ЛОКАЛЬНЫЕ СОХРАНЕНИЯ':'CLICK A SQUARE · MOVE PIECES · LOCAL SAVES',
+'МАТ — чёрные победили':'CHECKMATE — BLACK WINS','МАТ — белые победили':'CHECKMATE — WHITE WINS','ПАТ — чёрные победили':'STALEMATE — BLACK WINS','ПАТ — белые победили':'STALEMATE — WHITE WINS',
+'Удалить карту':'Delete map','НАЗВАНИЕ КАРТЫ':'MAP NAME','ФАЙЛЫ ПРОДОЛЖАЮТСЯ ПОСЛЕ Z: AA, AB…':'FILES CONTINUE AFTER Z: AA, AB…',
+'Игнорировать обновление':'Dismiss update','Доступно обновление Chess Chaos':'A Chess Chaos update is available','ОБНОВИТЬ':'UPDATE','ПОЗЖЕ':'LATER'
+};
+Object.assign(extra.en, editorExtras);
+Object.assign(extra.es, {
+'КЛИК ПО КЛЕТКЕ · ПЕРЕМЕЩЕНИЕ ФИГУР · ЛОКАЛЬНЫЕ СОХРАНЕНИЯ':'PULSA UNA CASILLA · MUEVE PIEZAS · GUARDADO LOCAL',
+'МАТ — чёрные победили':'JAQUE MATE — GANAN LAS NEGRAS','МАТ — белые победили':'JAQUE MATE — GANAN LAS BLANCAS','ПАТ — чёрные победили':'AHOGADO — GANAN LAS NEGRAS','ПАТ — белые победили':'AHOGADO — GANAN LAS BLANCAS','Удалить карту':'Eliminar mapa','Игнорировать обновление':'Ignorar actualización','Доступно обновление Chess Chaos':'Hay una actualización de Chess Chaos disponible','ОБНОВИТЬ':'ACTUALIZAR','ПОЗЖЕ':'MÁS TARDE'
+});
+Object.assign(extra.fr, {
+'КЛИК ПО КЛЕТКЕ · ПЕРЕМЕЩЕНИЕ ФИГУР · ЛОКАЛЬНЫЕ СОХРАНЕНИЯ':'CLIQUEZ SUR UNE CASE · DÉPLACEZ LES PIÈCES · SAUVEGARDE LOCALE',
+'МАТ — чёрные победили':'ÉCHEC ET MAT — LES NOIRS GAGNENT','МАТ — белые победили':'ÉCHEC ET MAT — LES BLANCS GAGNENT','ПАТ — чёрные победили':'PAT — LES NOIRS GAGNENT','ПАТ — белые победили':'PAT — LES BLANCS GAGNENT','Удалить карту':'Supprimer la carte','Игнорировать обновление':'Ignorer la mise à jour','Доступно обновление Chess Chaos':'Une mise à jour de Chess Chaos est disponible','ОБНОВИТЬ':'METTRE À JOUR','ПОЗЖЕ':'PLUS TARD'
+});
+Object.assign(extra.zh, {
+'КЛИК ПО КЛЕТКЕ · ПЕРЕМЕЩЕНИЕ ФИГУР · ЛОКАЛЬНЫЕ СОХРАНЕНИЯ':'点击格子 · 移动棋子 · 本地保存',
+'МАТ — чёрные победили':'将死 — 黑方获胜','МАТ — белые победили':'将死 — 白方获胜','ПАТ — чёрные победили':'逼和 — 黑方获胜','ПАТ — белые победили':'逼和 — 白方获胜','Удалить карту':'删除棋盘','Игнорировать обновление':'忽略更新','Доступно обновление Chess Chaos':'Chess Chaos 有可用更新','ОБНОВИТЬ':'更新','ПОЗЖЕ':'稍后'
+});
+
 dictionaries.ru = {
 'Beginner':'Новичок','Casual':'Любитель','Club':'Клубный','Tactician':'Тактик','Challenger':'Претендент','Expert':'Эксперт','Master':'Мастер','Candidate':'Кандидат в мастера','Grandmaster':'Гроссмейстер','Maximum':'Максимум',
 'WHITE':'БЕЛЫЕ','BLACK':'ЧЁРНЫЕ','White':'Белые','Black':'Чёрные','WHITE TO MOVE':'ХОД БЕЛЫХ','BLACK TO MOVE':'ХОД ЧЁРНЫХ',
@@ -102,6 +123,7 @@ function translateText(value, dict) {
   if (dict[raw]) return value.replace(raw, dict[raw]);
   for (const [source, target] of Object.entries(dict)) {
     if (raw.startsWith(source)) return value.replace(raw.slice(0, source.length), target);
+    if (raw.endsWith(source)) return value.replace(raw.slice(-source.length), target);
   }
   return value;
 }
