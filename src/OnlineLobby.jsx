@@ -40,7 +40,9 @@ const getFenFromMap = map => {
     if (empty) row+=empty;
     rows.push(row);
   }
-  return rows.join('/')+' w - - 0 1';
+  const board=map.board||{};
+  const rights=(board.e1?.type==='k'&&board.e1?.color==='w'&&board.a1?.type==='r'&&board.a1?.color==='w'&&board.h1?.type==='r'&&board.h1?.color==='w'?'KQ':'')+(board.e8?.type==='k'&&board.e8?.color==='b'&&board.a8?.type==='r'&&board.a8?.color==='b'&&board.h8?.type==='r'&&board.h8?.color==='b'?'kq':'');
+  return rows.join('/')+' w '+(rights||'-')+' - 0 1';
 };
 const digest = async value => {
   if (!value) return '';
