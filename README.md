@@ -165,3 +165,10 @@ Versions follow Semantic Versioning where practical. The authoritative app versi
 - Added editable holes that block ordinary movement and sliding paths; knights can jump over them but cannot land on them.
 - Reworked telekinesis with blue source markers, empty-square destinations, no captures, and two-turn cooldown.
 - Restored animated movement in custom-map games.
+
+### 0.1.22
+
+- Unified pawn movement and attack geometry across custom games and the map editor; added regression tests for 12×8 and multi-letter-file boards.
+- Added a visible beam discharge ray and impact pulse in custom games and map-editor test mode. The beam source remains on its square; all non-royal pieces on the ray are removed according to the Beam rules.
+- Bounded Chaos AI search by time, node count, and branching factor, with a legal fallback move to prevent a stalled turn when the search budget is exhausted.
+- Added per-game opponent move-pattern memory, adaptive pressure against repeatedly used piece types, and randomized tie-breaking so equivalent positions do not always produce the same reply.
