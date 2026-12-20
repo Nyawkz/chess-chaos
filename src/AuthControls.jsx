@@ -164,10 +164,11 @@ export default function AuthControls() {
         if (saveError.code === '23505') throw new Error('Этот никнейм уже занят. Выбери другой.');
         throw saveError;
       }
-      if (profile?.avatar && profile.avatar !== avatar && /^[0-9a-f-]{36}\/avatar-[0-9a-f-]{36}\.webp$/i.test(profile.avatar)) {
-        await supabase.storage.from(AVATAR_BUCKET).remove([profile.avatar]).catch(() => {});
+      const previousAvatar = profile?.avatar;
+      if (previousAvatar && previousAvatar !== avatar && /^[0-9a-f-]{36}\/avatar-[0-9a-f-]{36}\.webp$/i.test(previousAvatar)) {
+        supabase.storage.from(AVATAR_BUCKET).remove([previousAvatar]).catch(() => {});
       }
-      setProfile(data);
+      setProfile({ id: session.user.id, username: clean, avatar });
       localStorage.removeItem(PENDING_KEY);
       setAvatarFile(null);
       setRemoveAvatar(false);
@@ -249,19 +250,19 @@ export default function AuthControls() {
     <div className="auth-controls">
       <label className="language-picker" title="Language"><Languages size={14}/><select aria-label="Language" value={language} onChange={event => setLanguage(event.target.value)}>{LANGUAGES.map(item => <option key={item.code} value={item.code}>{item.label}</option>)}</select></label>
       {session?.user ? <>
-        <button className="auth-account" onClick={() => open('profile')} title="Настройки игрового профиля">
+        <button className="auth-account" onClick={() => open('profile')} title={t('Настройки игрового профиля')}>
           <AvatarView avatar={profile?.avatar} />
-          <span>{profile?.username || (profileLoading ? 'ЗАГРУЗКА…' : 'ПРОФИЛЬ')}</span>
+          <span>{profile?.username || (profileLoading ? t('ЗАГРУЗКА…') : t('ПРОФИЛЬ'))}</span>
         </button>
-        <button className="auth-button auth-logout" onClick={logout} disabled={busy} aria-label="Выйти"><LogOut size={14}/></button>
+        <button className="auth-button auth-logout" onClick={logout} disabled={busy} aria-label={t('ВЫЙТИ')}><LogOut size={14}/></button>
       </> : <>
-        <button className="auth-button" onClick={() => open('login')}><LogIn size={14}/> ВХОД</button>
-        <button className="auth-button auth-register" onClick={() => open('register')}><UserPlus size={14}/> РЕГИСТРАЦИЯ</button>
+        <button className="auth-button" onClick={() => open('login')}><LogIn size={14}/>{t('ВХОД')}</button>
+        <button className="auth-button auth-register" onClick={() => open('register')}><UserPlus size={14}/>{t('РЕГИСТРАЦИЯ')}</button>
       </>}
     </div>
 
     {notice && !modal && <div className="auth-toast" role="status">{notice}</div>}
-    {modal && <div className="auth-backdrop" onMouseDown={e => { if (e.target === e.currentTarget && true) setModal(''); }}>
+    {modal && <div className="auth-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) setModal(''); }}>
       <section className="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="auth-title">
         <button className="auth-close" onClick={() => { setModal(''); setError(''); setNotice(''); }} aria-label={t('Закрыть')} title={t('Закрыть')}><X size={18}/></button>
         <div className="auth-kicker"><ShieldCheck size={14}/> {t('CHESS CHAOS ACCOUNT')}</div>
@@ -269,7 +270,7 @@ export default function AuthControls() {
         <p>{modal === 'register' ? t('Зарегистрируйся с помощью почты и пароля или Google.') : modal === 'profile' ? 'Этот никнейм и аватар будут отображаться другим игрокам.' : modal === 'reset' ? 'Восстанови доступ к своему аккаунту.' : 'Войди, чтобы продолжить.'}</p>
 
         {modal === 'profile' ? <form onSubmit={saveProfile}>
-          <label className="auth-field"><span>{t('ИГРОВОЙ НИКНЕЙМ')}</span><i><UserRound size={15}/><input value={username} onChange={e => setUsername(e.target.value)} minLength={3} maxLength={16} pattern="[A-Za-z0-9 ]{3,16}" placeholder="Твой никнейм" required/></i></label>
+          <label className="auth-field"><span>{t('ИГРОВОЙ НИКНЕЙМ')}</span><i><UserRound size={15}/><input value={username} onChange={e => setUsername(e.target.value)} minLength={3} maxLength={16} pattern="[A-Za-z0-9 ]{3,16}" placeholder={t('Твой никнейм')} required/></i></label>
           <div className="auth-avatar-upload">
             <span className="auth-avatar-label">{t('АВАТАР · НЕОБЯЗАТЕЛЬНО')}</span>
             <div className="auth-avatar-row">
@@ -290,8 +291,8 @@ export default function AuthControls() {
           {error && <div className="auth-error" role="alert">{error}</div>}
           <button className="auth-submit" type="submit" disabled={busy}>{busy ? t('СОЗДАЮ…') : t('СОЗДАТЬ АККАУНТ')}</button>
         </form> : <form onSubmit={submit}>
-          {!(modal === 'reset' && recovery) && <label className="auth-field"><span>ЭЛЕКТРОННАЯ ПОЧТА</span><i><Mail size={15}/><input type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="name@example.com" required/></i></label>}
-          {(modal !== 'reset' || recovery) && <label className="auth-field"><span>{recovery ? 'НОВЫЙ ПАРОЛЬ' : 'ПАРОЛЬ'}</span><i><Lock size={15}/><input type="password" autoComplete={modal === 'login' ? 'current-password' : 'new-password'} value={password} onChange={e => setPassword(e.target.value)} placeholder="Минимум 6 символов" minLength={6} required/></i></label>}
+          {!(modal === 'reset' && recovery) && <label className="auth-field"><span>{t('ЭЛЕКТРОННАЯ ПОЧТА')}</span><i><Mail size={15}/><input type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="name@example.com" required/></i></label>}
+          {(modal !== 'reset' || recovery) && <label className="auth-field"><span>{recovery ? t('НОВЫЙ ПАРОЛЬ') : t('ПАРОЛЬ')}</span><i><Lock size={15}/><input type="password" autoComplete={modal === 'login' ? 'current-password' : 'new-password'} value={password} onChange={e => setPassword(e.target.value)} placeholder={t('Минимум 6 символов')} minLength={6} required/></i></label>}
           {modal === 'login' && <button type="button" className="auth-text-button" onClick={() => open('reset')}>{t('Забыли пароль?')}</button>}
           {error && <div className="auth-error" role="alert">{error}</div>}
           {notice && <div className="auth-notice" role="status">{notice}</div>}
