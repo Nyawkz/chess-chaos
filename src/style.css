@@ -552,3 +552,10 @@
 .custom-tele-choice button{min-height:32px;padding:0 12px;border:1px solid #4f9abd;border-radius:5px;background:#18384a;color:#c9efff;font:800 9px ui-monospace,monospace;letter-spacing:.45px}
 .custom-tele-choice button:disabled{opacity:.35;cursor:not-allowed}
 .custom-tele-choice button.cancel{border-color:#52616a;background:#202a30;color:#aab8bf}
+
+
+/* Custom-game timeline controls: rewind and replay individual plies */
+.custom-game-actions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.custom-game-actions button{min-width:0;white-space:nowrap}
+.custom-game-actions button:disabled{opacity:.28;cursor:not-allowed}
+@media(max-width:700px){.custom-game-actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.custom-game-actions button{min-height:34px;padding:0 4px;font-size:7px;letter-spacing:0}}
