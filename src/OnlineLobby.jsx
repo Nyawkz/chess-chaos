@@ -383,7 +383,7 @@ export default function OnlineLobby({onBack,onRequestUpdate,savedMaps:mapsProp=[
         <div className="online-game-list">{filteredGames.length?filteredGames.map(g=><button key={g.id} className="online-game-card" onClick={()=>setSelectedGame(g)}><b>{g.board_name}</b><span>{g.creator_name||'Игрок'} · {g.creator_rating===null?'без ELO':g.creator_rating+' ELO'}</span><span>{LABELS[g.speed]} · {g.time_control} · {g.board_width}×{g.board_height}</span><small>{g.rated?'РЕЙТИНГОВАЯ':'ДРУЖЕСКАЯ'} {g.has_password?' · 🔒 ПАРОЛЬ':''}</small></button>):<div className="online-empty">Пока нет ожидающих партий.</div>}</div></>}
       {selectedGame&&!selectedGame.create&&<div className="online-preview">
         <button className="online-close" onClick={()=>setSelectedGame(null)}><X size={15}/></button><b>{selectedGame.board_name}</b><p>{selectedGame.creator_name||'Игрок'} · {selectedGame.creator_rating===null?'без ELO':selectedGame.creator_rating+' ELO'}</p><p>{selectedGame.board_width}×{selectedGame.board_height} · {LABELS[selectedGame.speed]} · {selectedGame.time_control}</p><small>{selectedGame.rated?'Рейтинговая партия':'Дружеская партия'} · {selectedGame.has_password?'Защищена паролем':'Без пароля'}</small>
-        {selectedGame.map_data?.board&&<div className="online-preview-board">{Array.from({length:8},(_,ri)=>Array.from({length:8},(_,fi)=>{const square=String.fromCharCode(97+fi)+(8-ri),piece=selectedGame.map_data.board[square];return <span key={square} className={(ri+fi)%2?'dark':'light'}>{piece&&<PieceIcon color={piece.color} type={piece.type} size="85%"/>}</span>}))}</div>}
+        {selectedGame.map_data?.board&&<div className="online-preview-board">{Array.from({length:8},(_,ri)=>Array.from({length:8},(_,fi)=>{const square=String.fromCharCode(97+fi)+(ri+1),piece=selectedGame.map_data.board[square];return <span key={square} className={(ri+fi)%2?'dark':'light'}>{piece&&<PieceIcon color={piece.color} type={piece.type} size="85%"/>}</span>}))}</div>}
         {selectedGame.has_password&&<input type="password" value={joinPassword} onChange={e=>setJoinPassword(e.target.value)} placeholder="Пароль партии"/>}
         <button className="online-primary" onClick={()=>joinCustom(selectedGame)} disabled={busy}>{busy?'ПОДКЛЮЧАЕМСЯ…':'ПРИНЯТЬ ПАРТИЮ'}</button>
       </div>}
@@ -394,8 +394,6 @@ export default function OnlineLobby({onBack,onRequestUpdate,savedMaps:mapsProp=[
     <footer className="online-footer">ГОСТЬ ИГРАЕТ КАК ANON · РЕЙТИНГ ДОСТУПЕН ПОСЛЕ РЕГИСТРАЦИИ</footer>
   </section></main>;
 }
-+[...new Uint8Array(bits)].map(x=>x.toString(16).padStart(2,'0')).join('');
-};
 const formatTime = ms => {
   const total=Math.max(0,Math.ceil(ms/1000));
   return Math.floor(total/60)+':'+String(total%60).padStart(2,'0');
