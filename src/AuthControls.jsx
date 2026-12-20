@@ -5,13 +5,20 @@ import { LANGUAGES, getLanguage, setLanguage } from './i18n.js';
 
 const PENDING_KEY = 'chess-chaos-pending-profile';
 const AVATAR_BUCKET = 'avatars';
-const MAX_AVATAR_SIZE = 2 * 1024 * 1024;
+const MAX_AVATAR_SIZE = 5 * 1024 * 1024;
 const ALLOWED_AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 function AvatarView({ avatar, className = '' }) {
-  const isImage = typeof avatar === 'string' && /^https:\/\//i.test(avatar);
-  return <span className={`auth-avatar ${className}`}>{isImage
-    ? <img src={avatar} alt="" />
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [avatar]);
+  const isRemote = typeof avatar === 'string' && /^https?:\/\//i.test(avatar);
+  const isPreview = typeof avatar === 'string' && /^blob:/i.test(avatar);
+  const isStoragePath = typeof avatar === 'string' && /^[0-9a-f-]{36}\/avatar\.webp$/i.test(avatar);
+  const src = isRemote || isPreview ? avatar : isStoragePath
+    ? supabase.storage.from(AVATAR_BUCKET).getPublicUrl(avatar).data.publicUrl
+    : '';
+  return <span className={`auth-avatar ${className}`}>{src && !failed
+    ? <img src={src} alt="" onError={() => setFailed(true)} />
     : <span aria-hidden="true">♟</span>}</span>;
 }
 
@@ -116,7 +123,7 @@ export default function AuthControls() {
       return;
     }
     if (file.size > MAX_AVATAR_SIZE) {
-      setError('Размер аватара не должен превышать 2 МБ.');
+      setError('Исходное изображение должно быть меньше 5 МБ. Сжатие до 2 МБ выполняется автоматически.');
       return;
     }
     setError('');
@@ -140,14 +147,14 @@ export default function AuthControls() {
     try {
       let avatar = removeAvatar ? null : (profile?.avatar || null);
       if (avatarFile) {
-        const extension = avatarFile.type === 'image/png' ? 'png' : avatarFile.type === 'image/webp' ? 'webp' : 'jpg';
-        const path = `${session.user.id}/avatar.${extension}`;
-        const { error: uploadError } = await supabase.storage.from(AVATAR_BUCKET).upload(path, avatarFile, {
-          upsert: true, contentType: avatarFile.type, cacheControl: '3600'
+        const formData = new FormData();
+        formData.append('file', avatarFile, avatarFile.name || 'avatar');
+        const { data: processed, error: processingError } = await supabase.functions.invoke('process-avatar', {
+          body: formData
         });
-        if (uploadError) throw uploadError;
-        const { data: publicUrl } = supabase.storage.from(AVATAR_BUCKET).getPublicUrl(path);
-        avatar = publicUrl.publicUrl;
+        if (processingError) throw processingError;
+        if (!processed?.path) throw new Error('Сервер не вернул сохранённый аватар.');
+        avatar = processed.path;
       }
       const { data, error: saveError } = await supabase.from('profiles')
         .upsert({ id: session.user.id, username: clean, avatar, updated_at: new Date().toISOString() }, { onConflict: 'id' })
@@ -264,7 +271,7 @@ export default function AuthControls() {
               <AvatarView avatar={displayedAvatar} className="auth-avatar-large"/>
               <div className="auth-avatar-actions">
                 <label className="auth-file-button">{avatarFile ? 'ИЗМЕНИТЬ ФОТО' : 'ЗАГРУЗИТЬ ИЗОБРАЖЕНИЕ'}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={chooseAvatar} disabled={busy}/></label>
-                <small>JPG, PNG или WebP · до 2 МБ. Если фото нет — будет пешка.</small>
+                <small>JPG, PNG, WebP или HEIC · до 5 МБ. Сжатие выполняется автоматически. Если фото нет — будет пешка.</small>
                 {avatarFile && <button type="button" className="auth-text-button" onClick={() => { setAvatarFile(null); setRemoveAvatar(true); }}>УБРАТЬ ФОТО</button>}
               </div>
             </div>
