@@ -87,7 +87,7 @@ Versions follow Semantic Versioning where practical. The authoritative app versi
 - PWA updates now precache the built JavaScript chunks and CSS before a new service worker activates. A failed precache leaves the previous worker active.
 - App reload is de-duplicated when the service worker takes control.
 - Matchmaking rechecks the installed build immediately before starting an online action.
-- The matchmaking RPC now requires a client version and rejects clients below the server-configured minimum. The previous RPC signature was removed so older clients cannot bypass the check.
+- The versioned matchmaking RPC requires a client version and rejects clients below the server-configured minimum. The legacy RPC remains as a rejecting stub that returns `UPDATE_REQUIRED` to older clients.
 
 **Changed**
 - Service-worker precache assets are generated from the Vite build output.
