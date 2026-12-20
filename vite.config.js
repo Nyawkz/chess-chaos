@@ -48,9 +48,9 @@ function appVersion() {
     closeBundle() {
       const swPath = resolve(process.cwd(), 'dist/sw.js');
       if (!existsSync(swPath)) {
-        const publicSwPath = resolve(process.cwd(), 'public/sw.js');
-        if (!existsSync(publicSwPath)) throw new Error('Missing source service worker: ' + publicSwPath);
-        copyFileSync(publicSwPath, swPath);
+        const templatePath = resolve(process.cwd(), 'sw-template.js');
+        if (!existsSync(templatePath)) throw new Error('Missing source service worker template: ' + templatePath);
+        copyFileSync(templatePath, swPath);
       }
       const buildId = (process.env.GITHUB_SHA || String(Date.now())).replace(/[^a-zA-Z0-9_-]/g, '');
       const source = readFileSync(swPath, 'utf8');
