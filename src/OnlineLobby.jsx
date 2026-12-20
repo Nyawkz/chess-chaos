@@ -74,6 +74,8 @@ function OnlineMatch({ gameId, onBack, spectator=false }) {
   const [message,setMessage]=useState('');
   const [clockNow,setClockNow]=useState(Date.now());
   const [ratingChange,setRatingChange]=useState(null);
+  const [analysis,setAnalysis]=useState([]);
+  const [analyzing,setAnalyzing]=useState(false);
   const channelRef=useRef(null);
   const timeoutSent=useRef(false);
   const [user,setUser]=useState(null);
@@ -155,12 +157,63 @@ function OnlineMatch({ gameId, onBack, spectator=false }) {
     if(piece&&piece.color===chess.turn())setSelected(square);else setSelected(null);
   }
   async function resign(){
-    if(!game||game.status!=='active'||!myTurn)return;
+    if(!game||game.status!=='active'||(!isWhite&&!isBlack))return;
     if(!window.confirm('Сдаться в этой партии?'))return;
     setBusy(true);
     const {data,error:e}=await supabase.functions.invoke('online-move',{body:{action:'resign',gameId}});
     if(e)setError(e.message);else if(data?.game){setGame(data.game);setRatingChange(data.ratingChange)}
     setBusy(false);
+  }
+  async function analyzeFinishedGame(){
+    if(!game||game.status!=='finished'||!game.moves?.length||analyzing)return;
+    setAnalyzing(true);setAnalysis([]);setError('');
+    const initialFen=game.is_custom&&game.map_data?getFenFromMap(game.map_data):game.initial_fen;
+    const history=game.moves;
+    let worker;
+    try{
+      const results=await new Promise((resolve,reject)=>{
+        worker=new Worker(import.meta.env.BASE_URL+'stockfish-19-lite-single.js');
+        let stage='init',index=0,beforeScore=0,afterScore=0,bestMove='',timer;
+        const output=[];
+        const cleanup=()=>{clearTimeout(timer);worker?.terminate();worker=null};
+        const fail=message=>{cleanup();reject(new Error(message))};
+        const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>fail('Stockfish не ответил вовремя.'),45000)};
+        const startBefore=()=>{
+          if(index>=history.length){cleanup();resolve(output);return}
+          stage='before';beforeScore=0;afterScore=0;bestMove='';
+          const beforeFen=index===0?initialFen:history[index-1].fen;
+          worker.postMessage('position fen '+beforeFen);worker.postMessage('go depth 12');arm();
+        };
+        worker.onmessage=event=>{
+          const line=String(event.data);
+          if(line==='uciok'){worker.postMessage('isready');arm();return}
+          if(line==='readyok'&&stage==='init'){startBefore();return}
+          const score=line.match(/score (cp|mate) (-?\\d+)/);
+          if(score){const n=Number(score[2]);const value=score[1]==='mate'?(n>0?100000:-100000):n;if(stage==='before')beforeScore=value;else if(stage==='after')afterScore=value}
+          if(line.startsWith('bestmove')){
+            const move=line.split(/\\s+/)[1]||'';
+            if(stage==='before'){
+              bestMove=move;stage='after';worker.postMessage('position fen '+history[index].fen);worker.postMessage('go depth 12');arm();return;
+            }
+            if(stage==='after'){
+              const item=history[index],expected=item.from+item.to+(item.promotion||''),loss=Math.max(0,beforeScore+afterScore);
+              let quality='blunder';
+              if(bestMove===expected&&loss<=15)quality='best';
+              else if(loss<=35)quality='good';
+              else if(loss<=75)quality='inaccuracy';
+              else if(loss<=150)quality='mistake';
+              output.push({san:item.san,color:item.color,loss,quality,index});
+              setAnalysis(output.slice());
+              index++;startBefore();
+            }
+          }
+        };
+        worker.onerror=()=>fail('Не удалось запустить Stockfish для анализа.');
+        worker.postMessage('uci');arm();
+      });
+      setAnalysis(results);
+    }catch(e){setError(e.message||'Ошибка анализа партии.')}
+    finally{worker?.terminate();setAnalyzing(false)}
   }
   async function sendChat(e){
     e.preventDefault();
@@ -190,6 +243,7 @@ function OnlineMatch({ gameId, onBack, spectator=false }) {
       </button>;
     }))}</div></div>
     {game.status==='finished'&&<div className="online-result">{game.winner==='draw'?'НИЧЬЯ':game.winner==='white'?'ПОБЕДА БЕЛЫХ':'ПОБЕДА ЧЁРНЫХ'} · {game.result_reason||'ИТОГ'}{ratingChange&&<small> ELO: {JSON.stringify(ratingChange)}</small>}</div>}
+    {game.status==='finished'&&<div className="online-postgame"><button onClick={analyzeFinishedGame} disabled={analyzing||!game.moves?.length}>{analyzing?'АНАЛИЗИРУЕМ…':'АНАЛИЗ ВСЕХ ХОДОВ · STOCKFISH'}</button>{analysis.map((a,i)=><span key={i} className={'online-analysis-'+a.quality}>{i+1}. {a.san} · {a.quality.toUpperCase()} · {a.loss} cp</span>)}</div>}
     {error&&<div className="online-error">{error}</div>}
     <div className="online-match-actions">{!spectator&&game.status==='active'&&<button onClick={resign} disabled={busy}><Flag size={14}/> СДАТЬСЯ</button>}<span>{game.moves?.length||0} ПОЛУХОДОВ</span></div>
     <div className="online-chat">
