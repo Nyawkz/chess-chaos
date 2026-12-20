@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from './supabase.js';
 import { LogIn, UserPlus, LogOut, X, Mail, Lock, UserRound, ShieldCheck, Languages } from 'lucide-react';
-import { LANGUAGES, getLanguage, setLanguage } from './i18n.js';
+import { LANGUAGES, getLanguage, setLanguage, getText } from './i18n.js';
 
 const PENDING_KEY = 'chess-chaos-pending-profile';
 const AVATAR_BUCKET = 'avatars';
@@ -38,6 +38,7 @@ export default function AuthControls() {
   const [notice, setNotice] = useState('');
   const [recovery, setRecovery] = useState(false);
   const [language, setCurrentLanguage] = useState(getLanguage);
+  const t = key => getText(key, language);
   useEffect(() => { const update = event => setCurrentLanguage(event.detail || getLanguage()); window.addEventListener('cc-language-change', update); return () => window.removeEventListener('cc-language-change', update); }, []);
 
   useEffect(() => {
@@ -111,6 +112,7 @@ export default function AuthControls() {
     if (which === 'profile' && profile) {
       setUsername(profile.username || '');
       setAvatarFile(null);
+      setRemoveAvatar(false);
     }
   }
 
@@ -119,11 +121,11 @@ export default function AuthControls() {
     event.target.value = '';
     if (!file) return;
     if (!ALLOWED_AVATAR_TYPES.includes(file.type)) {
-      setError('Поддерживаются только изображения JPG, PNG и WebP.');
+      setError(t('Поддерживаются JPG, PNG, WebP и HEIC.'));
       return;
     }
     if (file.size > MAX_AVATAR_SIZE) {
-      setError('Исходное изображение должно быть меньше 5 МБ. Сжатие до 2 МБ выполняется автоматически.');
+      setError(t('Исходное изображение должно быть не больше 5 МБ. Сжатие выполняется автоматически.'));
       return;
     }
     setError('');
@@ -156,9 +158,8 @@ export default function AuthControls() {
         if (!processed?.path) throw new Error('Сервер не вернул сохранённый аватар.');
         avatar = processed.path;
       }
-      const { data, error: saveError } = await supabase.from('profiles')
-        .upsert({ id: session.user.id, username: clean, avatar, updated_at: new Date().toISOString() }, { onConflict: 'id' })
-        .select('id, username, avatar').single();
+      const { error: saveError } = await supabase.from('profiles')
+        .upsert({ id: session.user.id, username: clean, avatar, updated_at: new Date().toISOString() }, { onConflict: 'id' });
       if (saveError) {
         if (saveError.code === '23505') throw new Error('Этот никнейм уже занят. Выбери другой.');
         throw saveError;
@@ -169,6 +170,7 @@ export default function AuthControls() {
       setProfile(data);
       localStorage.removeItem(PENDING_KEY);
       setAvatarFile(null);
+      setRemoveAvatar(false);
       setModal('');
     } catch (e) {
       setError(e.message || 'Не удалось сохранить профиль.');
@@ -259,47 +261,47 @@ export default function AuthControls() {
     </div>
 
     {notice && !modal && <div className="auth-toast" role="status">{notice}</div>}
-    {modal && <div className="auth-backdrop" onMouseDown={e => { if (e.target === e.currentTarget && (modal !== 'profile' || profile)) setModal(''); }}>
+    {modal && <div className="auth-backdrop" onMouseDown={e => { if (e.target === e.currentTarget && true) setModal(''); }}>
       <section className="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="auth-title">
-        {(modal !== 'profile' || profile) && <button className="auth-close" onClick={() => setModal('')} aria-label="Закрыть"><X size={18}/></button>}
-        <div className="auth-kicker"><ShieldCheck size={14}/> CHESS CHAOS ACCOUNT</div>
-        <h2 id="auth-title">{modal === 'register' ? 'Создать аккаунт' : modal === 'profile' ? (profile ? 'Игровой профиль' : 'Создай игровой профиль') : modal === 'reset' ? (recovery ? 'Новый пароль' : 'Восстановление') : 'С возвращением'}</h2>
-        <p>{modal === 'register' ? 'Зарегистрируйся с помощью почты и пароля или Google.' : modal === 'profile' ? 'Этот никнейм и аватар будут отображаться другим игрокам.' : modal === 'reset' ? 'Восстанови доступ к своему аккаунту.' : 'Войди, чтобы продолжить.'}</p>
+        <button className="auth-close" onClick={() => { setModal(''); setError(''); setNotice(''); }} aria-label={t('Закрыть')} title={t('Закрыть')}><X size={18}/></button>
+        <div className="auth-kicker"><ShieldCheck size={14}/> {t('CHESS CHAOS ACCOUNT')}</div>
+        <h2 id="auth-title">{modal === 'register' ? t('Создать аккаунт') : modal === 'profile' ? (profile ? t('Игровой профиль') : t('Создай игровой профиль')) : modal === 'reset' ? (recovery ? t('Новый пароль') : t('Восстановление')) : t('С возвращением')}</h2>
+        <p>{modal === 'register' ? t('Зарегистрируйся с помощью почты и пароля или Google.') : modal === 'profile' ? 'Этот никнейм и аватар будут отображаться другим игрокам.' : modal === 'reset' ? 'Восстанови доступ к своему аккаунту.' : 'Войди, чтобы продолжить.'}</p>
 
         {modal === 'profile' ? <form onSubmit={saveProfile}>
-          <label className="auth-field"><span>ИГРОВОЙ НИКНЕЙМ</span><i><UserRound size={15}/><input value={username} onChange={e => setUsername(e.target.value)} minLength={3} maxLength={16} pattern="[A-Za-z0-9 ]{3,16}" placeholder="Твой никнейм" required/></i></label>
+          <label className="auth-field"><span>{t('ИГРОВОЙ НИКНЕЙМ')}</span><i><UserRound size={15}/><input value={username} onChange={e => setUsername(e.target.value)} minLength={3} maxLength={16} pattern="[A-Za-z0-9 ]{3,16}" placeholder="Твой никнейм" required/></i></label>
           <div className="auth-avatar-upload">
-            <span className="auth-avatar-label">АВАТАР · НЕОБЯЗАТЕЛЬНО</span>
+            <span className="auth-avatar-label">{t('АВАТАР · НЕОБЯЗАТЕЛЬНО')}</span>
             <div className="auth-avatar-row">
               <AvatarView avatar={displayedAvatar} className="auth-avatar-large"/>
               <div className="auth-avatar-actions">
-                <label className="auth-file-button">{avatarFile ? 'ИЗМЕНИТЬ ФОТО' : 'ЗАГРУЗИТЬ ИЗОБРАЖЕНИЕ'}<input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" onChange={chooseAvatar} disabled={busy}/></label>
-                <small>JPG, PNG, WebP или HEIC · до 5 МБ. Сжатие выполняется автоматически. Если фото нет — будет пешка.</small>
-                {avatarFile && <button type="button" className="auth-text-button" onClick={() => { setAvatarFile(null); setRemoveAvatar(true); }}>УБРАТЬ ФОТО</button>}
+                <label className="auth-file-button">{avatarFile ? t('ИЗМЕНИТЬ ФОТО') : t('ЗАГРУЗИТЬ ИЗОБРАЖЕНИЕ')}<input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" onChange={chooseAvatar} disabled={busy}/></label>
+                <small>{t('JPG, PNG, WebP или HEIC · до 5 МБ. Сжатие выполняется автоматически. Если фото нет — будет пешка.')}</small>
+                {avatarFile && <button type="button" className="auth-text-button" onClick={() => { setAvatarFile(null); setRemoveAvatar(true); }}>{t('УБРАТЬ ФОТО')}</button>}
               </div>
             </div>
           </div>
-          <div className="auth-hint">3–16 символов · A–Z · 0–9 · пробел · без спецсимволов</div>
+          <div className="auth-hint">{t('3–16 символов · A–Z · 0–9 · пробел · без спецсимволов')}</div>
           {error && <div className="auth-error" role="alert">{error}</div>}
-          <button className="auth-submit" type="submit" disabled={busy}>{busy ? 'СОХРАНЯЮ…' : 'СОХРАНИТЬ ПРОФИЛЬ'}</button>
+          <button className="auth-submit" type="submit" disabled={busy}>{busy ? t('СОХРАНЯЮ…') : t('СОХРАНИТЬ ПРОФИЛЬ')}</button>
         </form> : modal === 'register' ? <form onSubmit={submit}>
-          <label className="auth-field"><span>ЭЛЕКТРОННАЯ ПОЧТА</span><i><Mail size={15}/><input type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="name@example.com" required/></i></label>
-          <label className="auth-field"><span>ПАРОЛЬ</span><i><Lock size={15}/><input type="password" autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Минимум 6 символов" minLength={6} required/></i></label>
+          <label className="auth-field"><span>{t('ЭЛЕКТРОННАЯ ПОЧТА')}</span><i><Mail size={15}/><input type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="name@example.com" required/></i></label>
+          <label className="auth-field"><span>{t('ПАРОЛЬ')}</span><i><Lock size={15}/><input type="password" autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} placeholder={t('Минимум 6 символов')} minLength={6} required/></i></label>
           {error && <div className="auth-error" role="alert">{error}</div>}
-          <button className="auth-submit" type="submit" disabled={busy}>{busy ? 'СОЗДАЮ…' : 'СОЗДАТЬ АККАУНТ'}</button>
+          <button className="auth-submit" type="submit" disabled={busy}>{busy ? t('СОЗДАЮ…') : t('СОЗДАТЬ АККАУНТ')}</button>
         </form> : <form onSubmit={submit}>
           {!(modal === 'reset' && recovery) && <label className="auth-field"><span>ЭЛЕКТРОННАЯ ПОЧТА</span><i><Mail size={15}/><input type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="name@example.com" required/></i></label>}
           {(modal !== 'reset' || recovery) && <label className="auth-field"><span>{recovery ? 'НОВЫЙ ПАРОЛЬ' : 'ПАРОЛЬ'}</span><i><Lock size={15}/><input type="password" autoComplete={modal === 'login' ? 'current-password' : 'new-password'} value={password} onChange={e => setPassword(e.target.value)} placeholder="Минимум 6 символов" minLength={6} required/></i></label>}
-          {modal === 'login' && <button type="button" className="auth-text-button" onClick={() => open('reset')}>Забыли пароль?</button>}
+          {modal === 'login' && <button type="button" className="auth-text-button" onClick={() => open('reset')}>{t('Забыли пароль?')}</button>}
           {error && <div className="auth-error" role="alert">{error}</div>}
           {notice && <div className="auth-notice" role="status">{notice}</div>}
-          <button className="auth-submit" type="submit" disabled={busy}>{busy ? 'ПОДОЖДИ…' : modal === 'reset' ? (recovery ? 'СОХРАНИТЬ ПАРОЛЬ' : 'ОТПРАВИТЬ ССЫЛКУ') : 'ВОЙТИ'}</button>
+          <button className="auth-submit" type="submit" disabled={busy}>{busy ? t('ПОДОЖДИ…') : modal === 'reset' ? (recovery ? t('СОХРАНИТЬ ПАРОЛЬ') : t('ОТПРАВИТЬ ССЫЛКУ')) : t('ВОЙТИ')}</button>
         </form>}
 
         {(modal === 'login' || modal === 'register') && <>
-          <div className="auth-separator"><span>ИЛИ</span></div>
-          <button className="auth-google" type="button" disabled={busy} onClick={googleLogin}><b className="google-mark">G</b><span>{modal === 'register' ? 'ЗАРЕГИСТРИРОВАТЬСЯ С GOOGLE' : 'ПРОДОЛЖИТЬ С GOOGLE'}</span></button>
-          <div className="auth-switch">{modal === 'register' ? 'Уже есть аккаунт?' : 'Впервые здесь?'} <button onClick={() => open(modal === 'register' ? 'login' : 'register')}>{modal === 'register' ? 'Войти' : 'Регистрация'}</button></div>
+          <div className="auth-separator"><span>{t('ИЛИ')}</span></div>
+          <button className="auth-google" type="button" disabled={busy} onClick={googleLogin}><b className="google-mark">G</b><span>{modal === 'register' ? t('ЗАРЕГИСТРИРОВАТЬСЯ С GOOGLE') : t('ПРОДОЛЖИТЬ С GOOGLE')}</span></button>
+          <div className="auth-switch">{modal === 'register' ? t('Уже есть аккаунт?') : t('Впервые здесь?')} <button onClick={() => open(modal === 'register' ? 'login' : 'register')}>{modal === 'register' ? t('Войти') : t('Регистрация')}</button></div>
         </>}
       </section>
     </div>}
