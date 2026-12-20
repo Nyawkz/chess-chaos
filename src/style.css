@@ -259,3 +259,5 @@
 .auth-verify-actions .auth-text-button:disabled{color:#687665;cursor:default}
 .auth-verify-actions .auth-text-button:last-child{color:#91a08e}
 .auth-field input[autocomplete="one-time-code"]{font-size:23px;font-weight:800;letter-spacing:9px;text-align:center;font-variant-numeric:tabular-nums}
+
+.language-picker{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 8px;border:1px solid var(--line);border-radius:7px;background:#141a15;color:#aeb8a9}.language-picker svg{flex:0 0 auto;width:14px}.language-picker select{max-width:92px;border:0;outline:0;background:transparent;color:inherit;font:700 10px/1 system-ui;cursor:pointer}.language-picker option{background:#171d18;color:#f1f3ed}.auth-controls{gap:8px}@media(max-width:520px){.language-picker{padding:0 6px;gap:4px}.language-picker select{max-width:72px;font-size:9px}.auth-controls{gap:5px}}
