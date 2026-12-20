@@ -22,7 +22,7 @@ export default function AuthControls() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [username, setUsername] = useState('');
-  const [avatarFile, setAvatarFile] = useState(null);
+  const [avatarFile, setAvatarFile] = useState(null);\n  const [removeAvatar, setRemoveAvatar] = useState(false);
   const [avatarPreview, setAvatarPreview] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -134,7 +134,7 @@ export default function AuthControls() {
     setError('');
     setNotice('');
     try {
-      let avatar = profile?.avatar || null;
+      let avatar = removeAvatar ? null : (profile?.avatar || null);
       if (avatarFile) {
         const extension = avatarFile.type === 'image/png' ? 'png' : avatarFile.type === 'image/webp' ? 'webp' : 'jpg';
         const path = `${session.user.id}/avatar.${extension}`;
@@ -228,7 +228,7 @@ export default function AuthControls() {
     setBusy(false);
   }
 
-  const displayedAvatar = avatarPreview || profile?.avatar || null;
+  const displayedAvatar = avatarPreview || (removeAvatar ? null : profile?.avatar) || null;
   return <>
     <div className="auth-controls">
       {session?.user ? <>
@@ -260,7 +260,7 @@ export default function AuthControls() {
               <div className="auth-avatar-actions">
                 <label className="auth-file-button">{avatarFile ? 'ИЗМЕНИТЬ ФОТО' : 'ЗАГРУЗИТЬ ИЗОБРАЖЕНИЕ'}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={chooseAvatar} disabled={busy}/></label>
                 <small>JPG, PNG или WebP · до 2 МБ. Если фото нет — будет пешка.</small>
-                {avatarFile && <button type="button" className="auth-text-button" onClick={() => setAvatarFile(null)}>УБРАТЬ ФОТО</button>}
+                {avatarFile && <button type="button" className="auth-text-button" onClick={() => { setAvatarFile(null); setRemoveAvatar(true); }}>УБРАТЬ ФОТО</button>}
               </div>
             </div>
           </div>
