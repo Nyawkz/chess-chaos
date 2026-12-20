@@ -182,6 +182,23 @@ const accountTranslations = {
     'Не удалось загрузить профиль: ':'无法加载个人资料：'
   }
 };
+
+Object.assign(accountTranslations.en, {
+  'Не удалось выполнить запрос. Попробуй ещё раз.':'The request failed. Please try again.',
+  'Не удалось войти через Google.':'Could not sign in with Google.'
+});
+Object.assign(accountTranslations.es, {
+  'Не удалось выполнить запрос. Попробуй ещё раз.':'La solicitud ha fallado. Inténtalo de nuevo.',
+  'Не удалось войти через Google.':'No se pudo iniciar sesión con Google.'
+});
+Object.assign(accountTranslations.fr, {
+  'Не удалось выполнить запрос. Попробуй ещё раз.':'La requête a échoué. Veuillez réessayer.',
+  'Не удалось войти через Google.':'Impossible de se connecter avec Google.'
+});
+Object.assign(accountTranslations.zh, {
+  'Не удалось выполнить запрос. Попробуй ещё раз.':'请求失败，请重试。',
+  'Не удалось войти через Google.':'无法使用 Google 登录。'
+});
 for (const [code, entries] of Object.entries(accountTranslations)) Object.assign(dictionaries[code], entries);
 
 export function getText(key, code = getLanguage()) { return dictionaries[code]?.[key] || key; }
