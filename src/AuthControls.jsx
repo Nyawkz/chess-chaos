@@ -30,8 +30,6 @@ export default function AuthControls() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [recovery, setRecovery] = useState(false);
-  const [otp, setOtp] = useState('');
-  const [resendSeconds, setResendSeconds] = useState(0);
   const [language, setCurrentLanguage] = useState(getLanguage);
   useEffect(() => { const update = event => setCurrentLanguage(event.detail || getLanguage()); window.addEventListener('cc-language-change', update); return () => window.removeEventListener('cc-language-change', update); }, []);
 
@@ -52,12 +50,6 @@ export default function AuthControls() {
     });
     return () => subscription.unsubscribe();
   }, []);
-
-  useEffect(() => {
-    if (resendSeconds <= 0) return;
-    const timer = window.setInterval(() => setResendSeconds(value => Math.max(0, value - 1)), 1000);
-    return () => window.clearInterval(timer);
-  }, [resendSeconds > 0]);
 
   useEffect(() => {
     if (!avatarFile) {
@@ -108,8 +100,6 @@ export default function AuthControls() {
     setError('');
     setNotice('');
     setPassword('');
-    setOtp('');
-    setResendSeconds(0);
     setRecovery(false);
     if (which === 'profile' && profile) {
       setUsername(profile.username || '');
@@ -193,20 +183,8 @@ export default function AuthControls() {
         if (authError) throw authError;
         localStorage.setItem(PENDING_KEY, JSON.stringify({ email: normalizedEmail }));
         setPassword('');
-        setOtp('');
-        setResendSeconds(60);
-        setModal('verify');
-      } else if (modal === 'verify') {
-        const normalizedEmail = email.trim().toLowerCase();
-        const { data, error: verifyError } = await supabase.auth.verifyOtp({
-          email: normalizedEmail,
-          token: otp.trim(),
-          type: 'signup'
-        });
-        if (verifyError) throw verifyError;
-        if (!data.session) throw new Error('Код принят, но сессию создать не удалось. Попробуй войти.');
-        setSession(data.session);
         setModal('');
+        setNotice('Аккаунт почти готов. Подтверди адрес по ссылке в письме, затем вернись в игру.');
       } else if (modal === 'login') {
         const { error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (authError) throw authError;
@@ -233,24 +211,6 @@ export default function AuthControls() {
     }
   }
 
-  async function resendCode() {
-    if (resendSeconds > 0 || busy) return;
-    setBusy(true);
-    setError('');
-    try {
-      const { error: resendError } = await supabase.auth.resend({
-        type: 'signup',
-        email: email.trim().toLowerCase()
-      });
-      if (resendError) throw resendError;
-      setResendSeconds(60);
-      setNotice('Новый код отправлен на почту.');
-    } catch (e) {
-      setError(e.message || 'Не удалось отправить код повторно.');
-    } finally {
-      setBusy(false);
-    }
-  }
 
   async function googleLogin() {
     setBusy(true);
@@ -293,19 +253,10 @@ export default function AuthControls() {
       <section className="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="auth-title">
         {(modal !== 'profile' || profile) && <button className="auth-close" onClick={() => setModal('')} aria-label="Закрыть"><X size={18}/></button>}
         <div className="auth-kicker"><ShieldCheck size={14}/> CHESS CHAOS ACCOUNT</div>
-        <h2 id="auth-title">{modal === 'register' ? 'Создать аккаунт' : modal === 'verify' ? 'Проверка почты' : modal === 'profile' ? (profile ? 'Игровой профиль' : 'Создай игровой профиль') : modal === 'reset' ? (recovery ? 'Новый пароль' : 'Восстановление') : 'С возвращением'}</h2>
-        <p>{modal === 'register' ? 'Зарегистрируйся с помощью почты и пароля или Google.' : modal === 'verify' ? 'Введи шестизначный код, отправленный на ' + email + '.' : modal === 'profile' ? 'Этот никнейм и аватар будут отображаться другим игрокам.' : modal === 'reset' ? 'Восстанови доступ к своему аккаунту.' : 'Войди, чтобы продолжить.'}</p>
+        <h2 id="auth-title">{modal === 'register' ? 'Создать аккаунт' : modal === 'profile' ? (profile ? 'Игровой профиль' : 'Создай игровой профиль') : modal === 'reset' ? (recovery ? 'Новый пароль' : 'Восстановление') : 'С возвращением'}</h2>
+        <p>{modal === 'register' ? 'Зарегистрируйся с помощью почты и пароля или Google.' : modal === 'profile' ? 'Этот никнейм и аватар будут отображаться другим игрокам.' : modal === 'reset' ? 'Восстанови доступ к своему аккаунту.' : 'Войди, чтобы продолжить.'}</p>
 
-        {modal === 'verify' ? <form onSubmit={submit}>
-          <label className="auth-field"><span>КОД ИЗ ПИСЬМА</span><i><ShieldCheck size={15}/><input inputMode="numeric" autoComplete="one-time-code" type="text" value={otp} onChange={e => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="000000" pattern="[0-9]{6}" maxLength={6} required/></i></label>
-          {error && <div className="auth-error" role="alert">{error}</div>}
-          {notice && <div className="auth-notice" role="status">{notice}</div>}
-          <button className="auth-submit" type="submit" disabled={busy || otp.length !== 6}>{busy ? 'ПРОВЕРЯЮ…' : 'ПОДТВЕРДИТЬ ПОЧТУ'}</button>
-          <div className="auth-verify-actions">
-            <button type="button" className="auth-text-button" onClick={resendCode} disabled={busy || resendSeconds > 0}>{resendSeconds > 0 ? 'Отправить повторно через ' + resendSeconds + ' сек.' : 'Отправить код повторно'}</button>
-            <button type="button" className="auth-text-button" onClick={() => { setModal('register'); setOtp(''); setPassword(''); setError(''); setNotice(''); setResendSeconds(0); }}>← Назад, изменить почту</button>
-          </div>
-        </form> : modal === 'profile' ? <form onSubmit={saveProfile}>
+        {modal === 'profile' ? <form onSubmit={saveProfile}>
           <label className="auth-field"><span>ИГРОВОЙ НИКНЕЙМ</span><i><UserRound size={15}/><input value={username} onChange={e => setUsername(e.target.value)} minLength={3} maxLength={16} pattern="[A-Za-z0-9 ]{3,16}" placeholder="Твой никнейм" required/></i></label>
           <div className="auth-avatar-upload">
             <span className="auth-avatar-label">АВАТАР · НЕОБЯЗАТЕЛЬНО</span>
