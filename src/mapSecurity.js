@@ -20,17 +20,18 @@ function cleanBoard(board, width, height) {
   }
   return clean;
 }
-function normalizeLegacyStartingBoard(board, width, height) {
-  if (width !== 8 || height !== 8 || Object.keys(board).length !== 32) return board;
-  if (board.e8?.color !== 'w' || board.e8?.type !== 'k' || board.e1?.color !== 'b' || board.e1?.type !== 'k') return board;
-  for (let file = 0; file < 8; file++) {
-    const letter = String.fromCharCode(97 + file);
-    if (board[letter + '7']?.color !== 'w' || board[letter + '7']?.type !== 'p' ||
-        board[letter + '2']?.color !== 'b' || board[letter + '2']?.type !== 'p') return board;
-  }
+function normalizeLegacyStartingBoard(board, width, height, holes = []) {
+  if (width !== 8 || height !== 8) return { board, holes };
+  const whiteRoyal = Object.entries(board).find(([, piece]) => piece.color === 'w' && (piece.type === 'k' || piece.type === 'c'))?.[0];
+  const blackRoyal = Object.entries(board).find(([, piece]) => piece.color === 'b' && (piece.type === 'k' || piece.type === 'c'))?.[0];
+  if (!whiteRoyal || !blackRoyal || Number(whiteRoyal.slice(1)) !== 8 || Number(blackRoyal.slice(1)) !== 1) return { board, holes };
+  const whitePawns = Object.entries(board).filter(([square, piece]) => piece.color === 'w' && piece.type === 'p' && square.endsWith('7')).length;
+  const blackPawns = Object.entries(board).filter(([square, piece]) => piece.color === 'b' && piece.type === 'p' && square.endsWith('2')).length;
+  if (whitePawns < 4 || blackPawns < 4) return { board, holes };
   const normalized = {};
   for (const [square, piece] of Object.entries(board)) normalized[square[0] + String(9 - Number(square.slice(1)))] = piece;
-  return normalized;
+  const normalizedHoles = holes.map(square => square[0] + String(9 - Number(square.slice(1))));
+  return { board: normalized, holes: normalizedHoles };
 }
 function validSize(width, height) {
   return Number.isInteger(width) && Number.isInteger(height) && width >= 4 && width <= 16 && height >= 4 && height <= 16;
@@ -41,11 +42,11 @@ export function sanitizeSavedMap(value) {
   if (!validSize(value.width, value.height)) return null;
   const board = cleanBoard(value.board, value.width, value.height);
   if (!board) return null;
-  const normalizedBoard = normalizeLegacyStartingBoard(board, value.width, value.height);
-  const holes = cleanHoles(value.holes, value.width, value.height, normalizedBoard);
-  if (!holes) return null;
+  const rawHoles = cleanHoles(value.holes, value.width, value.height, board);
+  if (!rawHoles) return null;
+  const normalized = normalizeLegacyStartingBoard(board, value.width, value.height, rawHoles);
   const name = typeof value.name === 'string' ? value.name.trim().slice(0, 40) : '';
-  return { id: value.id, name: name || 'Без названия', width: value.width, height: value.height, board: normalizedBoard, holes };
+  return { id: value.id, name: name || 'Без названия', width: value.width, height: value.height, board: normalized.board, holes: normalized.holes };
 }
 function cleanHoles(value, width, height, board) {
   if (value === undefined) return [];
@@ -71,9 +72,9 @@ export function parseImportedMap(value) {
   if (!validSize(value.width, value.height)) return null;
   const board = cleanBoard(value.board, value.width, value.height);
   if (!board) return null;
-  const normalizedBoard = normalizeLegacyStartingBoard(board, value.width, value.height);
-  const holes = cleanHoles(value.holes, value.width, value.height, normalizedBoard);
-  if (!holes) return null;
+  const rawHoles = cleanHoles(value.holes, value.width, value.height, board);
+  if (!rawHoles) return null;
+  const normalized = normalizeLegacyStartingBoard(board, value.width, value.height, rawHoles);
   const name = typeof value.name === 'string' ? value.name.trim().slice(0, 40) : '';
-  return { name: name || 'Импорт', width: value.width, height: value.height, board: normalizedBoard, holes };
+  return { name: name || 'Импорт', width: value.width, height: value.height, board: normalized.board, holes: normalized.holes };
 }
