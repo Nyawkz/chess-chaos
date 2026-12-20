@@ -3,6 +3,7 @@ import {ArrowLeft,ArrowRight,RotateCcw,RotateCw,Home,ChevronRight} from 'lucide-
 import PieceIcon from './PieceIcon.jsx';
 import AuthControls from './AuthControls.jsx';
 import { beamRaySquares, beamCornerSquares, fireBeam, beamCanFire, beamThreatensSquare } from './beamRules.js';
+import { pawnMoves, pawnAttacksSquare } from './pawnRules.js';
 
 const VALUE={p:100,n:320,b:330,r:500,m:800,q:900,t:560,c:20000,k:20000};
 const files=n=>Array.from({length:n},(_,i)=>{let v=i+1,s='';while(v){s=String.fromCharCode(97+(v-1)%26)+s;v=Math.floor((v-1)/26)}return s});
@@ -16,7 +17,7 @@ function attacked(board,target,color,w,h,holes=[]){
  if(!target)return false;const [tx,ty]=coords(target,w);
  for(const [s,p] of Object.entries(board)){if(p.color!==color)continue;const [x,y]=coords(s,w),dx=tx-x,dy=ty-y,ax=Math.abs(dx),ay=Math.abs(dy);
   const types=p.type==='c'?['k',...(p.abilities||[]).map(t=>t==='m'?'r':t)]:['p','n','b','r','m','q','k'].includes(p.type)?[p.type==='m'?'r':p.type]:p.type==='t'?['k']:[];
-  if(types.includes('p')&&ax===1&&dy===(color==='w'?1:-1))return true;
+  if(types.includes('p')&&pawnAttacksSquare(s,target,p.color))return true;
   if(types.includes('n')&&ax*ay===2)return true;
   if(types.includes('k')&&Math.max(ax,ay)===1)return true;
   const diagonal=ax===ay&&ax>0,straight=(dx===0)!==(dy===0);
@@ -31,35 +32,34 @@ function pseudo(board,from,w,h,holes=[]){
  const p=board[from];if(!p)return[];const [x,y]=coords(from,w),out=[];
  const types=p.type==='c'?['k',...(p.abilities||[]).map(t=>t==='m'?'r':t)]:['p','n','b','r','m','q','k'].includes(p.type)?[p.type==='m'?'r':p.type]:p.type==='t'?['k']:[];
  const add=(xx,yy)=>{if(!inBounds(xx,yy,w,h))return false;const to=square(xx,yy,w);if(holes.includes(to))return false;const q=board[to];if(!q){out.push(to);return true}if((q.color!==p.color&&q.type!=='k'&&q.type!=='c')||(p.type==='c'&&q.color===p.color&&q.type!=='k'&&q.type!=='c'))out.push(to);return false};
- if(types.includes('p')){const d=p.color==='w'?1:-1;if(inBounds(x,y+d,w,h)&&!holes.includes(square(x,y+d,w))&&!board[square(x,y+d,w)]){add(x,y+d);const start=p.color==='w'?1:h-2;if(y===start&&inBounds(x,y+2*d,w,h)&&!holes.includes(square(x,y+2*d,w))&&!board[square(x,y+2*d,w)])add(x,y+2*d)}
-  for(const dx of [-1,1]){const xx=x+dx,yy=y+d;if(inBounds(xx,yy,w,h)){const to=square(xx,yy,w),q=board[to];if(q&&!holes.includes(to)&&q.color!==p.color&&q.type!=='k'&&q.type!=='c')out.push(to)}}}
+ if(types.includes('p'))out.push(...pawnMoves(board,from,w,h,holes));
  if(types.includes('n'))for(const [dx,dy] of [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]])add(x+dx,y+dy);
  if(types.includes('k'))for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)if(dx||dy)add(x+dx,y+dy);
  const dirs=[];if(types.some(t=>'bq'.includes(t)))dirs.push([1,1],[1,-1],[-1,1],[-1,-1]);if(types.some(t=>'rq'.includes(t)))dirs.push([1,0],[-1,0],[0,1],[0,-1]);
  for(const [dx,dy] of dirs){let xx=x+dx,yy=y+dy;while(inBounds(xx,yy,w,h)){if(!add(xx,yy))break;xx+=dx;yy+=dy}}
  return [...new Set(out)];
 }
-function legalMoves(board,from,w,h,holes=[]){const p=board[from];if(!p)return[];const king=Object.entries(board).find(([,v])=>v.color===p.color&&(v.type==='k'||v.type==='c'))?.[0];
- return pseudo(board,from,w,h,holes).filter(to=>{const next=clone(board);next[to]={...p,...(p.type==='p'&&((p.color==='w'&&coords(to,w)[1]===h-1)||(p.color==='b'&&coords(to,w)[1]===0)?{type:'q'}:{}) )};delete next[from];return !king||!attacked(next,(p.type==='k'||p.type==='c')?to:king,p.color==='w'?'b':'w',w,h,holes)});
+function legalMoves(board,from,w,h,holes=[],shouldStop=null){const p=board[from];if(!p)return[];const king=Object.entries(board).find(([,v])=>v.color===p.color&&(v.type==='k'||v.type==='c'))?.[0],out=[];
+ for(const to of pseudo(board,from,w,h,holes)){if(shouldStop?.())break;const next=clone(board);next[to]={...p,...(p.type==='p'&&((p.color==='w'&&coords(to,w)[1]===h-1)||(p.color==='b'&&coords(to,w)[1]===0)?{type:'q'}:{}) )};delete next[from];if(!king||!attacked(next,(p.type==='k'||p.type==='c')?to:king,p.color==='w'?'b':'w',w,h,holes))out.push(to)}return out;
 }
-function allMoves(board,color,w,h,holes=[],cooldown={w:0,b:0},rage=0){
+function allMoves(board,color,w,h,holes=[],cooldown={w:0,b:0},rage=0,shouldStop=null){
  const out=[];
- for(const [from,p] of Object.entries(board)) if(p.color===color) for(const to of legalMoves(board,from,w,h,holes)) out.push({from,to,capture:!!board[to],piece:p.type});
+ for(const [from,p] of Object.entries(board)){if(shouldStop?.())break;if(p.color===color)for(const to of legalMoves(board,from,w,h,holes,shouldStop))out.push({from,to,capture:!!board[to],piece:p.type});}
  if(rage>=5){
-  for(const [from,p] of Object.entries(board)) if(p.color===color&&isBeamPiece(p)){
+  for(const [from,p] of Object.entries(board)){if(shouldStop?.())break;if(p.color===color&&isBeamPiece(p)){
    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
     const ray=beamRaySquares(from,dx,dy,w,h);
     const targets=ray.filter(s=>board[s]&&board[s].type!=='k'&&board[s].type!=='c');
     if(!targets.length||targets.some(s=>board[s].color===color))continue;
     if(beamCanFire(board,from,dx,dy,w,h,color,holes))out.push({kind:'beam',from,dx,dy,piece:'m',capture:false});
    }
-  }
+  }}
  }
  if((cooldown[color]||0)===0) for(const [teleFrom] of Object.entries(board).filter(([,p])=>p.color===color&&(p.type==='t'||(p.type==='c'&&(p.abilities||[]).includes('t'))))){
-  const [tx,ty]=coords(teleFrom,w);
+  if(shouldStop?.())break;const [tx,ty]=coords(teleFrom,w);
   const range=s=>{const [x,y]=coords(s,w);return Math.max(Math.abs(x-tx),Math.abs(y-ty))<=2};
   for(const [from,piece] of Object.entries(board)){
-   if(!range(from)||piece.type==='k'||piece.type==='c'||from===teleFrom)continue;
+   if(shouldStop?.())return out;if(!range(from)||piece.type==='k'||piece.type==='c'||from===teleFrom)continue;
    for(let y=Math.max(0,ty-2);y<=Math.min(h-1,ty+2);y++)for(let x=Math.max(0,tx-2);x<=Math.min(w-1,tx+2);x++){
     const to=square(x,y,w);if(to===from||board[to]||holes.includes(to))continue;
     const next=clone(board);delete next[from];next[to]=piece;
@@ -85,36 +85,58 @@ function evaluate(board,color,w,h,holes=[],rage=0){
  }
  return score;
 }
-function chooseAiMove(board,color,w,h,level,holes=[],initialCooldown={w:0,b:0},initialRage=0){
- const moves=allMoves(board,color,w,h,holes,initialCooldown,initialRage);if(!moves.length)return null;
- const idx=Math.max(0,Math.min(9,Number(level)-1)),depth=[1,1,1,2,2,2,2,2,3,3][idx],deadline=Date.now()+[100,130,160,220,280,340,420,500,650,800][idx];
+function adaptationScore(board,aiColor,w,h,holes,styleMemory={}){
+ let score=0;const enemy=aiColor==='w'?'b':'w';
+ for(const [squareName,piece] of Object.entries(board)){
+  if(piece.color!==enemy)continue;
+  const repeated=Object.entries(styleMemory).filter(([key])=>key.startsWith(piece.type+':')).reduce((n,[,count])=>Math.max(n,count),0);
+  if(repeated>1&&attacked(board,squareName,aiColor,w,h,holes))score+=Math.min(repeated,5)*28;
+ }
+ return score;
+}
+function chooseAiMove(board,color,w,h,level,holes=[],initialCooldown={w:0,b:0},initialRage=0,styleMemory={}){
+ const started=Date.now(),idx=Math.max(0,Math.min(9,Number(level)-1));
+ const depth=[1,1,1,2,2,2,2,2,2,3][idx],budget=[130,150,180,220,260,300,340,380,440,520][idx];
+ const deadline=started+budget,maxNodes=[180,220,280,360,440,520,600,680,820,1000][idx];
+ let nodes=0;
+ const stop=()=>Date.now()>=deadline||nodes>=maxNodes;
+ let moves=allMoves(board,color,w,h,holes,initialCooldown,initialRage,()=>Date.now()>=deadline);
+ if(!moves.length)return null;
  const rank=(m,pos)=>m.kind==='beam'?1400:m.kind==='tele'?700:m.capture?(VALUE[pos[m.to]?.type]||100):0;
- moves.sort((a,b)=>rank(b,board)-rank(a,board));let best=moves[0],bestScore=-Infinity;
+ moves=moves.map(move=>({...move,_tie:Math.random()})).sort((a,b)=>rank(b,board)-rank(a,board)||a._tie-b._tie);
+ let best=moves[0],bestScore=-Infinity;
  const nextCooldown=(cd,turn,m)=>({...cd,[turn]:m.kind==='tele'?2:Math.max(0,(cd[turn]||0)-1)});
  const nextRage=(pos,turn,m,rage)=>m.kind==='beam'?Math.max(0,rage-5):m.kind==='tele'?rage:(pos[m.to]&&pos[m.to].color!==turn?Math.min(5,rage+1):rage);
  const search=(pos,turn,d,alpha,beta,cd,rage)=>{
-  if(Date.now()>deadline)throw Error('timeout');
-  const list=allMoves(pos,turn,w,h,holes,cd,rage);
+  if(stop())return evaluate(pos,color,w,h,holes,rage);
+  nodes++;
+  const list=allMoves(pos,turn,w,h,holes,cd,rage,stop);
+  if(stop())return evaluate(pos,color,w,h,holes,rage);
   if(!list.length){const king=Object.entries(pos).find(([,p])=>p.color===turn&&(p.type==='k'||p.type==='c'))?.[0];return king&&attacked(pos,king,turn==='w'?'b':'w',w,h,holes)?(turn===color?-50000-d*10:50000+d*10):0}
   if(d===0)return evaluate(pos,color,w,h,holes,rage);
-  list.sort((a,b)=>rank(b,pos)-rank(a,pos));const max=turn===color;let v=max?-Infinity:Infinity;
-  for(const m of list.slice(0,36)){
+  list.sort((a,b)=>rank(b,pos)-rank(a,pos));
+  const max=turn===color;let v=max?-Infinity:Infinity;
+  for(const m of list.slice(0,12)){
+   if(stop())break;
    const r2=nextRage(pos,turn,m,rage),next=apply(pos,m,w,h),score=search(next,turn==='w'?'b':'w',d-1,alpha,beta,nextCooldown(cd,turn,m),r2);
    if(max){v=Math.max(v,score);alpha=Math.max(alpha,v)}else{v=Math.min(v,score);beta=Math.min(beta,v)}
    if(beta<=alpha)break;
   }
-  return v;
+  return Number.isFinite(v)?v:evaluate(pos,color,w,h,holes,rage);
  };
- for(const m of moves){
-  try{const r2=nextRage(board,color,m,initialRage),score=search(apply(board,m,w,h),color==='w'?'b':'w',depth-1,-Infinity,Infinity,nextCooldown(initialCooldown,color,m),r2);if(score>bestScore){bestScore=score;best=m}}
-  catch{break}
+ for(const m of moves.slice(0,18)){
+  if(stop())break;
+  const r2=nextRage(board,color,m,initialRage),next=apply(board,m,w,h);
+  const score=search(next,color==='w'?'b':'w',depth-1,-Infinity,Infinity,nextCooldown(initialCooldown,color,m),r2)
+   +adaptationScore(next,color,w,h,holes,styleMemory)+Math.random()*0.35;
+  if(score>bestScore){bestScore=score;best=m}
  }
- return best;
+ const {_tie,...result}=best;return result;
 }
 export default function CustomMapGame({map,mode='bot',side='w',level='5',engine='custom',onBack,onHome}){
  const w=map.width,h=map.height,holes=useMemo(()=>Array.isArray(map.holes)?map.holes:[],[map.holes]),fs=useMemo(()=>files(w),[w]),ranks=useMemo(()=>Array.from({length:h},(_,i)=>h-i),[h]);
- const [board,setBoard]=useState(()=>clone(map.board||{})),[turn,setTurn]=useState('w'),[selected,setSelected]=useState(null),[last,setLast]=useState(null),[thinking,setThinking]=useState(false),[history,setHistory]=useState([]),[future,setFuture]=useState([]),[pendingPromotion,setPendingPromotion]=useState(null),[reviewing,setReviewing]=useState(false),[flipped,setFlipped]=useState(mode==='bot'&&side==='b'),[engineError,setEngineError]=useState(''),[teleTarget,setTeleTarget]=useState(null),[teleSource,setTeleSource]=useState(null),[teleChoice,setTeleChoice]=useState(null),[teleCooldown,setTeleCooldown]=useState({w:2,b:2}),[rage,setRage]=useState(0),[beamAiming,setBeamAiming]=useState(false),[animatingMove,setAnimatingMove]=useState(null);
- const timer=useRef(null),animationTimer=useRef(null),filesView=flipped?[...fs].reverse():fs,ranksView=flipped?[...ranks].reverse():ranks;
+ const [board,setBoard]=useState(()=>clone(map.board||{})),[turn,setTurn]=useState('w'),[selected,setSelected]=useState(null),[last,setLast]=useState(null),[thinking,setThinking]=useState(false),[history,setHistory]=useState([]),[future,setFuture]=useState([]),[pendingPromotion,setPendingPromotion]=useState(null),[reviewing,setReviewing]=useState(false),[flipped,setFlipped]=useState(mode==='bot'&&side==='b'),[engineError,setEngineError]=useState(''),[teleTarget,setTeleTarget]=useState(null),[teleSource,setTeleSource]=useState(null),[teleChoice,setTeleChoice]=useState(null),[teleCooldown,setTeleCooldown]=useState({w:2,b:2}),[rage,setRage]=useState(0),[beamAiming,setBeamAiming]=useState(false),[animatingMove,setAnimatingMove]=useState(null),[beamEffect,setBeamEffect]=useState(null);
+ const timer=useRef(null),animationTimer=useRef(null),beamTimer=useRef(null),opponentPatterns=useRef({}),filesView=flipped?[...fs].reverse():fs,ranksView=flipped?[...ranks].reverse():ranks;
  const kingAt=color=>Object.entries(board).find(([,p])=>p.color===color&&(p.type==='k'||p.type==='c'))?.[0];
  const legal=useMemo(()=>selected?legalMoves(board,selected,w,h,holes):[],[selected,board,w,h,holes]);
  const moves=useMemo(()=>allMoves(board,turn,w,h,holes,teleCooldown,rage),[board,turn,w,h,holes,teleCooldown,rage]);
@@ -137,6 +159,15 @@ export default function CustomMapGame({map,mode='bot',side='w',level='5',engine=
  const animate=(move,piece)=>{if(move.kind==='beam')return;const from=coords(move.from,w),to=coords(move.to,w),fx=filesView.indexOf(fs[from[0]]),fy=ranksView.indexOf(from[1]+1),tx=filesView.indexOf(fs[to[0]]),ty=ranksView.indexOf(to[1]+1);setAnimatingMove({piece:{...piece},left:fx/w*100,top:fy/h*100,toLeft:tx/w*100,toTop:ty/h*100});clearTimeout(animationTimer.current);animationTimer.current=setTimeout(()=>setAnimatingMove(null),300)};
  const commitMove=(next,move,oldBoard,oldTurn,oldCooldown)=>{
   const piece=oldBoard[move.from];animate(move,piece);
+  if(mode==='bot'&&oldTurn===side&&piece&&move.kind!=='beam'&&move.kind!=='tele'){
+   const [fx,fy]=coords(move.from,w),[tx,ty]=coords(move.to,w),key=piece.type+':'+Math.sign(tx-fx)+','+Math.sign(ty-fy);
+   opponentPatterns.current[key]=Math.min(12,(opponentPatterns.current[key]||0)+1);
+  }
+  if(move.kind==='beam'){
+   const squares=beamRaySquares(move.from,move.dx,move.dy,w,h),hits=squares.filter(s=>oldBoard[s]&&oldBoard[s].type!=='k'&&oldBoard[s].type!=='c');
+   setBeamEffect({squares,hits,color:piece?.color||oldTurn,horizontal:move.dx!==0});
+   clearTimeout(beamTimer.current);beamTimer.current=setTimeout(()=>setBeamEffect(null),460);
+  }else setBeamEffect(null);
   setHistory(v=>[...v,{board:oldBoard,turn:oldTurn,teleCooldown:oldCooldown,rage,last}]);setFuture([]);setReviewing(false);
   setBoard(next);setLast(move);setTeleCooldown(v=>({...v,[oldTurn]:move.kind==='tele'?2:Math.max(0,(v[oldTurn]||0)-1)}));
   const captured=move.kind==='beam'||move.kind==='tele'?null:oldBoard[move.to];setRage(v=>move.kind==='beam'?Math.max(0,v-5):captured&&captured.color!==oldTurn?Math.min(5,v+1):v);setBeamAiming(false);
@@ -149,8 +180,8 @@ export default function CustomMapGame({map,mode='bot',side='w',level='5',engine=
   commitMove(next,move,oldBoard,oldTurn,oldCooldown);
  };
  const choosePromotion=type=>{if(!pendingPromotion)return;const p=pendingPromotion;finishMove(p.next,p.move,p.oldBoard,p.oldTurn,p.oldCooldown,type)};
- useEffect(()=>{if(mode!=='bot'||turn===side||ended||reviewing)return;setThinking(true);timer.current=window.setTimeout(()=>{let move=null;try{if(engine!=='custom'&&Object.values(board).some(p=>p.type==='c'||p.type==='t'||p.type==='m'))throw new Error('Для карт с особыми фигурами используется Chaos AI.');move=chooseAiMove(board,turn,w,h,level,holes,teleCooldown,rage);setEngineError('')}catch(error){setEngineError(error.message||'Ошибка ИИ');move=chooseAiMove(board,turn,w,h,level,holes,teleCooldown,rage)}if(move){const pawn=board[move.from],rank=coords(move.to,w)[1],promotes=pawn?.type==='p'&&(pawn.color==='w'?rank===h-1:rank===0);finishMove(apply(board,move,w,h),move,board,turn,teleCooldown,promotes?'q':null)}setThinking(false)},220);return()=>clearTimeout(timer.current)},[board,turn,mode,side,ended,w,h,level,engine,holes,teleCooldown,rage,reviewing]);
- useEffect(()=>()=>{clearTimeout(timer.current);clearTimeout(animationTimer.current)},[]);
+ useEffect(()=>{if(mode!=='bot'||turn===side||ended||reviewing)return;setThinking(true);timer.current=window.setTimeout(()=>{let move=null;try{if(engine!=='custom'&&Object.values(board).some(p=>p.type==='c'||p.type==='t'||p.type==='m'))throw new Error('Для карт с особыми фигурами используется Chaos AI.');move=chooseAiMove(board,turn,w,h,level,holes,teleCooldown,rage,opponentPatterns.current);setEngineError('')}catch(error){setEngineError(error.message||'Ошибка ИИ');move=chooseAiMove(board,turn,w,h,level,holes,teleCooldown,rage)}if(move){const pawn=board[move.from],rank=coords(move.to,w)[1],promotes=pawn?.type==='p'&&(pawn.color==='w'?rank===h-1:rank===0);finishMove(apply(board,move,w,h),move,board,turn,teleCooldown,promotes?'q':null)}setThinking(false)},220);return()=>clearTimeout(timer.current)},[board,turn,mode,side,ended,w,h,level,engine,holes,teleCooldown,rage,reviewing]);
+ useEffect(()=>()=>{clearTimeout(timer.current);clearTimeout(animationTimer.current);clearTimeout(beamTimer.current)},[]);
  const play=(from,to)=>{if(thinking||ended||pendingPromotion)return;const nextMoves=legalMoves(board,from,w,h,holes);if(!nextMoves.includes(to))return;const move={from,to},next=apply(board,move,w,h);finishMove(next,move,board,turn,teleCooldown)};
  const chooseTeleAction=action=>{if(!teleChoice)return;const {source,target}=teleChoice,piece=board[target];if(action==='eat'){if(!piece||piece.color===turn||!canEatNormally(source,target))return;const move={from:source,to:target},next=apply(board,move,w,h);finishMove(next,move,board,turn,teleCooldown)}else if(action==='telekinesis'&&(teleCooldown[turn]||0)===0){setSelected(null);setTeleSource(source);setTeleTarget(target)}setTeleChoice(null)};
  const click=s=>{if(thinking||ended||pendingPromotion||(mode==='bot'&&turn!==side)||holes.includes(s)||teleChoice)return;
@@ -180,11 +211,11 @@ export default function CustomMapGame({map,mode='bot',side='w',level='5',engine=
   if(board[s]?.color===turn){setSelected(s);setTeleChoice(null);setBeamAiming(false);}else{setSelected(null);setTeleChoice(null);setBeamAiming(false);}
  };
  const snapshot=()=>({board:clone(board),turn,teleCooldown:{...teleCooldown},rage,last});
- const restore=entry=>{setReviewing(true);setBoard(clone(entry.board));setTurn(entry.turn);setTeleCooldown(entry.teleCooldown||{w:2,b:2});setRage(entry.rage||0);setSelected(null);setBeamAiming(false);setTeleTarget(null);setTeleSource(null);setTeleChoice(null);setPendingPromotion(null);setLast(entry.last||null);setAnimatingMove(null)};
+ const restore=entry=>{setReviewing(true);setBoard(clone(entry.board));setTurn(entry.turn);setTeleCooldown(entry.teleCooldown||{w:2,b:2});setRage(entry.rage||0);setSelected(null);setBeamAiming(false);setTeleTarget(null);setTeleSource(null);setTeleChoice(null);setPendingPromotion(null);setLast(entry.last||null);setAnimatingMove(null);setBeamEffect(null)};
  const undo=()=>{if(!history.length||thinking||pendingPromotion)return;const steps=mode==='bot'&&history.length>=2?2:1,removed=history.slice(-steps),entry=removed[0];setFuture(v=>[...removed.slice(1),snapshot(),...v]);restore(entry);setHistory(v=>v.slice(0,-steps))};
  const stepBack=()=>{if(!history.length||thinking||pendingPromotion)return;const entry=history[history.length-1];setFuture(v=>[snapshot(),...v]);restore(entry);setHistory(v=>v.slice(0,-1))};
  const stepForward=()=>{if(!future.length||thinking||pendingPromotion)return;const entry=future[0];setHistory(v=>[...v,snapshot()]);restore(entry);setFuture(v=>v.slice(1))};
- const reset=()=>{clearTimeout(timer.current);setBoard(clone(map.board||{}));setTurn('w');setSelected(null);setLast(null);setThinking(false);setHistory([]);setFuture([]);setPendingPromotion(null);setReviewing(false);setTeleCooldown({w:2,b:2});setRage(0);setBeamAiming(false);setTeleTarget(null);setTeleSource(null);setTeleChoice(null);setAnimatingMove(null)};
+ const reset=()=>{clearTimeout(timer.current);setBoard(clone(map.board||{}));setTurn('w');setSelected(null);setLast(null);setThinking(false);setHistory([]);setFuture([]);setPendingPromotion(null);setReviewing(false);setTeleCooldown({w:2,b:2});setRage(0);setBeamAiming(false);setTeleTarget(null);setTeleSource(null);setTeleChoice(null);setAnimatingMove(null);setBeamEffect(null);opponentPatterns.current={}};
  const status=winner||(beamAiming?'ЛУЧ · ВЫБЕРИ НАПРАВЛЕНИЕ':thinking?(engine==='fairy'?'Fairy-Stockfish думает…':engine==='stockfish'?'Stockfish думает…':'Chaos AI думает…'):(engineError|| (check?'Шах — король под атакой':turn==='w'?'Ход белых':'Ход чёрных')));
- return <main className="app-shell custom-game-shell"><header className="custom-game-topbar"><button onClick={onBack}><ArrowLeft size={16}/> НАСТРОЙКИ</button><div>CHESS<span>CHAOS</span><i>/ {map.name||'CUSTOM MAP'}</i></div><button onClick={onHome}><Home size={15}/></button><AuthControls/></header><section className="custom-game-content"><div className="custom-game-heading"><span>ПОЛЬЗОВАТЕЛЬСКАЯ КАРТА · {w} × {h}</span><h1>{map.name||'Своя карта'}</h1><p>{mode==='bot'?'Партия против Chaos AI':'Локальная партия на одном устройстве'}</p></div><div className="custom-board-frame"><div className="custom-board" style={{'--custom-cols':w,'--custom-rows':h,aspectRatio:w+'/'+h}}>{ranksView.map((rank,ri)=><React.Fragment key={rank}>{filesView.map((file,fi)=>{const s=file+rank,p=board[s],light=(ri+fi)%2===0;if(holes.includes(s))return <div key={s} className="custom-square hole" aria-hidden="true"/>;return <button key={s} className={'custom-square '+(light?'light':'dark')+(selected===s?' selected':'')+(last&&(last.from===s||last.to===s)?' last':'')+(check&&(p?.type==='k'||p?.type==='c')&&p.color===turn?' check':'')+(activeTeleSquare&&teleAvailable&&canTeleTarget(s,activeTeleSquare)?' tele-piece-target':'')+(teleTarget===s?' tele-piece-selected':'')+(teleTarget&&!p&&inTeleRange(s,teleSource)?' tele-destination-cell':'')} onClick={()=>click(s)}>{(fi===0||w>10&&fi%2===0)&&<small className="custom-rank">{rank}</small>}{(ri===ranksView.length-1||h>10&&ri%2===0)&&<small className="custom-file">{file}</small>}{activeTeleSquare&&teleAvailable&&canTeleTarget(s,activeTeleSquare)&&<i className="tele-target"/>}{teleTarget&&!p&&inTeleRange(s,teleSource)&&<i className="tele-destination"/>}{p&&!(animatingMove&&animatingMove.to===s)&&<span className={'custom-piece '+(p.color==='w'?'white':'black')}><PieceIcon color={p.color} type={p.type} size="86%"/></span>}{beamSource&&beamAvailable&&beamCorners.includes(s)&&<i className={'beam-corner '+(board[beamSource].color==='w'?'beam-red':'beam-blue')}/>}{beamAiming&&beamAimSquares.includes(s)&&<i className={'beam-direction '+(board[beamSource].color==='w'?'beam-red':'beam-blue')}/>}{legal.includes(s)&&<i className={p?'capture':'dot'}/>}</button>})}</React.Fragment>)}{animatingMove&&<div key={animatingMove.left+','+animatingMove.top+','+animatingMove.toLeft+','+animatingMove.toTop} className={'custom-moving-piece '+(animatingMove.piece.color==='w'?'white':'black')} style={{left:animatingMove.left+'%',top:animatingMove.top+'%',width:(100/w)+'%',height:(100/h)+'%','--to-left':animatingMove.toLeft+'%','--to-top':animatingMove.toTop+'%'}}><PieceIcon color={animatingMove.piece.color} type={animatingMove.piece.type} size="86%"/></div>}</div></div><div className="custom-game-status"><i/><b>{status}</b><span>{turn==='w'?'WHITE':'BLACK'} TO MOVE</span></div>{beamSquares.length>0&&<div className="rage-meter" aria-label={'Ярость '+rage+' из 5'}><b>RAGE</b><div>{[1,2,3,4,5].map(n=><i key={n} className={rage>=n?'filled':''}/>)}</div><span>{rage}/5</span></div>}<div className="custom-game-actions"><button onClick={undo} disabled={!history.length||thinking||!!pendingPromotion}><RotateCcw size={15}/> ОТМЕНА</button><button onClick={stepBack} disabled={!history.length||thinking||!!pendingPromotion} aria-label="Шаг назад"><ArrowLeft size={15}/> НАЗАД</button><button onClick={stepForward} disabled={!future.length||thinking||!!pendingPromotion} aria-label="Шаг вперёд">ВПЕРЁД <ArrowRight size={15}/></button><button onClick={()=>setFlipped(v=>!v)}>ПЕРЕВЕРНУТЬ</button><button onClick={reset}><RotateCcw size={15}/> ЗАНОВО</button></div>{teleSquares.length>0&&<div className="custom-tele-status">{teleCooldown[turn]>0?'ТЕЛЕКИНЕЗ · ПЕРЕЗАРЯДКА '+teleCooldown[turn]+'/2':teleAvailable?'ТЕЛЕКИНЕЗ · ДОСТУПЕН':'ТЕЛЕКИНЕЗ · НЕДОСТУПЕН'}</div>}{beamAiming&&<div className="custom-tele-status">ЛУЧ: выбери красную/голубую точку на линии ладьи. Все фигуры на линии будут уничтожены, кроме королей.</div>}{teleTarget&&<div className="custom-tele-status">ТЕЛЕКИНЕЗ: выбери свободную клетку в радиусе 5×5.</div>}{teleChoice&&<div className="custom-tele-choice"><span>{teleChoice.target===teleChoice.source?'Телекинетик':`Фигура ${teleChoice.target}`}</span><button onClick={()=>chooseTeleAction('telekinesis')} disabled={(teleCooldown[turn]||0)>0}>ТЕЛЕКИНЕЗ</button><button onClick={()=>chooseTeleAction('eat')} disabled={!board[teleChoice.target]||board[teleChoice.target].color===turn||!legalMoves(board,teleChoice.source,w,h,holes).includes(teleChoice.target)}>СЪЕСТЬ</button><button className="cancel" onClick={()=>setTeleChoice(null)}>ОТМЕНА</button></div>}{pendingPromotion&&<div className="promotion-backdrop"><div className="promotion-dialog"><div className="promotion-title">ПРЕВРАЩЕНИЕ ПЕШКИ</div><p>Выбери фигуру для превращения</p><div className="promotion-choices">{['q','r','b','n'].map(type=><button key={type} onClick={()=>choosePromotion(type)}><PieceIcon color={pendingPromotion.color} type={type} size="34px"/><small>{{q:'Ферзь',r:'Ладья',b:'Слон',n:'Конь'}[type]}</small></button>)}</div></div></div>}{ended&&<div className="custom-result"><b>{winner}</b><button onClick={reset}>НОВАЯ ПАРТИЯ <ChevronRight size={15}/></button></div>}<div className="custom-game-foot"><span>{history.length} ПОЛУХОДОВ</span><span>{Object.keys(board).length} ФИГУР · {holes.length} ДЫР</span><span>{mode==='bot'?'CHAOS AI':'LOCAL MATCH'}</span></div></section></main>;
+ return <main className="app-shell custom-game-shell"><header className="custom-game-topbar"><button onClick={onBack}><ArrowLeft size={16}/> НАСТРОЙКИ</button><div>CHESS<span>CHAOS</span><i>/ {map.name||'CUSTOM MAP'}</i></div><button onClick={onHome}><Home size={15}/></button><AuthControls/></header><section className="custom-game-content"><div className="custom-game-heading"><span>ПОЛЬЗОВАТЕЛЬСКАЯ КАРТА · {w} × {h}</span><h1>{map.name||'Своя карта'}</h1><p>{mode==='bot'?'Партия против Chaos AI':'Локальная партия на одном устройстве'}</p></div><div className="custom-board-frame"><div className="custom-board" style={{'--custom-cols':w,'--custom-rows':h,aspectRatio:w+'/'+h}}>{ranksView.map((rank,ri)=><React.Fragment key={rank}>{filesView.map((file,fi)=>{const s=file+rank,p=board[s],light=(ri+fi)%2===0;if(holes.includes(s))return <div key={s} className="custom-square hole" aria-hidden="true"/>;return <button key={s} className={'custom-square '+(light?'light':'dark')+(selected===s?' selected':'')+(last&&(last.from===s||last.to===s)?' last':'')+(check&&(p?.type==='k'||p?.type==='c')&&p.color===turn?' check':'')+(activeTeleSquare&&teleAvailable&&canTeleTarget(s,activeTeleSquare)?' tele-piece-target':'')+(teleTarget===s?' tele-piece-selected':'')+(teleTarget&&!p&&inTeleRange(s,teleSource)?' tele-destination-cell':'')+(beamEffect?.squares.includes(s)?' beam-shot-cell':'')+(beamEffect?.hits.includes(s)?' beam-hit-cell':'')} onClick={()=>click(s)}>{(fi===0||w>10&&fi%2===0)&&<small className="custom-rank">{rank}</small>}{(ri===ranksView.length-1||h>10&&ri%2===0)&&<small className="custom-file">{file}</small>}{activeTeleSquare&&teleAvailable&&canTeleTarget(s,activeTeleSquare)&&<i className="tele-target"/>}{teleTarget&&!p&&inTeleRange(s,teleSource)&&<i className="tele-destination"/>}{p&&!(animatingMove&&animatingMove.to===s)&&<span className={'custom-piece '+(p.color==='w'?'white':'black')}><PieceIcon color={p.color} type={p.type} size="86%"/></span>}{beamEffect?.squares.includes(s)&&<i className={'beam-shot '+(beamEffect.horizontal?'horizontal':'vertical')+(beamEffect.color==='w'?' beam-red':' beam-blue')}/ >}{beamSource&&beamAvailable&&beamCorners.includes(s)&&<i className={'beam-corner '+(board[beamSource].color==='w'?'beam-red':'beam-blue')}/>}{beamAiming&&beamAimSquares.includes(s)&&<i className={'beam-direction '+(board[beamSource].color==='w'?'beam-red':'beam-blue')}/>}{legal.includes(s)&&<i className={p?'capture':'dot'}/>}</button>})}</React.Fragment>)}{animatingMove&&<div key={animatingMove.left+','+animatingMove.top+','+animatingMove.toLeft+','+animatingMove.toTop} className={'custom-moving-piece '+(animatingMove.piece.color==='w'?'white':'black')} style={{left:animatingMove.left+'%',top:animatingMove.top+'%',width:(100/w)+'%',height:(100/h)+'%','--to-left':animatingMove.toLeft+'%','--to-top':animatingMove.toTop+'%'}}><PieceIcon color={animatingMove.piece.color} type={animatingMove.piece.type} size="86%"/></div>}</div></div><div className="custom-game-status"><i/><b>{status}</b><span>{turn==='w'?'WHITE':'BLACK'} TO MOVE</span></div>{beamSquares.length>0&&<div className="rage-meter" aria-label={'Ярость '+rage+' из 5'}><b>RAGE</b><div>{[1,2,3,4,5].map(n=><i key={n} className={rage>=n?'filled':''}/>)}</div><span>{rage}/5</span></div>}<div className="custom-game-actions"><button onClick={undo} disabled={!history.length||thinking||!!pendingPromotion}><RotateCcw size={15}/> ОТМЕНА</button><button onClick={stepBack} disabled={!history.length||thinking||!!pendingPromotion} aria-label="Шаг назад"><ArrowLeft size={15}/> НАЗАД</button><button onClick={stepForward} disabled={!future.length||thinking||!!pendingPromotion} aria-label="Шаг вперёд">ВПЕРЁД <ArrowRight size={15}/></button><button onClick={()=>setFlipped(v=>!v)}>ПЕРЕВЕРНУТЬ</button><button onClick={reset}><RotateCcw size={15}/> ЗАНОВО</button></div>{teleSquares.length>0&&<div className="custom-tele-status">{teleCooldown[turn]>0?'ТЕЛЕКИНЕЗ · ПЕРЕЗАРЯДКА '+teleCooldown[turn]+'/2':teleAvailable?'ТЕЛЕКИНЕЗ · ДОСТУПЕН':'ТЕЛЕКИНЕЗ · НЕДОСТУПЕН'}</div>}{beamAiming&&<div className="custom-tele-status">ЛУЧ: выбери красную/голубую точку на линии ладьи. Все фигуры на линии будут уничтожены, кроме королей.</div>}{teleTarget&&<div className="custom-tele-status">ТЕЛЕКИНЕЗ: выбери свободную клетку в радиусе 5×5.</div>}{teleChoice&&<div className="custom-tele-choice"><span>{teleChoice.target===teleChoice.source?'Телекинетик':`Фигура ${teleChoice.target}`}</span><button onClick={()=>chooseTeleAction('telekinesis')} disabled={(teleCooldown[turn]||0)>0}>ТЕЛЕКИНЕЗ</button><button onClick={()=>chooseTeleAction('eat')} disabled={!board[teleChoice.target]||board[teleChoice.target].color===turn||!legalMoves(board,teleChoice.source,w,h,holes).includes(teleChoice.target)}>СЪЕСТЬ</button><button className="cancel" onClick={()=>setTeleChoice(null)}>ОТМЕНА</button></div>}{pendingPromotion&&<div className="promotion-backdrop"><div className="promotion-dialog"><div className="promotion-title">ПРЕВРАЩЕНИЕ ПЕШКИ</div><p>Выбери фигуру для превращения</p><div className="promotion-choices">{['q','r','b','n'].map(type=><button key={type} onClick={()=>choosePromotion(type)}><PieceIcon color={pendingPromotion.color} type={type} size="34px"/><small>{{q:'Ферзь',r:'Ладья',b:'Слон',n:'Конь'}[type]}</small></button>)}</div></div></div>}{ended&&<div className="custom-result"><b>{winner}</b><button onClick={reset}>НОВАЯ ПАРТИЯ <ChevronRight size={15}/></button></div>}<div className="custom-game-foot"><span>{history.length} ПОЛУХОДОВ</span><span>{Object.keys(board).length} ФИГУР · {holes.length} ДЫР</span><span>{mode==='bot'?'CHAOS AI':'LOCAL MATCH'}</span></div></section></main>;
 }
