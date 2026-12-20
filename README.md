@@ -1,5 +1,11 @@
 # Chess Chaos
 
+### 0.1.20
+
+- Hide telekinetic range markers while editing a map; they are shown only during a live test game.
+- Telekinesis cannot select or move a Cannibal King, including in Chaos AI move generation and no-legal-move detection.
+
+
 Chess Chaos is an open-source chess playground with local games, AI opponents, custom board editing, post-game analysis, and experimental online multiplayer.
 
 **Live app:** https://nyawkz.github.io/chess-chaos/  
