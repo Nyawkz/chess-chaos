@@ -104,16 +104,25 @@ function OnlineMatch({ gameId, onBack, spectator=false }) {
   useEffect(()=>{
     const ids=[...new Set(chat.map(item=>item.user_id).filter(Boolean))];
     if(!ids.length)return;
-    supabase.from('profiles').select('id,username').in('id',ids).then(({data})=>{
-      if(!data)return;
-      setPlayers(old=>({...old,...Object.fromEntries(data.map(p=>[p.id,p]))}));
+    Promise.all([
+      supabase.from('profiles').select('id,username').in('id',ids),
+      supabase.from('cc_player_titles').select('user_id,title').in('user_id',ids)
+    ]).then(([profilesResult,titlesResult])=>{
+      if(!profilesResult.data)return;
+      const titles=Object.fromEntries((titlesResult.data||[]).map(item=>[item.user_id,item.title]));
+      setPlayers(old=>({...old,...Object.fromEntries(profilesResult.data.map(p=>[p.id,{...p,title:titles[p.id]||null}]))}));
     });
   },[chat]);
   useEffect(()=>{
     if(!game)return;
     const ids=[game.white_id,game.black_id].filter(Boolean);
-    supabase.from('profiles').select('id,username,avatar').in('id',ids).then(({data})=>{
-      const next={};(data||[]).forEach(p=>next[p.id]=p);setPlayers(old=>({...old,...next}));
+    Promise.all([
+      supabase.from('profiles').select('id,username,avatar').in('id',ids),
+      supabase.from('cc_player_titles').select('user_id,title').in('user_id',ids)
+    ]).then(([profilesResult,titlesResult])=>{
+      const titles=Object.fromEntries((titlesResult.data||[]).map(item=>[item.user_id,item.title]));
+      const next={};(profilesResult.data||[]).forEach(p=>next[p.id]={...p,title:titles[p.id]||null});
+      setPlayers(old=>({...old,...next}));
     });
     supabase.from('player_ratings').select('*').in('user_id',ids).then(({data})=>{
       const next={};(data||[]).forEach(p=>next[p.user_id]=p);setRatings(next);
@@ -135,7 +144,7 @@ function OnlineMatch({ gameId, onBack, spectator=false }) {
   const whiteClock=Math.max(0,(game?.white_ms||0)-whiteElapsed);
   const blackClock=Math.max(0,(game?.black_ms||0)-blackElapsed);
   const speedKey=game?.speed||'blitz';
-  const displayName=id=>!id?'Ожидание':game?.[id===game.white_id?'white_is_anonymous':'black_is_anonymous']?'Anon':players[id]?.username||'Игрок';
+  const displayName=id=>!id?'Ожидание':game?.[id===game.white_id?'white_is_anonymous':'black_is_anonymous']?'Anon':(players[id]?.title?players[id].title+' ':'')+(players[id]?.username||'Игрок');
   const orientation=spectator||isWhite||(!isWhite&&!isBlack)?'white':'black';
 
   useEffect(()=>{
@@ -262,7 +271,7 @@ function OnlineMatch({ gameId, onBack, spectator=false }) {
     <div className="online-match-actions">{!spectator&&game.status==='active'&&(isWhite||isBlack)&&<button onClick={resign} disabled={busy}><Flag size={14}/> СДАТЬСЯ</button>}<span>{game.moves?.length||0} ПОЛУХОДОВ</span></div>
     <div className="online-chat">
       <div className="online-chat-title"><MessageCircle size={14}/> ЧАТ ПАРТИИ</div>
-      <div className="online-chat-messages">{chat.map(item=><p key={item.id}><b>{players[item.user_id]?.username||'Игрок'}</b> {item.message}</p>)}</div>
+      <div className="online-chat-messages">{chat.map(item=><p key={item.id}><b>{players[item.user_id]?.title?players[item.user_id].title+' ':''}{players[item.user_id]?.username||'Игрок'}</b> {item.message}</p>)}</div>
       {user&&!user.is_anonymous?<form onSubmit={sendChat}><input value={message} onChange={e=>setMessage(e.target.value)} maxLength={500} placeholder="Сообщение…"/><button disabled={!message.trim()}>ОТПРАВИТЬ</button></form>:<small>Чат доступен зарегистрированным игрокам.</small>}
     </div>
   </section>;
@@ -371,11 +380,13 @@ export default function OnlineLobby({onBack,onRequestUpdate,savedMaps:mapsProp=[
     ]);
     const all=[...(custom.data||[]),...(live.data||[])];
     const ids=[...new Set(all.flatMap(g=>[g.white_id,g.black_id]).filter(Boolean))];
-    const [profilesResult,ratingsResult]=ids.length?await Promise.all([
+    const [profilesResult,ratingsResult,titlesResult]=ids.length?await Promise.all([
       supabase.from('profiles').select('id,username').in('id',ids),
-      supabase.from('player_ratings').select('user_id,bullet,blitz,rapid').in('user_id',ids)
-    ]):[{data:[]},{data:[]}];
-    const names=Object.fromEntries((profilesResult.data||[]).map(p=>[p.id,p.username]));
+      supabase.from('player_ratings').select('user_id,bullet,blitz,rapid').in('user_id',ids),
+      supabase.from('cc_player_titles').select('user_id,title').in('user_id',ids)
+    ]):[{data:[]},{data:[]},{data:[]}];
+    const titles=Object.fromEntries((titlesResult.data||[]).map(p=>[p.user_id,p.title]));
+    const names=Object.fromEntries((profilesResult.data||[]).map(p=>[p.id,(titles[p.id]?titles[p.id]+' ':'')+p.username]));
     const ratingRows=Object.fromEntries((ratingsResult.data||[]).map(p=>[p.user_id,p]));
     const decorate=g=>({...g,white_name:g.white_is_anonymous?'Anon':names[g.white_id]||'Игрок',black_name:g.black_id?(g.black_is_anonymous?'Anon':names[g.black_id]||'Игрок'):'Ожидание',white_rating:g.white_is_anonymous?null:ratingRows[g.white_id]?.[g.speed]??null,black_rating:g.black_is_anonymous?null:ratingRows[g.black_id]?.[g.speed]??null,creator_name:g.white_is_anonymous?'Anon':names[g.white_id]||'Игрок',creator_rating:g.white_is_anonymous?null:ratingRows[g.white_id]?.[g.speed]??null});
     if(custom.data)setCustomGames(custom.data.map(decorate));
