@@ -1,9 +1,13 @@
 const CACHE='chess-chaos-__BUILD_ID__';
 const BASE_PATH=new URL(self.registration.scope).pathname;
-const CORE=['','index.html','manifest.webmanifest','icon.svg','version.json'].map(path=>new URL(path, self.registration.scope).href);
+const ASSETS=__PRECACHE_ASSETS__;
+const CORE=['','index.html','manifest.webmanifest','icon.svg','version.json',...ASSETS].map(path=>new URL(path,self.registration.scope).href);
 
 self.addEventListener('install',event=>{
- event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)));
+ event.waitUntil((async()=>{
+  const cache=await caches.open(CACHE);
+  await cache.addAll(CORE);
+ })());
 });
 
 self.addEventListener('message',event=>{
@@ -64,11 +68,11 @@ self.addEventListener('fetch',event=>{
   if(cached)return cached;
   try{
    const response=await fetch(event.request);
-   if(response.ok&&response.type==='basic')cache.put(event.request,response.clone());
+   if(response.ok&&response.type==='basic')await cache.put(event.request,response.clone());
    return response;
   }catch(error){
-   if(event.request.mode==='navigate')return (await cache.match(new URL('',self.registration.scope).href))||Response.error();
-   return cached||Response.error();
+   if(event.request.mode==='navigate')return (await cache.match(new URL('index.html',self.registration.scope).href))||Response.error();
+   return Response.error();
   }
  })());
 });
