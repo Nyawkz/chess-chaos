@@ -18,10 +18,10 @@ const CLASSIC_MAP = {
   id: 'classic', name: 'Классическая', width: 8, height: 8,
   board: Object.fromEntries(
     ['rnbqkbnr','pppppppp'].flatMap((row, ri) => [...row].map((type, i) => [
-      String.fromCharCode(97+i)+(ri===0?'8':'7'), {color:'b',type}
+      String.fromCharCode(97+i)+(ri===0?'1':'2'), {color:'b',type}
     ])).concat(
-      [...'PPPPPPPP'].map((type,i)=>[String.fromCharCode(97+i)+'2',{color:'w',type:type.toLowerCase()}]),
-      [...'RNBQKBNR'].map((type,i)=>[String.fromCharCode(97+i)+'1',{color:'w',type:type.toLowerCase()}])
+      [...'PPPPPPPP'].map((type,i)=>[String.fromCharCode(97+i)+'7',{color:'w',type:type.toLowerCase()}]),
+      [...'RNBQKBNR'].map((type,i)=>[String.fromCharCode(97+i)+'8',{color:'w',type:type.toLowerCase()}])
     )
   )
 };
@@ -31,7 +31,7 @@ const getFenFromMap = map => {
   for (let rank=8; rank>=1; rank--) {
     let row='', empty=0;
     for (let file=0; file<8; file++) {
-      const piece=map.board?.[String.fromCharCode(97+file)+rank];
+      const piece=map.board?.[String.fromCharCode(97+file)+(9-rank)];
       if (!piece) { empty++; continue; }
       if (empty) { row+=empty; empty=0; }
       const char=String(piece.type||'p').toLowerCase();
@@ -41,7 +41,7 @@ const getFenFromMap = map => {
     rows.push(row);
   }
   const board=map.board||{};
-  const rights=(board.e1?.type==='k'&&board.e1?.color==='w'&&board.a1?.type==='r'&&board.a1?.color==='w'&&board.h1?.type==='r'&&board.h1?.color==='w'?'KQ':'')+(board.e8?.type==='k'&&board.e8?.color==='b'&&board.a8?.type==='r'&&board.a8?.color==='b'&&board.h8?.type==='r'&&board.h8?.color==='b'?'kq':'');
+  const rights=(board.e8?.type==='k'&&board.e8?.color==='w'&&board.a8?.type==='r'&&board.a8?.color==='w'&&board.h8?.type==='r'&&board.h8?.color==='w'?'KQ':'')+(board.e1?.type==='k'&&board.e1?.color==='b'&&board.a1?.type==='r'&&board.a1?.color==='b'&&board.h1?.type==='r'&&board.h1?.color==='b'?'kq':'');
   return rows.join('/')+' w '+(rights||'-')+' - 0 1';
 };
 const digest = async value => {
@@ -453,7 +453,7 @@ export default function OnlineLobby({onBack,onRequestUpdate,savedMaps:mapsProp=[
         {!selectedGame&&<div className="online-game-list">{filteredGames.length?visibleCustomGames.map(g=><button key={g.id} className="online-game-card" onClick={()=>setSelectedGame(g)}><b>{g.board_name}</b><span>{g.creator_name||'Игрок'} · {g.rated?(g.creator_rating===null?'без ELO':g.creator_rating+' ELO'):'дружеская'}</span><span>{LABELS[g.speed]} · {timeLabel(g.time_control)} · {g.board_width}×{g.board_height}</span><small>{g.rated?'РЕЙТИНГОВАЯ':'ДРУЖЕСКАЯ'} {g.has_password?' · 🔒 ПАРОЛЬ':''}</small></button>):<div className="online-empty">Пока нет ожидающих партий.</div>}</div>}{!selectedGame&&filteredGames.length>5&&<div className="online-page-controls"><button disabled={customPage===0} onClick={()=>setCustomPage(p=>Math.max(0,p-1))}>НАЗАД</button><span>{customPage+1} / {Math.ceil(filteredGames.length/5)}</span><button disabled={(customPage+1)*5>=filteredGames.length} onClick={()=>setCustomPage(p=>p+1)}>ДАЛЕЕ</button></div>}</>}
       {selectedGame&&!selectedGame.create&&<div className="online-preview">
         <button className="online-close" onClick={()=>setSelectedGame(null)}><X size={15}/></button><b>{selectedGame.board_name}</b><p>{selectedGame.creator_name||'Игрок'} · {selectedGame.rated?(selectedGame.creator_rating===null?'без ELO':selectedGame.creator_rating+' ELO'):'дружеская'}</p><p>{selectedGame.board_width}×{selectedGame.board_height} · {LABELS[selectedGame.speed]} · {timeLabel(selectedGame.time_control)}</p><small>{selectedGame.rated?'Рейтинговая партия':'Дружеская партия'} · {selectedGame.has_password?'Защищена паролем':'Без пароля'}</small><small>Правила: {Object.keys(selectedGame.special_rules||{}).length?'Дополнительные правила':'стандартные шахматы'}</small>
-        {selectedGame.map_data?.board&&<div className="online-preview-board">{Array.from({length:8},(_,ri)=>Array.from({length:8},(_,fi)=>{const square=String.fromCharCode(97+fi)+(8-ri),piece=selectedGame.map_data.board[square];return <span key={square} className={(ri+fi)%2?'dark':'light'}>{piece&&<PieceIcon color={piece.color} type={piece.type} size="85%"/>}</span>}))}</div>}
+        {selectedGame.map_data?.board&&<div className="online-preview-board">{Array.from({length:8},(_,ri)=>Array.from({length:8},(_,fi)=>{const square=String.fromCharCode(97+fi)+(ri+1),piece=selectedGame.map_data.board[square];return <span key={square} className={(ri+fi)%2?'dark':'light'}>{piece&&<PieceIcon color={piece.color} type={piece.type} size="85%"/>}</span>}))}</div>}
         {selectedGame.has_password&&<input type="password" value={joinPassword} onChange={e=>setJoinPassword(e.target.value)} placeholder="Пароль партии"/>}
         <button className="online-primary" onClick={()=>joinCustom(selectedGame)} disabled={busy}>{busy?'ПОДКЛЮЧАЕМСЯ…':'ПРИНЯТЬ ПАРТИЮ'}</button>
       </div>}
