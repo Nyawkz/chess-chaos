@@ -148,14 +148,18 @@ export default function AuthControls() {
     setError('');
     setNotice('');
     try {
-      let avatar = removeAvatar ? null : (profile?.avatar || null);
+      let avatar = removeAvatar ? 'pawn' : (profile?.avatar || 'pawn');
       if (avatarFile) {
         const formData = new FormData();
         formData.append('file', avatarFile, avatarFile.name || 'avatar');
         const { data: processed, error: processingError } = await supabase.functions.invoke('process-avatar', {
           body: formData
         });
-        if (processingError) throw processingError;
+        if (processingError) {
+          let message = processingError.message;
+          try { const payload = await processingError.context?.json(); if (payload?.error) message = payload.error; } catch {}
+          throw new Error(message || t('Не удалось обработать фотографию.'));
+        }
         if (!processed?.path) throw new Error('Сервер не вернул сохранённый аватар.');
         avatar = processed.path;
       }
@@ -280,7 +284,7 @@ export default function AuthControls() {
               <div className="auth-avatar-actions">
                 <label className="auth-file-button">{avatarFile ? t('ИЗМЕНИТЬ ФОТО') : t('ЗАГРУЗИТЬ ИЗОБРАЖЕНИЕ')}<input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" onChange={chooseAvatar} disabled={busy}/></label>
                 <small>{t('JPG, PNG, WebP или HEIC · до 5 МБ. Сжатие выполняется автоматически. Если фото нет — будет пешка.')}</small>
-                {avatarFile && <button type="button" className="auth-text-button" onClick={() => { setAvatarFile(null); setRemoveAvatar(true); }}>{t('УБРАТЬ ФОТО')}</button>}
+                {(avatarFile || (profile?.avatar && profile.avatar !== 'pawn')) && <button type="button" className="auth-text-button" onClick={() => { setAvatarFile(null); setRemoveAvatar(true); }}>{t('УБРАТЬ ФОТО')}</button>}
               </div>
             </div>
           </div>
