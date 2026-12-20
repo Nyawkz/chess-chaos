@@ -1,9 +1,16 @@
 import { ImageMagick, initializeImageMagick, MagickFormat } from "npm:@imagemagick/magick-wasm@0.0.47";
 import { createClient } from "npm:@supabase/supabase-js@2.89.0";
 
-const wasmBytes = await Deno.readFile(
-  new URL("magick.wasm", import.meta.resolve("npm:@imagemagick/magick-wasm@0.0.47")),
+// Supabase Edge Runtime resolves the npm package JS bundle but does not
+// include the package's standalone WASM asset in its filesystem. Fetch the
+// pinned WASM artifact directly from jsDelivr instead.
+const wasmResponse = await fetch(
+  "https://cdn.jsdelivr.net/npm/@imagemagick/magick-wasm@0.0.47/dist/magick.wasm",
 );
+if (!wasmResponse.ok) {
+  throw new Error(`Could not load ImageMagick WASM (${wasmResponse.status}).`);
+}
+const wasmBytes = new Uint8Array(await wasmResponse.arrayBuffer());
 await initializeImageMagick(wasmBytes);
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
