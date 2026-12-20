@@ -136,7 +136,7 @@ export default function AdminPanel({ onBack }) {
   }
 
   if (loading) return <section className="admin-screen"><p>Проверяем права владельца…</p></section>;
-  if (!owner) return <section className="admin-screen"><div className="admin-card"><ShieldCheck/><h2>Доступ запрещён</h2><p>Этот аккаунт не является владельцем Chess Chaos.</p><button onClick={onBack}>НАЗАД</button></div></section>;
+  if (!owner) return <section className="admin-screen"><div className="admin-card"><ShieldCheck/><h2>{error ? 'Не удалось проверить доступ' : 'Доступ запрещён'}</h2><p>{error || 'Этот аккаунт не является владельцем Chess Chaos.'}</p><button onClick={onBack}>НАЗАД</button></div></section>;
 
   const needsCode = Boolean(factor) && (!unlockedUntil || Date.now() >= unlockedUntil || pendingAction);
   return <section className="admin-screen">
