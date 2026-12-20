@@ -61,6 +61,12 @@ The project source is licensed under MIT. Third-party components retain their ow
 
 Versions follow Semantic Versioning where practical. The authoritative app version is `package.json`; Vite generates `version.json` from it during the build.
 
+### 0.1.14 — 2026-12-21
+
+**Fixed**
+- Synchronize custom-game board orientation with the selected player color, including when launching a saved custom map.
+- Added a RANDOM side option for games against the bot. The side is selected once when the game starts and the board is oriented to match.
+
 ### 0.1.13 — 2026-12-21
 
 **Added**
