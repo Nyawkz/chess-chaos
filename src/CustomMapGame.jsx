@@ -16,11 +16,12 @@ function attacked(board,target,color,w,h){
  for(const [s,p] of Object.entries(board)){
   if(p.color!==color)continue;
   const [x,y]=coords(s,w),dx=tx-x,dy=ty-y,ax=Math.abs(dx),ay=Math.abs(dy);
-  if(p.type==='p'&&ax===1&&dy===(color==='w'?1:-1))return true;
-  if(p.type==='n'&&ax*ay===2)return true;
-  if(p.type==='k'&&Math.max(ax,ay)===1)return true;
+  const types=p.type==='c'?['k',...(p.abilities||[])]:[p.type];
+  if(types.includes('p')&&ax===1&&dy===(color==='w'?1:-1))return true;
+  if(types.includes('n')&&ax*ay===2)return true;
+  if(types.includes('k')&&Math.max(ax,ay)===1)return true;
   const diagonal=ax===ay&&ax>0,straight=(dx===0)!==(dy===0);
-  if((p.type==='b'&&diagonal)||(p.type==='r'&&straight)||(p.type==='q'&&(diagonal||straight))){
+  if((types.includes('b')&&diagonal)||(types.includes('r')&&straight)||(types.includes('q')&&(diagonal||straight))){
    let xx=x+Math.sign(dx),yy=y+Math.sign(dy),clear=true;
    while(xx!==tx||yy!==ty){if(board[square(xx,yy,w)]){clear=false;break}xx+=Math.sign(dx);yy+=Math.sign(dy)}
    if(clear)return true;
@@ -31,29 +32,31 @@ function attacked(board,target,color,w,h){
 function pseudo(board,from,w,h){
  const p=board[from];if(!p)return[];
  const [x,y]=coords(from,w),out=[];
- const add=(xx,yy)=>{if(xx<0||xx>=w||yy<0||yy>=h)return false;const to=square(xx,yy,w),q=board[to];if(!q){out.push(to);return true}if(q.color!==p.color&&q.type!=='k')out.push(to);return false};
- if(p.type==='p'){
+ const types=p.type==='c'?['k',...(p.abilities||[])]:[p.type];
+ const add=(xx,yy,allowOwn=false)=>{if(xx<0||xx>=w||yy<0||yy>=h)return false;const to=square(xx,yy,w),q=board[to];if(!q){out.push(to);return true}if((q.color!==p.color&&q.type!=='k'&&q.type!=='c')||(allowOwn&&q.color===p.color&&q.type!=='k'&&q.type!=='c'))out.push(to);return false};
+ if(types.includes('p')){
   const d=p.color==='w'?1:-1;
   if(y+d>=0&&y+d<h&&!board[square(x,y+d,w)]){add(x,y+d);const start=p.color==='w'?1:h-2;if(y===start&&y+2*d>=0&&y+2*d<h&&!board[square(x,y+2*d,w)])add(x,y+2*d)}
-  for(const dx of [-1,1]){const xx=x+dx,yy=y+d;if(xx>=0&&xx<w&&yy>=0&&yy<h){const to=square(xx,yy,w),q=board[to];if(q&&q.color!==p.color&&q.type!=='k')out.push(to)}}
+  for(const dx of [-1,1]){const xx=x+dx,yy=y+d;if(xx>=0&&xx<w&&yy>=0&&yy<h){const to=square(xx,yy,w),q=board[to];if(q&&q.color!==p.color&&q.type!=='k'&&q.type!=='c')out.push(to)}}
  }
- if(p.type==='n')for(const [dx,dy] of [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]])add(x+dx,y+dy);
- if(p.type==='k')for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)if(dx||dy)add(x+dx,y+dy);
- const dirs=[];if('bq'.includes(p.type))dirs.push([1,1],[1,-1],[-1,1],[-1,-1]);if('rq'.includes(p.type))dirs.push([1,0],[-1,0],[0,1],[0,-1]);
- for(const [dx,dy] of dirs){let xx=x+dx,yy=y+dy;while(xx>=0&&xx<w&&yy>=0&&yy<h){if(!add(xx,yy))break;xx+=dx;yy+=dy}}
- return out;
+ if(types.includes('n'))for(const [dx,dy] of [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]])add(x+dx,y+dy,p.type==='c');
+ if(types.includes('k'))for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)if(dx||dy)add(x+dx,y+dy,p.type==='c');
+ const dirs=[];if(types.some(t=>'bq'.includes(t)))dirs.push([1,1],[1,-1],[-1,1],[-1,-1]);if(types.some(t=>'rq'.includes(t)))dirs.push([1,0],[-1,0],[0,1],[0,-1]);
+ for(const [dx,dy] of dirs){let xx=x+dx,yy=y+dy;while(xx>=0&&xx<w&&yy>=0&&yy<h){if(!add(xx,yy,p.type==='c'))break;xx+=dx;yy+=dy}}
+ return [...new Set(out)];
 }
 function legalMoves(board,from,w,h){
  const p=board[from];if(!p)return[];
- const king=Object.entries(board).find(([,v])=>v.color===p.color&&v.type==='k')?.[0];
- return pseudo(board,from,w,h).filter(to=>{const next=clone(board);next[to]={...p,...(p.type==='p'&&((p.color==='w'&&coords(to,w)[1]===h-1)||(p.color==='b'&&coords(to,w)[1]===0)?{type:'q'}:{}) )};delete next[from];return !king||!attacked(next,p.type==='k'?to:king,p.color==='w'?'b':'w',w,h)});
+ const king=Object.entries(board).find(([,v])=>v.color===p.color&&(v.type==='k'||v.type==='c'))?.[0];
+ return pseudo(board,from,w,h).filter(to=>{const next=clone(board);next[to]={...p,...(p.type==='p'&&((p.color==='w'&&coords(to,w)[1]===h-1)||(p.color==='b'&&coords(to,w)[1]===0)?{type:'q'}:{}) )};delete next[from];return !king||!attacked(next,(p.type==='k'||p.type==='c')?to:king,p.color==='w'?'b':'w',w,h)});
 }
 function allMoves(board,color,w,h){
  const out=[];for(const [from,p] of Object.entries(board))if(p.color===color)for(const to of legalMoves(board,from,w,h))out.push({from,to,capture:!!board[to],piece:p.type});return out;
 }
 function apply(board,move,w,h){
- const next=clone(board),p=next[move.from];delete next[move.from];const rank=coords(move.to,w)[1];
- next[move.to]={...p,...(p.type==='p'&&((p.color==='w'&&rank===h-1)||(p.color==='b'&&rank===0)?{type:'q'}:{}) )};return next;
+ const next=clone(board),p=next[move.from],captured=next[move.to];delete next[move.from];const rank=coords(move.to,w)[1];
+ const abilities=p.type==='c'&&captured?[...new Set([...(p.abilities||[]),captured.type,...(captured.abilities||[])].filter(t=>['p','n','b','r','q'].includes(t)))]:p.abilities;
+ next[move.to]={...p,...(p.type==='p'&&((p.color==='w'&&rank===h-1)||(p.color==='b'&&rank===0)?{type:'q'}:{}) ),...(p.type==='c'?{abilities}:{})};return next;
 }
 function evaluate(board,color,w,h){
  let score=0;for(const [s,p] of Object.entries(board)){const [x,y]=coords(s,w),center=1-(Math.abs(x-(w-1)/2)/(Math.max(1,w/2))+Math.abs(y-(h-1)/2)/(Math.max(1,h/2)))/2;score+=(p.color===color?1:-1)*(VALUE[p.type]+(p.type==='p'?center*12:(p.type==='n'||p.type==='b'?center*22:0)))}return score;
