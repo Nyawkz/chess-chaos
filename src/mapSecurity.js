@@ -15,6 +15,9 @@ function cleanBoard(board, width, height) {
     const abilities = Array.isArray(piece.abilities) ? [...new Set(piece.abilities.filter(type => ['p','n','b','r','q'].includes(type)))].slice(0,5) : [];
     clean[square] = { color: piece.color, type: piece.type, ...(piece.type === 'c' && abilities.length ? { abilities } : {}) };
   }
+  for (const color of ['w', 'b']) {
+    if (Object.values(clean).filter(piece => piece.color === color && (piece.type === 'k' || piece.type === 'c')).length > 1) return null;
+  }
   return clean;
 }
 function validSize(width, height) {
