@@ -253,3 +253,9 @@
 .auth-hint{margin-top:-4px;color:#7f8e7a;font:9px/1.5 ui-monospace,monospace;letter-spacing:.1px}
 .auth-avatar-actions .auth-text-button{align-self:flex-start;padding:0}
 @media(max-width:390px){.auth-avatar-large{width:66px;height:66px;font-size:37px}.auth-avatar-row{gap:11px}.auth-file-button{font-size:7px!important;padding:0 8px}}
+
+.auth-verify-actions{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:3px}
+.auth-verify-actions .auth-text-button{align-self:center;text-align:center}
+.auth-verify-actions .auth-text-button:disabled{color:#687665;cursor:default}
+.auth-verify-actions .auth-text-button:last-child{color:#91a08e}
+.auth-field input[autocomplete="one-time-code"]{font-size:23px;font-weight:800;letter-spacing:9px;text-align:center;font-variant-numeric:tabular-nums}
