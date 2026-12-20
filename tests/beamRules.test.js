@@ -39,11 +39,11 @@ test('Beam firing is possible when a target is on the ray and leaves the own kin
 
 test('Beam firing cannot expose its own king to a rook attack', () => {
   const board = {
-    a1: { color:'w', type:'k' },
-    d4: { color:'w', type:'m' },
-    a4: { color:'w', type:'p' },
-    h4: { color:'b', type:'r' },
-    h8: { color:'b', type:'k' }
+    b2: { color:'w', type:'k' },
+    e1: { color:'w', type:'m' },
+    e5: { color:'w', type:'p' },
+    h8: { color:'b', type:'b' },
+    h1: { color:'b', type:'k' }
   };
-  assert.equal(beamCanFire(board, 'd4', 1, 0, 8, 8, 'w'), false);
+  assert.equal(beamCanFire(board, 'e1', 0, 1, 8, 8, 'w'), false);
 });
