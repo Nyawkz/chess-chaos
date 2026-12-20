@@ -457,3 +457,53 @@
 .install-help p{margin:0 0 22px;color:#aab5a5;font-size:13px;line-height:1.7}
 @media(min-width:1600px){.app-shell{padding-inline:clamp(72px,5vw,120px)}}
 @media(max-width:700px){.app-shell{padding-inline:14px}.topbar{gap:8px}.install-btn{flex:none}}
+
+
+/* Compact header layout on narrow screens */
+@media(max-width:560px){
+  .topbar,.game-topbar{
+    height:auto;
+    min-height:58px;
+    flex:0 0 auto;
+    flex-wrap:wrap;
+    align-content:center;
+    column-gap:8px;
+    row-gap:7px;
+    padding-top:8px;
+    padding-bottom:8px;
+  }
+  .topbar>.brand,.game-topbar>.brand{
+    order:1;
+    flex:1 1 auto;
+    min-width:0;
+  }
+  .topbar>.top-actions,.game-topbar>.game-top-actions{
+    order:2;
+    flex:0 0 auto;
+    margin-left:auto;
+  }
+  .topbar>.auth-controls,.game-topbar>.auth-controls{
+    order:3;
+    width:100%;
+    max-width:100%;
+    flex:1 0 100%;
+    justify-content:flex-end;
+    flex-wrap:wrap;
+    gap:6px;
+  }
+  .topbar .auth-button,.game-topbar .auth-button{
+    min-width:0;
+    height:32px;
+    padding-inline:9px;
+    font-size:8px;
+  }
+  .topbar .auth-user,.game-topbar .auth-user{
+    max-width:min(38vw,150px);
+  }
+  .topbar .top-actions{gap:6px}
+}
+@media(max-width:360px){
+  .topbar>.brand,.game-topbar>.brand{font-size:10px;letter-spacing:1px;gap:6px}
+  .topbar .brand-mark,.game-topbar .brand-mark{width:29px;height:29px;font-size:19px}
+  .topbar .auth-button,.game-topbar .auth-button{padding-inline:7px;font-size:7px}
+}
