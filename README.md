@@ -1,0 +1,86 @@
+# Chess Chaos
+
+Chess Chaos is an open-source chess playground with local games, AI opponents, custom board editing, post-game analysis, and experimental online multiplayer.
+
+**Live app:** https://nyawkz.github.io/chess-chaos/  
+**Repository:** https://github.com/Nyawkz/chess-chaos
+
+## Features
+
+- Play against the built-in Chaos AI or Stockfish.
+- Local two-player games on one device.
+- Create and save custom chess maps.
+- Review games and analyze moves with Stockfish.
+- Online matchmaking with bullet, blitz, and rapid time controls.
+- Custom online rooms, spectator mode, and player chat.
+- Guest play (Anon) and registered profiles with separate ratings per time control.
+- Progressive Web App with service-worker updates.
+
+Online multiplayer requires an internet connection and the current app version. Some online features are experimental; custom online boards currently use standard 8×8 chess rules.
+
+## Development
+
+Requirements: Node.js 22+ and npm.
+
+```bash
+npm ci
+npm run dev
+```
+
+Build and test:
+
+```bash
+npm test
+npm run build
+npm run preview
+```
+
+GitHub Actions uses `npm ci`, runs the test suite and dependency audit, builds the static site, and deploys it to GitHub Pages. Keep `package-lock.json` committed and in sync with `package.json`.
+
+## Configuration
+
+The browser uses only the Supabase project URL and **publishable** key:
+
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_PUBLISHABLE_KEY`
+
+These values are public by design. Database access must be protected by Row Level Security (RLS), restrictive grants, and server-side validation.
+
+Never add any of the following to the repository, frontend bundle, issues, or logs:
+
+- Supabase `service_role` / secret keys
+- Database passwords or connection strings
+- OAuth client secrets
+- Private signing keys, access tokens, or personal credentials
+
+Supabase Edge Functions may read privileged credentials from their server-side environment. Do not copy those values into source files. See [SECURITY.md](SECURITY.md).
+
+## Version and audit log
+
+Versions follow Semantic Versioning where practical. The authoritative app version is `package.json`; Vite generates `version.json` from it during the build.
+
+### 0.1.6 — 2026-12-20
+
+**Added**
+- A two-step online flow: select Online as a game mode, continue, choose one of four online sections, then open it.
+- A dedicated online section picker for Random, Custom, Spectate, and Tournaments.
+- Grouped time-control choices with a heading and three options per category.
+- MIT license and this project README with a version/audit history.
+
+**Changed**
+- Rapid controls now include 10+10 instead of 10+1.
+- Online section navigation now has a clear return path to the section picker.
+- Version metadata and lockfile updated together.
+
+**Security review**
+- Reviewed tracked source, workflow, Supabase Edge Functions, migrations, and environment example for common secret patterns.
+- Confirmed the frontend contains a Supabase publishable key only; no service-role key value, database password, OAuth client secret, or private-key block was found in the reviewed tracked files.
+- Confirmed `.env` and `.env.*` are ignored, with `.env.example` explicitly allowed.
+- Confirmed the Edge Function references `SUPABASE_SERVICE_ROLE_KEY` through server-side `Deno.env`; the value itself is not committed.
+- This is a source-tree review, not a guarantee about every historical Git object or external Supabase/GitHub setting. Rotate any credential immediately if it was ever committed.
+
+### 0.1.5 — 2026-12-20
+
+- Initial online multiplayer release: random matchmaking, custom rooms, spectators, chat, guest sessions, and Elo ratings.
+- Added server-side move validation and online version gating.
+- Added profile/avatar storage policies and matchmaking protections.
