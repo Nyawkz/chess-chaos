@@ -95,7 +95,8 @@ export default function AuthControls() {
       } else {
         setUsername('');
         setAvatarFile(null);
-        setModal('profile');
+        const dismissed = localStorage.getItem(`${PENDING_KEY}-dismissed:${session.user.id}`);
+        if (!dismissed) setModal('profile');
       }
       setProfileLoading(false);
     }
@@ -170,6 +171,7 @@ export default function AuthControls() {
       }
       setProfile({ id: session.user.id, username: clean, avatar });
       localStorage.removeItem(PENDING_KEY);
+      localStorage.removeItem(`${PENDING_KEY}-dismissed:${session.user.id}`);
       setAvatarFile(null);
       setRemoveAvatar(false);
       setModal('');
@@ -262,9 +264,9 @@ export default function AuthControls() {
     </div>
 
     {notice && !modal && <div className="auth-toast" role="status">{notice}</div>}
-    {modal && <div className="auth-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) setModal(''); }}>
+    {modal && <div className="auth-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) { if (modal === 'profile' && session?.user?.id) localStorage.setItem(`${PENDING_KEY}-dismissed:${session.user.id}`, '1'); setModal(''); } }}>
       <section className="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="auth-title">
-        <button className="auth-close" onClick={() => { setModal(''); setError(''); setNotice(''); }} aria-label={t('Закрыть')} title={t('Закрыть')}><X size={18}/></button>
+        <button className="auth-close" onClick={() => { if (modal === 'profile' && session?.user?.id) localStorage.setItem(`${PENDING_KEY}-dismissed:${session.user.id}`, '1'); setModal(''); setError(''); setNotice(''); }} aria-label={t('Закрыть')} title={t('Закрыть')}><X size={18}/></button>
         <div className="auth-kicker"><ShieldCheck size={14}/> {t('CHESS CHAOS ACCOUNT')}</div>
         <h2 id="auth-title">{modal === 'register' ? t('Создать аккаунт') : modal === 'profile' ? (profile ? t('Игровой профиль') : t('Создай игровой профиль')) : modal === 'reset' ? (recovery ? t('Новый пароль') : t('Восстановление')) : t('С возвращением')}</h2>
         <p>{modal === 'register' ? t('Зарегистрируйся с помощью почты и пароля или Google.') : modal === 'profile' ? t('Этот никнейм и аватар будут отображаться другим игрокам.') : modal === 'reset' ? t('Восстанови доступ к своему аккаунту.') : t('Войди, чтобы продолжить.')}</p>
