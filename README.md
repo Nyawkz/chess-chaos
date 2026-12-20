@@ -116,6 +116,18 @@ Versions follow Semantic Versioning where practical. The authoritative app versi
 
 ## Changelog
 
+### 0.1.17
+
+- Telekinetic pieces now use a 3×3 targeting zone; selecting one reveals blue markers only for that selected telekinetic.
+- Selecting a target opens a contextual choice between telekinesis and a normal capture, when legal.
+- Telekinesis can move its own source piece, but cannot move another telekinetic; it can move friendly or enemy pieces.
+- Telekinesis starts discharged and recharges over two of that side's turns.
+- Chaos AI now considers cannibal self-captures and telekinetic repositioning in its move search.
+
+### 0.1.16
+
+- Corrected special-piece move handling and restored the custom-map interaction flow.
+
 ### 0.1.15
 
 - Corrected default custom-map orientation and normalized legacy reversed starting maps.
