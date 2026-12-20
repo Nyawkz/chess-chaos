@@ -29,8 +29,21 @@ export function sanitizeSavedMap(value) {
   if (!validSize(value.width, value.height)) return null;
   const board = cleanBoard(value.board, value.width, value.height);
   if (!board) return null;
+  const holes = cleanHoles(value.holes, value.width, value.height, board);
+  if (!holes) return null;
   const name = typeof value.name === 'string' ? value.name.trim().slice(0, 40) : '';
-  return { id: value.id, name: name || 'Без названия', width: value.width, height: value.height, board };
+  return { id: value.id, name: name || 'Без названия', width: value.width, height: value.height, board, holes };
+}
+function cleanHoles(value, width, height, board) {
+  if (value === undefined) return [];
+  if (!Array.isArray(value) || value.length > width * height) return null;
+  const result = [...new Set(value)];
+  for (const square of result) {
+    if (typeof square !== 'string' || !/^[a-p](?:[1-9]|1[0-6])$/.test(square)) return null;
+    const file = FILE_INDEX(square[0]), rank = Number(square.slice(1));
+    if (file < 0 || file >= width || rank < 1 || rank > height || board[square]) return null;
+  }
+  return result;
 }
 export function readSavedMaps() {
   try {
@@ -45,6 +58,8 @@ export function parseImportedMap(value) {
   if (!validSize(value.width, value.height)) return null;
   const board = cleanBoard(value.board, value.width, value.height);
   if (!board) return null;
+  const holes = cleanHoles(value.holes, value.width, value.height, board);
+  if (!holes) return null;
   const name = typeof value.name === 'string' ? value.name.trim().slice(0, 40) : '';
-  return { name: name || 'Импорт', width: value.width, height: value.height, board };
+  return { name: name || 'Импорт', width: value.width, height: value.height, board, holes };
 }
