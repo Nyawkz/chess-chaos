@@ -26,12 +26,25 @@ Deno.serve(async (req: Request) => {
       global: { headers: { Authorization: authorization } },
       auth: { persistSession: false, autoRefreshToken: false },
     });
-    const [{ data: claimsData, error: claimsError }, { data: userData, error: userError }] =
-      await Promise.all([userClient.auth.getClaims(), userClient.auth.getUser()]);
-    if (claimsError || userError || !userData.user || !claimsData?.claims) {
+    // getUser() validates the bearer token against Supabase Auth. Decode its
+    // claims only after that server-side validation; getClaims() can fail for
+    // some projects using asymmetric ES256 signing keys.
+    const { data: userData, error: userError } = await userClient.auth.getUser();
+    if (userError || !userData.user) {
       return json({ error: "Invalid session" }, 401);
     }
     const user = userData.user;
+    const token = authorization.replace(/^Bearer\\s+/i, "");
+    const encodedClaims = token.split(".")[1];
+    if (!encodedClaims) return json({ error: "Invalid session" }, 401);
+    const normalizedClaims = encodedClaims.replace(/-/g, "+").replace(/_/g, "/");
+    const paddedClaims = normalizedClaims.padEnd(Math.ceil(normalizedClaims.length / 4) * 4, "=");
+    let claimsData: { claims: Record<string, unknown> };
+    try {
+      claimsData = { claims: JSON.parse(atob(paddedClaims)) };
+    } catch {
+      return json({ error: "Invalid session" }, 401);
+    }
     const admin = createClient(url, serviceKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
@@ -47,7 +60,7 @@ Deno.serve(async (req: Request) => {
     // This is the only pre-MFA action. It reveals no privileged data.
     if (action === "owner_status") return json({ owner: true });
 
-    const claims = claimsData.claims as Record<string, unknown>;
+    const claims = claimsData.claims;
     const amr = Array.isArray(claims.amr) ? claims.amr as Array<Record<string, unknown>> : [];
     const latestAuth = amr[0];
     const latestTotp = latestAuth?.method === "totp" ? Number(latestAuth.timestamp) || 0 : 0;
