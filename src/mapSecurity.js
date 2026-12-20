@@ -32,10 +32,6 @@ function normalizeLegacyStartingBoard(board, width, height) {
   for (const [square, piece] of Object.entries(board)) normalized[square[0] + String(9 - Number(square.slice(1)))] = piece;
   return normalized;
 }
-function normalizeLegacyHoles(holes, board, width, height) {
-  if (width !== 8 || height !== 8 || Object.keys(board).length !== 32) return holes;
-  return holes;
-}
 function validSize(width, height) {
   return Number.isInteger(width) && Number.isInteger(height) && width >= 4 && width <= 16 && height >= 4 && height <= 16;
 }
