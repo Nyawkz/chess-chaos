@@ -26,7 +26,7 @@ test('pawns capture diagonally only occupied enemy non-royal pieces', () => {
     f5: { color: 'b', type: 'n' },
     g3: { color: 'b', type: 'k' }
   };
-  assert.deepEqual(pawnMoves(board, 'f4', 12, 8), ['f5', 'e5']);
+  assert.deepEqual(pawnMoves(board, 'f4', 12, 8), ['e5']);
 });
 
 test('black pawns capture downwards and holes block forward and capture movement', () => {
