@@ -49,9 +49,8 @@ Deno.serve(async (req: Request) => {
 
     const claims = claimsData.claims as Record<string, unknown>;
     const amr = Array.isArray(claims.amr) ? claims.amr as Array<Record<string, unknown>> : [];
-    const latestTotp = amr
-      .filter((entry) => entry.method === "totp")
-      .reduce((latest, entry) => Math.max(latest, Number(entry.timestamp) || 0), 0);
+    const latestAuth = amr[0];
+    const latestTotp = latestAuth?.method === "totp" ? Number(latestAuth.timestamp) || 0 : 0;
     const ageSeconds = Math.floor(Date.now() / 1000) - latestTotp;
     if (claims.aal !== "aal2" || latestTotp <= 0 || ageSeconds < 0 || ageSeconds > 60) {
       return json({ error: "MFA_REQUIRED", message: "Verify your authenticator code to continue." }, 428);
@@ -96,6 +95,7 @@ Deno.serve(async (req: Request) => {
     }
 
     if (action === "ban") {
+      if (targetId === user.id) return json({ error: "The owner account cannot be banned from this panel." }, 409);
       const reason = String(body?.reason || "No reason provided").trim().slice(0, 500);
       const hours = body?.hours == null ? null : Math.max(1, Math.min(876000, Number(body.hours) || 1));
       const bannedUntil = hours === null ? null : new Date(Date.now() + hours * 3600000).toISOString();
