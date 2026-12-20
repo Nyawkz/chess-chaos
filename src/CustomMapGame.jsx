@@ -82,6 +82,7 @@ function chooseAiMove(board,color,w,h,level){
 export default function CustomMapGame({map,mode='bot',side='w',level='5',engine='custom',onBack,onHome}){
  const w=map.width,h=map.height,fs=useMemo(()=>files(w),[w]),ranks=useMemo(()=>Array.from({length:h},(_,i)=>h-i),[h]);
  const [board,setBoard]=useState(()=>clone(map.board||{})),[turn,setTurn]=useState('w'),[selected,setSelected]=useState(null),[last,setLast]=useState(null),[thinking,setThinking]=useState(false),[history,setHistory]=useState([]),[flipped,setFlipped]=useState(mode==='bot'&&side==='b'),[engineError,setEngineError]=useState(''),[teleMode,setTeleMode]=useState(false),[teleTarget,setTeleTarget]=useState(null),[teleCooldown,setTeleCooldown]=useState({w:0,b:0});
+ useEffect(()=>{setFlipped(mode==='bot'&&side==='b')},[mode,side]);
  const timer=useRef(null),legal=useMemo(()=>selected?legalMoves(board,selected,w,h):[],[selected,board,w,h]);
  const moves=useMemo(()=>allMoves(board,turn,w,h),[board,turn,w,h]),check=useMemo(()=>{const king=Object.entries(board).find(([,p])=>p.color===turn&&(p.type==='k'||p.type==='c'))?.[0];return !!king&&attacked(board,king,turn==='w'?'b':'w',w,h)},[board,turn,w,h]);
  const ended=moves.length===0,winner=ended?(check?(turn==='w'?'Чёрные победили':'Белые победили'):'Ничья'):null;
