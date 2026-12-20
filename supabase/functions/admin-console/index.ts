@@ -41,7 +41,9 @@ Deno.serve(async (req: Request) => {
     const paddedClaims = normalizedClaims.padEnd(Math.ceil(normalizedClaims.length / 4) * 4, "=");
     let claimsData: { claims: Record<string, unknown> };
     try {
-      claimsData = { claims: JSON.parse(atob(paddedClaims)) };
+      const binaryClaims = atob(paddedClaims);
+      const claimBytes = Uint8Array.from(binaryClaims, char => char.charCodeAt(0));
+      claimsData = { claims: JSON.parse(new TextDecoder().decode(claimBytes)) };
     } catch {
       return json({ error: "Invalid session" }, 401);
     }
