@@ -4,7 +4,7 @@ import { supabase } from './supabase.js';
 import PieceIcon from './PieceIcon.jsx';
 import AuthControls from './AuthControls.jsx';
 import { readSavedMaps } from './mapSecurity.js';
-import { ArrowLeft, Search, Eye, Swords, Trophy, Clock3, LockKeyhole, X, Flag, MessageCircle, RefreshCw } from 'lucide-react';
+import { ArrowLeft, Search, Eye, Swords, Trophy, Clock3, LockKeyhole, X, Flag, MessageCircle, RefreshCw, ArrowRight } from 'lucide-react';
 
 const CONTROLS = {
   bullet: ['1+0','1+1','2+0'],
@@ -435,7 +435,7 @@ export default function OnlineLobby({onBack,onRequestUpdate,savedMaps:mapsProp=[
         <button className={tab==='spectate'?'selected':''} onClick={()=>{setTab('spectate');refreshGames()}}><Eye/><span><b>ПРОСМОТР</b><small>Наблюдай за активными онлайн-партиями.</small></span><i>03</i></button>
         <button className={tab==='tournaments'?'selected':''} onClick={()=>setTab('tournaments')}><Trophy/><span><b>ТУРНИРЫ</b><small>Сетки и соревнования — скоро.</small></span><i>04</i></button>
       </div>
-      <button className="online-primary" onClick={()=>setSectionOpen(true)}>ПРОДОЛЖИТЬ <ArrowLeft size={16}/></button>
+      <button className="online-primary" onClick={()=>setSectionOpen(true)}>ПРОДОЛЖИТЬ <ArrowRight size={16}/></button>
     </div>:<div className="online-section-nav"><button onClick={()=>setSectionOpen(false)}><ArrowLeft size={14}/> ВСЕ РАЗДЕЛЫ</button><span>{({random:'СЛУЧАЙНЫЕ',custom:'НАСТРАИВАЕМЫЕ',spectate:'ПРОСМОТР',tournaments:'ТУРНИРЫ'})[tab]}</span></div>}
     {sectionOpen&&tab==='random'&&<div className="online-panel">
       <div className="online-section-kicker">01 / MATCHMAKING</div><h2>Найди соперника.</h2><p>Классические шахматы. Стороны определяются случайно.</p>
