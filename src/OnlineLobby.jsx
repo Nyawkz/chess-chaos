@@ -344,7 +344,7 @@ export default function OnlineLobby({onBack,onRequestUpdate,savedMaps:mapsProp=[
     timeout=setTimeout(poll,1800);
     return()=>{active=false;clearTimeout(timeout)};
   },[queueing,searchStartedAt]);
-  useEffect(()=>()=>{supabase.rpc('cancel_random_queue')},[]);
+  useEffect(()=>()=>{supabase.auth.getSession().then(({data})=>{if(data.session)supabase.rpc('cancel_random_queue')})},[]);
   async function cancelSearch(){
     await supabase.rpc('cancel_random_queue');setQueueing(false);
   }
