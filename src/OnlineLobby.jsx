@@ -361,7 +361,8 @@ export default function OnlineLobby({onBack,onRequestUpdate,savedMaps:mapsProp=[
     try{
       await verifyLatestBuild();
       await ensureIdentity();
-      const {data,error:e}=await supabase.rpc('find_random_match_v2',{p_speed:speed,p_time_control:timeControl,p_client_version:APP_VERSION});
+      await supabase.rpc('cancel_random_queue');
+      const {data,error:e}=await supabase.rpc('find_random_match_v3',{p_speed:speed,p_time_control:timeControl,p_client_version:APP_VERSION});
       if(e)throw e;
       const result=Array.isArray(data)?data[0]:data;
       if(result?.matched&&result.game_id){setGameId(result.game_id);setQueueing(false)}
@@ -373,17 +374,17 @@ export default function OnlineLobby({onBack,onRequestUpdate,savedMaps:mapsProp=[
     if(!queueing)return;
     let active=true,timeout;
     const poll=async()=>{
-      const {data,error:e}=await supabase.rpc('get_my_queue_status');
+      const {data,error:e}=await supabase.rpc('find_random_match_v3',{p_speed:speed,p_time_control:timeControl,p_client_version:APP_VERSION});
       if(!active)return;
       if(e){setError(e.message);setQueueing(false);return}
-      const status=Array.isArray(data)?data[0]:data;
-      if(status?.status==='matched'&&status.game_id){setGameId(status.game_id);setQueueing(false);return}
-      if(!status?.status&&searchStartedAt&&Date.now()-searchStartedAt>95000){setQueueing(false);setError('Соперник не найден. Попробуй начать поиск ещё раз.');return}
+      const result=Array.isArray(data)?data[0]:data;
+      if(result?.matched&&result.game_id){setGameId(result.game_id);setQueueing(false);return}
+      if(searchStartedAt&&Date.now()-searchStartedAt>95000){setQueueing(false);setError('Соперник не найден. Попробуй начать поиск ещё раз.');return}
       timeout=setTimeout(poll,2200);
     };
     timeout=setTimeout(poll,1800);
     return()=>{active=false;clearTimeout(timeout)};
-  },[queueing,searchStartedAt]);
+  },[queueing,searchStartedAt,speed,timeControl]);
   useEffect(()=>()=>{supabase.auth.getSession().then(({data})=>{if(data.session)supabase.rpc('cancel_random_queue')})},[]);
   async function cancelSearch(){
     await supabase.rpc('cancel_random_queue');setQueueing(false);
@@ -469,7 +470,7 @@ export default function OnlineLobby({onBack,onRequestUpdate,savedMaps:mapsProp=[
       <div className="online-section-kicker">01 / MATCHMAKING</div><h2>Найди соперника.</h2><p>Классические шахматы. Стороны определяются случайно.</p>
       <div className="online-time-groups">{Object.keys(CONTROLS).map(key=><div className="online-time-group" key={key}><div className="online-time-title">{LABELS[key]}</div><div className="online-time-grid">{CONTROLS[key].map(t=><button key={t} className={timeControl===t?'active':''} onClick={()=>{setSpeed(key);setTimeControl(t)}}><Clock3 size={15}/><b>{timeLabel(t)}</b></button>)}</div></div>)}</div>
       <div className="online-rating-note"><span>РЕЙТИНГ</span><b>{user?.is_anonymous?'Без рейтинга':user?'Учитывается':'После входа в аккаунт'}</b><small>Гости играют примерно в диапазоне 300–600 ELO.</small></div>
-      {queueing?<div className="online-searching"><i/><b>ИЩЕМ СОПЕРНИКА</b><small>{LABELS[speed]} · {timeControl}</small><button onClick={cancelSearch}>ОТМЕНИТЬ ПОИСК</button></div>:<button className="online-primary" disabled={busy} onClick={findOpponent}>{busy?'ПОДКЛЮЧАЕМСЯ…':'НАЙТИ СОПЕРНИКА'} <Search size={16}/></button>}
+      {queueing?<div className="online-searching"><i/><b>ИЩЕМ СОПЕРНИКА</b><small>{LABELS[speed]} · {timeControl}</small><small>Через 15 секунд диапазон рейтинга расширится — подберём ближайшего игрока.</small><button onClick={cancelSearch}>ОТМЕНИТЬ ПОИСК</button></div>:<button className="online-primary" disabled={busy} onClick={findOpponent}>{busy?'ПОДКЛЮЧАЕМСЯ…':'НАЙТИ СОПЕРНИКА'} <Search size={16}/></button>}
     </div>}
     {sectionOpen&&tab==='custom'&&<div className="online-panel online-custom-panel">
       <div className="online-section-kicker">02 / CUSTOM MATCHES</div><h2>Заочные партии.</h2>
