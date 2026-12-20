@@ -73,7 +73,7 @@ export default function AuthControls() {
   useEffect(() => {
     let cancelled = false;
     async function loadProfile() {
-      if (!session?.user?.id) {
+      if (!session?.user?.id || session.user.is_anonymous) {
         setProfile(null);
         setProfileLoading(false);
         return;
@@ -262,7 +262,7 @@ export default function AuthControls() {
   return <>
     <div className="auth-controls">
       <label className="language-picker" title="Language"><Languages size={14}/><select aria-label="Language" value={language} onChange={event => setLanguage(event.target.value)}>{LANGUAGES.map(item => <option key={item.code} value={item.code}>{item.label}</option>)}</select></label>
-      {session?.user ? <>
+      {session?.user && !session.user.is_anonymous ? <>
         <button className="auth-account" onClick={() => open('profile')} title={t('Настройки игрового профиля')}>
           <AvatarView avatar={profile?.avatar} />
           <span>{profile?.username || (profileLoading ? t('ЗАГРУЗКА…') : t('ПРОФИЛЬ'))}</span>
