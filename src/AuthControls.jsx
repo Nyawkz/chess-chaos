@@ -6,7 +6,7 @@ import { LANGUAGES, getLanguage, setLanguage } from './i18n.js';
 const PENDING_KEY = 'chess-chaos-pending-profile';
 const AVATAR_BUCKET = 'avatars';
 const MAX_AVATAR_SIZE = 5 * 1024 * 1024;
-const ALLOWED_AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const ALLOWED_AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'];
 
 function AvatarView({ avatar, className = '' }) {
   const [failed, setFailed] = useState(false);
@@ -163,6 +163,9 @@ export default function AuthControls() {
         if (saveError.code === '23505') throw new Error('Этот никнейм уже занят. Выбери другой.');
         throw saveError;
       }
+      if (profile?.avatar && profile.avatar !== avatar && /^[0-9a-f-]{36}\/avatar-[0-9a-f-]{36}\.webp$/i.test(profile.avatar)) {
+        await supabase.storage.from(AVATAR_BUCKET).remove([profile.avatar]).catch(() => {});
+      }
       setProfile(data);
       localStorage.removeItem(PENDING_KEY);
       setAvatarFile(null);
@@ -270,7 +273,7 @@ export default function AuthControls() {
             <div className="auth-avatar-row">
               <AvatarView avatar={displayedAvatar} className="auth-avatar-large"/>
               <div className="auth-avatar-actions">
-                <label className="auth-file-button">{avatarFile ? 'ИЗМЕНИТЬ ФОТО' : 'ЗАГРУЗИТЬ ИЗОБРАЖЕНИЕ'}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={chooseAvatar} disabled={busy}/></label>
+                <label className="auth-file-button">{avatarFile ? 'ИЗМЕНИТЬ ФОТО' : 'ЗАГРУЗИТЬ ИЗОБРАЖЕНИЕ'}<input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" onChange={chooseAvatar} disabled={busy}/></label>
                 <small>JPG, PNG, WebP или HEIC · до 5 МБ. Сжатие выполняется автоматически. Если фото нет — будет пешка.</small>
                 {avatarFile && <button type="button" className="auth-text-button" onClick={() => { setAvatarFile(null); setRemoveAvatar(true); }}>УБРАТЬ ФОТО</button>}
               </div>
