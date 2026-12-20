@@ -113,7 +113,7 @@ function OnlineMatch({ gameId, onBack, spectator=false }) {
     if(!game)return;
     const ids=[game.white_id,game.black_id].filter(Boolean);
     supabase.from('profiles').select('id,username,avatar').in('id',ids).then(({data})=>{
-      const next={};(data||[]).forEach(p=>next[p.id]=p);setPlayers(next);
+      const next={};(data||[]).forEach(p=>next[p.id]=p);setPlayers(old=>({...old,...next}));
     });
     supabase.from('player_ratings').select('*').in('user_id',ids).then(({data})=>{
       const next={};(data||[]).forEach(p=>next[p.user_id]=p);setRatings(next);
