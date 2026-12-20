@@ -30,6 +30,7 @@ export default function AuthControls() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [username, setUsername] = useState('');
+  const [skillLevel, setSkillLevel] = useState('beginner');
   const [avatarFile, setAvatarFile] = useState(null);
   const [removeAvatar, setRemoveAvatar] = useState(false);
   const [avatarPreview, setAvatarPreview] = useState('');
@@ -79,7 +80,7 @@ export default function AuthControls() {
       }
       setProfileLoading(true);
       const { data, error: profileError } = await supabase
-        .from('profiles').select('id, username, avatar').eq('id', session.user.id).maybeSingle();
+        .from('profiles').select('id, username, avatar, skill_level').eq('id', session.user.id).maybeSingle();
       if (cancelled) return;
       if (profileError) {
         setError(t('Не удалось загрузить профиль: ') + profileError.message);
@@ -90,10 +91,13 @@ export default function AuthControls() {
         setProfile(data);
         localStorage.removeItem(PENDING_KEY);
         setUsername(data.username || '');
+        setSkillLevel(data.skill_level || 'beginner');
         setAvatarFile(null);
         setModal(current => current === 'profile' ? '' : current);
       } else {
         setUsername('');
+        const pending = (() => { try { return JSON.parse(localStorage.getItem(PENDING_KEY) || '{}'); } catch { return {}; } })();
+        setSkillLevel(pending.skillLevel || 'beginner');
         setAvatarFile(null);
         const dismissed = localStorage.getItem(`${PENDING_KEY}-dismissed:${session.user.id}`);
         if (!dismissed) setModal('profile');
@@ -112,6 +116,7 @@ export default function AuthControls() {
     setRecovery(false);
     if (which === 'profile' && profile) {
       setUsername(profile.username || '');
+      setSkillLevel(profile.skill_level || 'beginner');
       setAvatarFile(null);
       setRemoveAvatar(false);
     }
@@ -149,6 +154,8 @@ export default function AuthControls() {
     setNotice('');
     try {
       let avatar = removeAvatar ? 'pawn' : (profile?.avatar || 'pawn');
+      const pendingProfile = (() => { try { return JSON.parse(localStorage.getItem(PENDING_KEY) || '{}'); } catch { return {}; } })();
+      const chosenSkill = profile?.skill_level || pendingProfile.skillLevel || skillLevel || 'beginner';
       if (avatarFile) {
         const formData = new FormData();
         formData.append('file', avatarFile, avatarFile.name || 'avatar');
@@ -164,7 +171,7 @@ export default function AuthControls() {
         avatar = processed.path;
       }
       const { error: saveError } = await supabase.from('profiles')
-        .upsert({ id: session.user.id, username: clean, avatar, updated_at: new Date().toISOString() }, { onConflict: 'id' });
+        .upsert({ id: session.user.id, username: clean, avatar, skill_level: chosenSkill, updated_at: new Date().toISOString() }, { onConflict: 'id' });
       if (saveError) {
         if (saveError.code === '23505') throw new Error('Этот никнейм уже занят. Выбери другой.');
         throw saveError;
@@ -173,7 +180,7 @@ export default function AuthControls() {
       if (previousAvatar && previousAvatar !== avatar && /^[0-9a-f-]{36}\/avatar-[0-9a-f-]{36}\.webp$/i.test(previousAvatar)) {
         supabase.storage.from(AVATAR_BUCKET).remove([previousAvatar]).catch(() => {});
       }
-      setProfile({ id: session.user.id, username: clean, avatar });
+      setProfile({ id: session.user.id, username: clean, avatar, skill_level: chosenSkill });
       localStorage.removeItem(PENDING_KEY);
       localStorage.removeItem(`${PENDING_KEY}-dismissed:${session.user.id}`);
       setAvatarFile(null);
@@ -197,10 +204,10 @@ export default function AuthControls() {
         const { error: authError } = await supabase.auth.signUp({
           email: normalizedEmail,
           password,
-          options: { emailRedirectTo: window.location.origin + window.location.pathname }
+          options: { emailRedirectTo: window.location.origin + window.location.pathname, data: { skill_level: skillLevel } }
         });
         if (authError) throw authError;
-        localStorage.setItem(PENDING_KEY, JSON.stringify({ email: normalizedEmail }));
+        localStorage.setItem(PENDING_KEY, JSON.stringify({ email: normalizedEmail, skillLevel }));
         setPassword('');
         setModal('');
         setNotice('Аккаунт почти готов. Подтверди адрес по ссылке в письме, затем вернись в игру.');
@@ -277,6 +284,7 @@ export default function AuthControls() {
 
         {modal === 'profile' ? <form onSubmit={saveProfile}>
           <label className="auth-field"><span>{t('ИГРОВОЙ НИКНЕЙМ')}</span><i><UserRound size={15}/><input value={username} onChange={e => setUsername(e.target.value)} minLength={3} maxLength={16} pattern="[A-Za-z0-9 ]{3,16}" placeholder={t('Твой никнейм')} required/></i></label>
+          <label className="auth-field"><span>{t('ТВОЙ ШАХМАТНЫЙ УРОВЕНЬ')}</span><select className="auth-level-select" value={skillLevel} onChange={e => setSkillLevel(e.target.value)}><option value="beginner">{t('Новичок')} · 200 ELO</option><option value="player">{t('Игрок')} · 500 ELO</option><option value="pro">{t('Профи')} · 1000 ELO</option></select></label>
           <div className="auth-avatar-upload">
             <span className="auth-avatar-label">{t('АВАТАР · НЕОБЯЗАТЕЛЬНО')}</span>
             <div className="auth-avatar-row">
@@ -294,6 +302,7 @@ export default function AuthControls() {
         </form> : modal === 'register' ? <form onSubmit={submit}>
           <label className="auth-field"><span>{t('ЭЛЕКТРОННАЯ ПОЧТА')}</span><i><Mail size={15}/><input type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="name@example.com" required/></i></label>
           <label className="auth-field"><span>{t('ПАРОЛЬ')}</span><i><Lock size={15}/><input type="password" autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} placeholder={t('Минимум 6 символов')} minLength={6} required/></i></label>
+          <label className="auth-field"><span>{t('ТВОЙ ШАХМАТНЫЙ УРОВЕНЬ')}</span><select className="auth-level-select" value={skillLevel} onChange={e => setSkillLevel(e.target.value)}><option value="beginner">{t('Новичок')} · 200 ELO</option><option value="player">{t('Игрок')} · 500 ELO</option><option value="pro">{t('Профи')} · 1000 ELO</option></select></label>
           {error && <div className="auth-error" role="alert">{error}</div>}
           <button className="auth-submit" type="submit" disabled={busy}>{busy ? t('СОЗДАЮ…') : t('СОЗДАТЬ АККАУНТ')}</button>
         </form> : <form onSubmit={submit}>
