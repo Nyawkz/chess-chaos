@@ -82,7 +82,7 @@ export default function AuthControls() {
         .from('profiles').select('id, username, avatar').eq('id', session.user.id).maybeSingle();
       if (cancelled) return;
       if (profileError) {
-        setError('Не удалось загрузить профиль: ' + profileError.message);
+        setError(t('Не удалось загрузить профиль: ') + profileError.message);
         setProfileLoading(false);
         return;
       }
@@ -136,11 +136,11 @@ export default function AuthControls() {
     event?.preventDefault();
     const clean = username.trim().replace(/\s+/g, ' ');
     if (!/^[A-Za-z0-9 ]{3,16}$/.test(clean)) {
-      setError('Никнейм: 3–16 символов. Только A–Z, 0–9 и пробелы, без спецсимволов.');
+      setError(t('Никнейм: 3–16 символов. Только A–Z, 0–9 и пробелы, без спецсимволов.'));
       return;
     }
     if (!session?.user?.id) {
-      setError('Сначала войди в аккаунт.');
+      setError(t('Сначала войди в аккаунт.'));
       return;
     }
     setBusy(true);
@@ -174,7 +174,7 @@ export default function AuthControls() {
       setRemoveAvatar(false);
       setModal('');
     } catch (e) {
-      setError(e.message || 'Не удалось сохранить профиль.');
+      setError(e.message || t('Не удалось сохранить профиль.'));
     } finally {
       setBusy(false);
     }
@@ -218,7 +218,7 @@ export default function AuthControls() {
         }
       }
     } catch (e) {
-      setError(e.message || 'Не удалось выполнить запрос. Попробуй ещё раз.');
+      setError(e.message || t('Не удалось выполнить запрос. Попробуй ещё раз.'));
     } finally {
       setBusy(false);
     }
@@ -233,7 +233,7 @@ export default function AuthControls() {
       options: { redirectTo: window.location.origin + window.location.pathname }
     });
     if (authError) {
-      setError(authError.message || 'Не удалось войти через Google.');
+      setError(authError.message || t('Не удалось войти через Google.'));
       setBusy(false);
     }
   }
@@ -267,7 +267,7 @@ export default function AuthControls() {
         <button className="auth-close" onClick={() => { setModal(''); setError(''); setNotice(''); }} aria-label={t('Закрыть')} title={t('Закрыть')}><X size={18}/></button>
         <div className="auth-kicker"><ShieldCheck size={14}/> {t('CHESS CHAOS ACCOUNT')}</div>
         <h2 id="auth-title">{modal === 'register' ? t('Создать аккаунт') : modal === 'profile' ? (profile ? t('Игровой профиль') : t('Создай игровой профиль')) : modal === 'reset' ? (recovery ? t('Новый пароль') : t('Восстановление')) : t('С возвращением')}</h2>
-        <p>{modal === 'register' ? t('Зарегистрируйся с помощью почты и пароля или Google.') : modal === 'profile' ? 'Этот никнейм и аватар будут отображаться другим игрокам.' : modal === 'reset' ? 'Восстанови доступ к своему аккаунту.' : 'Войди, чтобы продолжить.'}</p>
+        <p>{modal === 'register' ? t('Зарегистрируйся с помощью почты и пароля или Google.') : modal === 'profile' ? t('Этот никнейм и аватар будут отображаться другим игрокам.') : modal === 'reset' ? t('Восстанови доступ к своему аккаунту.') : t('Войди, чтобы продолжить.')}</p>
 
         {modal === 'profile' ? <form onSubmit={saveProfile}>
           <label className="auth-field"><span>{t('ИГРОВОЙ НИКНЕЙМ')}</span><i><UserRound size={15}/><input value={username} onChange={e => setUsername(e.target.value)} minLength={3} maxLength={16} pattern="[A-Za-z0-9 ]{3,16}" placeholder={t('Твой никнейм')} required/></i></label>
