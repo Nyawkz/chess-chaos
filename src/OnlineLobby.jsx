@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
 import { supabase } from './supabase.js';
 import PieceIcon from './PieceIcon.jsx';
+import AuthControls from './AuthControls.jsx';
 import { readSavedMaps } from './mapSecurity.js';
 import { ArrowLeft, Search, Eye, Swords, Trophy, Clock3, LockKeyhole, X, Flag, MessageCircle, RefreshCw } from 'lucide-react';
 
@@ -249,6 +250,8 @@ export default function OnlineLobby({onBack,onRequestUpdate,savedMaps:mapsProp=[
 
   useEffect(()=>{
     supabase.auth.getUser().then(({data})=>setUser(data.user||null));
+    const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>setUser(session?.user||null));
+    return()=>subscription.unsubscribe();
   },[]);
 
   async function ensureIdentity(){
@@ -348,7 +351,7 @@ export default function OnlineLobby({onBack,onRequestUpdate,savedMaps:mapsProp=[
   if(access!=='ready')return <main className="app-shell"><section className="online-screen"><button className="online-back" onClick={onBack}><ArrowLeft/> НАЗАД</button><div className="online-gate"><Swords size={32}/><h2>{access==='offline'?'НЕТ ПОДКЛЮЧЕНИЯ К ИНТЕРНЕТУ':access==='outdated'?'НУЖНО ОБНОВИТЬ ИГРУ':'ОНЛАЙН НЕДОСТУПЕН'}</h2><p>{access==='offline'?'Подключитесь к интернету, чтобы искать соперников и подключаться к партиям.':access==='outdated'?'Версия игры на устройстве не совпадает с серверной. Обновите Chess Chaos перед входом в онлайн.':'Не удалось проверить версию. Проверьте подключение и попробуйте ещё раз.'}</p>{access==='outdated'?<button className="online-primary" onClick={onRequestUpdate}>ОБНОВИТЬ ИГРУ</button>:<button className="online-primary" onClick={()=>window.location.reload()}><RefreshCw size={15}/> ПОВТОРИТЬ ПРОВЕРКУ</button>}</div></section></main>;
 
   return <main className="app-shell"><section className="online-screen">
-    <header className="online-header"><button className="online-back" onClick={onBack}><ArrowLeft size={16}/> НАЗАД</button><div><b>CHESS CHAOS / ONLINE</b><small>СЕТЕВАЯ ИГРА</small></div><span className="online-version">v{remoteVersion}</span></header>
+    <header className="online-header"><button className="online-back" onClick={onBack}><ArrowLeft size={16}/> НАЗАД</button><div><b>CHESS CHAOS / ONLINE</b><small>СЕТЕВАЯ ИГРА</small></div><span className="online-version">v{remoteVersion}</span><AuthControls/></header>
     <nav className="online-tabs">
       <button className={tab==='random'?'active':''} onClick={()=>setTab('random')}><Search/>СЛУЧАЙНО</button>
       <button className={tab==='custom'?'active':''} onClick={()=>{setTab('custom');refreshGames()}}><Swords/>ЗАОЧНЫЕ</button>
