@@ -119,6 +119,71 @@ dictionaries.ru = {
 };
 for (const [code, entries] of Object.entries(extra)) Object.assign(dictionaries[code], entries);
 
+
+const accountTranslations = {
+  en: {
+    'CHESS CHAOS ACCOUNT':'CHESS CHAOS ACCOUNT',
+    'Поддерживаются JPG, PNG, WebP и HEIC.':'JPG, PNG, WebP and HEIC are supported.',
+    'Исходное изображение должно быть не больше 5 МБ. Сжатие выполняется автоматически.':'The image must be 5 MB or smaller. Compression is automatic.',
+    'Никнейм: 3–16 символов. Только A–Z, 0–9 и пробелы, без спецсимволов.':'Username: 3–16 characters. Use A–Z, 0–9 and spaces only.',
+    'Сначала войди в аккаунт.':'Sign in first.',
+    'Сервер не вернул сохранённый аватар.':'The server did not return the saved avatar.',
+    'Этот никнейм уже занят. Выбери другой.':'This username is already taken. Choose another.',
+    'Не удалось сохранить профиль.':'Could not save the profile.',
+    'JPG, PNG, WebP или HEIC · до 5 МБ. Сжатие выполняется автоматически. Если фото нет — будет пешка.':'JPG, PNG, WebP or HEIC · up to 5 MB. Images are compressed automatically. A pawn is used if no photo is selected.',
+    '3–16 символов · A–Z · 0–9 · пробел · без спецсимволов':'3–16 characters · A–Z · 0–9 · spaces · no special characters',
+    'Твой никнейм':'Your username',
+    'НОВЫЙ ПАРОЛЬ':'NEW PASSWORD',
+    'Не удалось загрузить профиль: ':'Could not load profile: '
+  },
+  es: {
+    'CHESS CHAOS ACCOUNT':'CUENTA CHESS CHAOS',
+    'Поддерживаются JPG, PNG, WebP и HEIC.':'Se admiten JPG, PNG, WebP y HEIC.',
+    'Исходное изображение должно быть не больше 5 МБ. Сжатие выполняется автоматически.':'La imagen debe pesar 5 MB o menos. La compresión es automática.',
+    'Никнейм: 3–16 символов. Только A–Z, 0–9 и пробелы, без спецсимволов.':'Nombre: 3–16 caracteres. Solo A–Z, 0–9 y espacios, sin símbolos especiales.',
+    'Сначала войди в аккаунт.':'Inicia sesión primero.',
+    'Сервер не вернул сохранённый аватар.':'El servidor no devolvió el avatar guardado.',
+    'Этот никнейм уже занят. Выбери другой.':'Este nombre ya está en uso. Elige otro.',
+    'Не удалось сохранить профиль.':'No se pudo guardar el perfil.',
+    'JPG, PNG, WebP или HEIC · до 5 МБ. Сжатие выполняется автоматически. Если фото нет — будет пешка.':'JPG, PNG, WebP o HEIC · hasta 5 MB. La compresión es automática. Sin foto se mostrará un peón.',
+    '3–16 символов · A–Z · 0–9 · пробел · без спецсимволов':'3–16 caracteres · A–Z · 0–9 · espacios · sin símbolos especiales',
+    'Твой никнейм':'Tu nombre de jugador',
+    'НОВЫЙ ПАРОЛЬ':'NUEVA CONTRASEÑA',
+    'Не удалось загрузить профиль: ':'No se pudo cargar el perfil: '
+  },
+  fr: {
+    'CHESS CHAOS ACCOUNT':'COMPTE CHESS CHAOS',
+    'Поддерживаются JPG, PNG, WebP и HEIC.':'Formats acceptés : JPG, PNG, WebP et HEIC.',
+    'Исходное изображение должно быть не больше 5 МБ. Сжатие выполняется автоматически.':'L’image doit faire 5 Mo maximum. La compression est automatique.',
+    'Никнейм: 3–16 символов. Только A–Z, 0–9 и пробелы, без спецсимволов.':'Pseudo : 3 à 16 caractères. A–Z, 0–9 et espaces uniquement.',
+    'Сначала войди в аккаунт.':'Connectez-vous d’abord.',
+    'Сервер не вернул сохранённый аватар.':'Le serveur n’a pas renvoyé l’avatar enregistré.',
+    'Этот никнейм уже занят. Выбери другой.':'Ce pseudo est déjà utilisé. Choisissez-en un autre.',
+    'Не удалось сохранить профиль.':'Impossible d’enregistrer le profil.',
+    'JPG, PNG, WebP или HEIC · до 5 МБ. Сжатие выполняется автоматически. Если фото нет — будет пешка.':'JPG, PNG, WebP ou HEIC · 5 Mo max. Compression automatique. Un pion apparaît sans photo.',
+    '3–16 символов · A–Z · 0–9 · пробел · без спецсимволов':'3 à 16 caractères · A–Z · 0–9 · espaces · sans caractères spéciaux',
+    'Твой никнейм':'Votre pseudo',
+    'НОВЫЙ ПАРОЛЬ':'NOUVEAU MOT DE PASSE',
+    'Не удалось загрузить профиль: ':'Impossible de charger le profil : '
+  },
+  zh: {
+    'CHESS CHAOS ACCOUNT':'CHESS CHAOS 账户',
+    'Поддерживаются JPG, PNG, WebP и HEIC.':'支持 JPG、PNG、WebP 和 HEIC 格式。',
+    'Исходное изображение должно быть не больше 5 МБ. Сжатие выполняется автоматически.':'图片大小不得超过 5 MB，系统会自动压缩。',
+    'Никнейм: 3–16 символов. Только A–Z, 0–9 и пробелы, без спецсимволов.':'用户名为 3–16 个字符，只能使用 A–Z、0–9 和空格。',
+    'Сначала войди в аккаунт.':'请先登录。',
+    'Сервер не вернул сохранённый аватар.':'服务器未返回已保存的头像。',
+    'Этот никнейм уже занят. Выбери другой.':'该用户名已被使用，请选择其他名称。',
+    'Не удалось сохранить профиль.':'无法保存个人资料。',
+    'JPG, PNG, WebP или HEIC · до 5 МБ. Сжатие выполняется автоматически. Если фото нет — будет пешка.':'支持 JPG、PNG、WebP 或 HEIC，最大 5 MB。自动压缩；未上传照片时将显示兵的图标。',
+    '3–16 символов · A–Z · 0–9 · пробел · без спецсимволов':'3–16 个字符 · A–Z · 0–9 · 空格 · 不含特殊符号',
+    'Твой никнейм':'你的用户名',
+    'НОВЫЙ ПАРОЛЬ':'新密码',
+    'Не удалось загрузить профиль: ':'无法加载个人资料：'
+  }
+};
+for (const [code, entries] of Object.entries(accountTranslations)) Object.assign(dictionaries[code], entries);
+
 export function getText(key, code = getLanguage()) { return dictionaries[code]?.[key] || key; }
 export function getLanguage() {
   const saved = localStorage.getItem('cc-language');
