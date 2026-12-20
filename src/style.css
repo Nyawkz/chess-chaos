@@ -584,3 +584,13 @@
 .map-tools .rage-meter{width:100%;margin-top:8px}
 
 .map-mirror-control{margin-top:10px;padding:9px;border:1px solid #344234;border-radius:6px;background:#141f17}.map-mirror-control>span{display:block;margin-bottom:7px;color:#a8c68f;font:800 8px ui-monospace,monospace;letter-spacing:1px}.map-mirror-control>div{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.map-mirror-control button{height:29px;border:1px solid #3a4938;border-radius:5px;background:#1d2a20;color:#aab8a3;font:800 9px ui-monospace,monospace}.map-mirror-control button.active{border-color:#a9d879;background:#293b25;color:#d8f6b3}.map-mirror-control small{display:block;margin-top:7px;color:#82907d;font-size:8px;line-height:1.4}
+
+/* Beam discharge feedback: visible ray and impact pulse on both game and map-test boards. */
+.custom-square .beam-shot,.map-cell .beam-shot{position:absolute;z-index:7;display:block;pointer-events:none;border-radius:999px;opacity:0;animation:beamDischarge .46s ease-out forwards}
+.custom-square .beam-shot.horizontal,.map-cell .beam-shot.horizontal{left:-8%;top:41%;width:116%;height:18%}
+.custom-square .beam-shot.vertical,.map-cell .beam-shot.vertical{left:41%;top:-8%;width:18%;height:116%}
+.custom-square .beam-shot.beam-red,.map-cell .beam-shot.beam-red{background:#ff304e;box-shadow:0 0 7px 3px #ff304e,0 0 20px 8px #ff304e99}
+.custom-square .beam-shot.beam-blue,.map-cell .beam-shot.beam-blue{background:#36caff;box-shadow:0 0 7px 3px #36caff,0 0 20px 8px #36caff99}
+.custom-square.beam-hit-cell::after,.map-cell.beam-hit-cell::after{content:"";position:absolute;inset:10%;z-index:8;pointer-events:none;border:2px solid #fff4d6;border-radius:50%;box-shadow:0 0 14px 5px #ff754c;animation:beamImpact .46s ease-out forwards}
+@keyframes beamDischarge{0%{opacity:0;transform:scale(.35)}18%{opacity:1;transform:scale(1.15)}65%{opacity:1}100%{opacity:0;transform:scale(.72)}}
+@keyframes beamImpact{0%{opacity:0;transform:scale(.2)}25%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:scale(1.6)}}
