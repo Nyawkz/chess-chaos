@@ -1,0 +1,47 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { parseImportedMap, sanitizeSavedMap, readSavedMaps } from '../src/mapSecurity.js';
+
+const validBoard = { a1: { color: 'w', type: 'k' }, d4: { color: 'b', type: 'k' }, b2: { color: 'w', type: 'p' } };
+const validMap = { format: 'chess-chaos-map', version: 1, name: 'Test', width: 4, height: 4, board: validBoard };
+
+test('accepts a valid imported map and copies only supported piece fields', () => {
+  const result = parseImportedMap({ ...validMap, board: { ...validBoard, a2: { color: 'w', type: 'p', injected: true } } });
+  assert.equal(result.width, 4);
+  assert.deepEqual(result.board.a2, { color: 'w', type: 'p' });
+  assert.equal(result.board.a2.injected, undefined);
+});
+
+test('rejects unsupported format, version and dimensions', () => {
+  assert.equal(parseImportedMap({ ...validMap, format: 'other' }), null);
+  assert.equal(parseImportedMap({ ...validMap, version: 2 }), null);
+  assert.equal(parseImportedMap({ ...validMap, width: 17 }), null);
+  assert.equal(parseImportedMap({ ...validMap, height: 4.5 }), null);
+  assert.equal(parseImportedMap({ ...validMap, width: 3 }), null);
+});
+
+test('rejects malformed, out-of-bounds and non-piece board entries', () => {
+  assert.equal(parseImportedMap({ ...validMap, board: [] }), null);
+  assert.equal(parseImportedMap({ ...validMap, board: { z99: { color: 'w', type: 'k' } } }), null);
+  assert.equal(parseImportedMap({ ...validMap, board: { a5: { color: 'w', type: 'k' } } }), null);
+  assert.equal(parseImportedMap({ ...validMap, board: { a1: { color: 'admin', type: 'k' } } }), null);
+  assert.equal(parseImportedMap({ ...validMap, board: { a1: { color: 'w', type: 'script' } } }), null);
+  assert.equal(parseImportedMap({ ...validMap, board: { a1: 'king' } }), null);
+});
+
+test('rejects oversized boards and prototype-shaped keys', () => {
+  const many = {};
+  for (let i = 0; i < 17; i++) many[String.fromCharCode(97 + i) + '1'] = { color: 'w', type: 'p' };
+  assert.equal(parseImportedMap({ ...validMap, width: 16, board: many }), null);
+  assert.equal(parseImportedMap({ ...validMap, board: { ...validBoard, '__proto__': { color: 'w', type: 'k' } } }), null);
+});
+
+test('sanitizes stored maps and ignores malformed local storage data', () => {
+  assert.equal(sanitizeSavedMap({ id: 'x', width: 8, height: 8, board: { a1: { color: 'w', type: 'k' } } }).name, 'Без названия');
+  assert.equal(sanitizeSavedMap({ id: 'x', width: 8, height: 8, board: { a1: { color: 'w', type: 'admin' } } }), null);
+  globalThis.localStorage = { getItem: () => JSON.stringify([ { id: 'ok', width: 4, height: 4, board: validBoard }, { id: 'bad', width: 99, height: 4, board: {} } ]) };
+  const maps = readSavedMaps();
+  assert.equal(maps.length, 1);
+  assert.equal(maps[0].id, 'ok');
+  delete globalThis.localStorage;
+});
