@@ -10,11 +10,12 @@ const square=(x,y,w)=>files(w)[x]+(y+1);
 const coords=(s,w)=>[files(w).indexOf(s.replace(/[0-9]/g,'')),Number(s.match(/[0-9]+$/)?.[0])-1];
 const clone=b=>Object.fromEntries(Object.entries(b).map(([s,p])=>[s,{...p,abilities:p.abilities?[...p.abilities]:undefined}]));
 const isTelePiece=p=>!!p&&(p.type==='t'||(p.type==='c'&&(p.abilities||[]).includes('t')));
+const isBeamPiece=p=>!!p&&(p.type==='m'||(p.type==='c'&&(p.abilities||[]).includes('m')));
 const inBounds=(x,y,w,h)=>x>=0&&x<w&&y>=0&&y<h;
 function attacked(board,target,color,w,h,holes=[]){
  if(!target)return false;const [tx,ty]=coords(target,w);
  for(const [s,p] of Object.entries(board)){if(p.color!==color)continue;const [x,y]=coords(s,w),dx=tx-x,dy=ty-y,ax=Math.abs(dx),ay=Math.abs(dy);
-  const types=p.type==='c'?['k',...(p.abilities||[])]:['p','n','b','r','m','q','k'].includes(p.type)?[p.type==='m'?'r':p.type]:p.type==='t'?['k']:[];
+  const types=p.type==='c'?['k',...(p.abilities||[]).map(t=>t==='m'?'r':t)]:['p','n','b','r','m','q','k'].includes(p.type)?[p.type==='m'?'r':p.type]:p.type==='t'?['k']:[];
   if(types.includes('p')&&ax===1&&dy===(color==='w'?1:-1))return true;
   if(types.includes('n')&&ax*ay===2)return true;
   if(types.includes('k')&&Math.max(ax,ay)===1)return true;
@@ -28,7 +29,7 @@ function attacked(board,target,color,w,h,holes=[]){
 }
 function pseudo(board,from,w,h,holes=[]){
  const p=board[from];if(!p)return[];const [x,y]=coords(from,w),out=[];
- const types=p.type==='c'?['k',...(p.abilities||[])]:['p','n','b','r','m','q','k'].includes(p.type)?[p.type==='m'?'r':p.type]:p.type==='t'?['k']:[];
+ const types=p.type==='c'?['k',...(p.abilities||[]).map(t=>t==='m'?'r':t)]:['p','n','b','r','m','q','k'].includes(p.type)?[p.type==='m'?'r':p.type]:p.type==='t'?['k']:[];
  const add=(xx,yy)=>{if(!inBounds(xx,yy,w,h))return false;const to=square(xx,yy,w);if(holes.includes(to))return false;const q=board[to];if(!q){out.push(to);return true}if((q.color!==p.color&&q.type!=='k'&&q.type!=='c')||(p.type==='c'&&q.color===p.color&&q.type!=='k'&&q.type!=='c'))out.push(to);return false};
  if(types.includes('p')){const d=p.color==='w'?1:-1;if(inBounds(x,y+d,w,h)&&!holes.includes(square(x,y+d,w))&&!board[square(x,y+d,w)]){add(x,y+d);const start=p.color==='w'?1:h-2;if(y===start&&inBounds(x,y+2*d,w,h)&&!holes.includes(square(x,y+2*d,w))&&!board[square(x,y+2*d,w)])add(x,y+2*d)}
   for(const dx of [-1,1]){const xx=x+dx,yy=y+d;if(inBounds(xx,yy,w,h)){const to=square(xx,yy,w),q=board[to];if(q&&!holes.includes(to)&&q.color!==p.color&&q.type!=='k'&&q.type!=='c')out.push(to)}}}
@@ -45,7 +46,7 @@ function allMoves(board,color,w,h,holes=[],cooldown={w:0,b:0},rage=0){
  const out=[];
  for(const [from,p] of Object.entries(board)) if(p.color===color) for(const to of legalMoves(board,from,w,h,holes)) out.push({from,to,capture:!!board[to],piece:p.type});
  if(rage>=5){
-  for(const [from,p] of Object.entries(board)) if(p.color===color&&p.type==='m'){
+  for(const [from,p] of Object.entries(board)) if(p.color===color&&isBeamPiece(p)){
    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
     const ray=beamRaySquares(from,dx,dy,w,h);
     const targets=ray.filter(s=>board[s]&&board[s].type!=='k'&&board[s].type!=='c');
@@ -69,14 +70,14 @@ function allMoves(board,color,w,h,holes=[],cooldown={w:0,b:0},rage=0){
  }
  return out;
 }
-function apply(board,move,w,h){if(move.kind==='beam')return fireBeam(board,move.from,move.dx,move.dy,w,h);const next=clone(board),p=next[move.from],captured=move.kind==='tele'?null:next[move.to];delete next[move.from];const rank=coords(move.to,w)[1];const abilities=p.type==='c'&&captured?[...new Set([...(p.abilities||[]),captured.type,...(captured.abilities||[])].filter(t=>['p','n','b','r','q','t'].includes(t)))]:p.abilities;next[move.to]={...p,...(p.type==='p'&&((p.color==='w'&&rank===h-1)||(p.color==='b'&&rank===0)?{type:'q'}:{}) ),...(p.type==='c'?{abilities}:{})};return next;}
+function apply(board,move,w,h){if(move.kind==='beam')return fireBeam(board,move.from,move.dx,move.dy,w,h);const next=clone(board),p=next[move.from],captured=move.kind==='tele'?null:next[move.to];delete next[move.from];const rank=coords(move.to,w)[1];const abilities=p.type==='c'&&captured?[...new Set([...(p.abilities||[]),captured.type,...(captured.abilities||[])].filter(t=>['p','n','b','r','q','t','m'].includes(t)))]:p.abilities;next[move.to]={...p,...(p.type==='p'&&((p.color==='w'&&rank===h-1)||(p.color==='b'&&rank===0)?{type:'q'}:{}) ),...(p.type==='c'?{abilities}:{})};return next;}
 function evaluate(board,color,w,h,holes=[],rage=0){
  let score=0;
  for(const [s,p] of Object.entries(board)){
   const [x,y]=coords(s,w),center=1-(Math.abs(x-(w-1)/2)/(Math.max(1,w/2))+Math.abs(y-(h-1)/2)/(Math.max(1,h/2)))/2;
   const abilities=p.type==='c'?(p.abilities||[]).reduce((v,t)=>v+(VALUE[t]||0)*.85+120,0):0;
   const base=VALUE[p.type]+abilities,enemyThreat=attacked(board,s,p.color==='w'?'b':'w',w,h,holes),defended=attacked(board,s,p.color,w,h,holes);
-  const beamThreat=rage>=3&&Object.entries(board).some(([beamSquare,beam])=>beam.type==='m'&&beam.color!==p.color&&beamThreatensSquare(board,beamSquare,s,w));
+  const beamThreat=rage>=3&&Object.entries(board).some(([beamSquare,beam])=>isBeamPiece(beam)&&beam.color!==p.color&&beamThreatensSquare(board,beamSquare,s,w));
   const risk=enemyThreat&&!defended?Math.min(VALUE[p.type]||100,900)*.42:0;
   const beamRisk=beamThreat?(rage>=5?1500:(rage-2)*260):0;
   score+=(p.color===color?1:-1)*(base-risk-beamRisk+(p.type==='p'?center*12:(p.type==='n'||p.type==='b'?center*22:0)));
@@ -126,8 +127,8 @@ export default function CustomMapGame({map,mode='bot',side='w',level='5',engine=
  const hasTeleMove=useMemo(()=>{if((teleCooldown[turn]||0)>0)return false;for(const [source] of Object.entries(board).filter(([,p])=>p.color===turn&&isTele(p))){const [sx,sy]=coords(source,w);for(const [from,piece] of Object.entries(board)){const [fx,fy]=coords(from,w);if(Math.max(Math.abs(fx-sx),Math.abs(fy-sy))>2||piece.type==='k'||from===source)continue;for(let y=Math.max(0,sy-2);y<=Math.min(h-1,sy+2);y++)for(let x=Math.max(0,sx-2);x<=Math.min(w-1,sx+2);x++){const to=square(x,y,w);if(to===from||board[to]||holes.includes(to))continue;const next=clone(board);delete next[from];next[to]=piece;const king=Object.entries(next).find(([,p])=>p.color===turn&&(p.type==='k'||p.type==='c'))?.[0];if(!king||!attacked(next,king,turn==='w'?'b':'w',w,h,holes))return true}}}return false},[board,turn,teleCooldown,w,h,holes]);
  const ended=moves.length===0&&!hasTeleMove,winner=ended?(check?(turn==='w'?'Чёрные победили':'Белые победили'):'Ничья'):null;
  const teleAvailable=teleSquares.length>0&&(teleCooldown[turn]||0)===0&&!thinking&&!ended&&(mode!=='bot'||turn===side);
- const beamSquares=Object.entries(board).filter(([,p])=>p.type==='m').map(([s])=>s);
- const beamSource=selected&&board[selected]?.type==='m'&&board[selected].color===turn?selected:null;
+ const beamSquares=Object.entries(board).filter(([,p])=>isBeamPiece(p)).map(([s])=>s);
+ const beamSource=selected&&isBeamPiece(board[selected])&&board[selected].color===turn?selected:null;
  const beamAvailable=rage>=5&&!thinking&&!ended&&(mode!=='bot'||turn===side);
  const beamDirections=beamSource&&beamAvailable?[[1,0],[-1,0],[0,1],[0,-1]].filter(([dx,dy])=>beamCanFire(board,beamSource,dx,dy,w,h,turn,holes)):[];
  const beamCorners=beamDirections.length?beamCornerSquares(beamSource,w,h):[];
@@ -152,7 +153,7 @@ export default function CustomMapGame({map,mode='bot',side='w',level='5',engine=
  const play=(from,to)=>{if(thinking||ended||pendingPromotion)return;const nextMoves=legalMoves(board,from,w,h,holes);if(!nextMoves.includes(to))return;const move={from,to},next=apply(board,move,w,h);finishMove(next,move,board,turn,teleCooldown)};
  const chooseTeleAction=action=>{if(!teleChoice)return;const {source,target}=teleChoice,piece=board[target];if(action==='eat'){if(!piece||piece.color===turn||!canEatNormally(source,target))return;const move={from:source,to:target},next=apply(board,move,w,h);finishMove(next,move,board,turn,teleCooldown)}else if(action==='telekinesis'&&(teleCooldown[turn]||0)===0){setSelected(null);setTeleSource(source);setTeleTarget(target)}setTeleChoice(null)};
  const click=s=>{if(thinking||ended||pendingPromotion||(mode==='bot'&&turn!==side)||holes.includes(s)||teleChoice)return;
-  if(beamAiming&&beamSource){if(s===beamSource){setBeamAiming(false);return;}const [sx,sy]=coords(beamSource,w),[tx,ty]=coords(s,w);if((sx===tx)!==(sy===ty)){const dx=Math.sign(tx-sx),dy=Math.sign(ty-sy);if(beamAimSquares.includes(s)&&beamCanFire(board,beamSource,dx,dy,w,h,turn)){const move={kind:'beam',from:beamSource,dx,dy,to:s};finishMove(apply(board,move,w,h),move,board,turn,teleCooldown);return;}}setBeamAiming(false);}
+  if(beamAiming&&beamSource){if(s===beamSource){setBeamAiming(false);return;}const [sx,sy]=coords(beamSource,w),[tx,ty]=coords(s,w);if((sx===tx)!==(sy===ty)){const dx=Math.sign(tx-sx),dy=Math.sign(ty-sy);if(beamAimSquares.includes(s)&&beamCanFire(board,beamSource,dx,dy,w,h,turn,holes)){const move={kind:'beam',from:beamSource,dx,dy,to:s};finishMove(apply(board,move,w,h),move,board,turn,teleCooldown);return;}}setBeamAiming(false);}
   if(beamSource&&beamAvailable&&beamCorners.includes(s)){setBeamAiming(true);return;}
   if(teleTarget){
    if(s===teleTarget){setTeleTarget(null);setTeleSource(null);return;}
