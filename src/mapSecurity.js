@@ -12,7 +12,7 @@ function cleanBoard(board, width, height) {
     if (file < 0 || file >= width || rank < 1 || rank > height) return null;
     if (!piece || typeof piece !== 'object' || Array.isArray(piece)) return null;
     if (!['w', 'b'].includes(piece.color) || !PIECES.has(piece.type)) return null;
-    const abilities = Array.isArray(piece.abilities) ? [...new Set(piece.abilities.filter(type => ['p','n','b','r','q'].includes(type)))].slice(0,5) : [];
+    const abilities = Array.isArray(piece.abilities) ? [...new Set(piece.abilities.filter(type => ['p','n','b','r','q','t'].includes(type)))].slice(0,5) : [];
     clean[square] = { color: piece.color, type: piece.type, ...(piece.type === 'c' && abilities.length ? { abilities } : {}) };
   }
   for (const color of ['w', 'b']) {
