@@ -15,7 +15,7 @@ revoke all on table public.cc_app_config from public, anon, authenticated;
 
 drop function public.find_random_match(text, text);
 
-create function public.find_random_match(
+create function public.find_random_match_v2(
   p_speed text,
   p_time_control text,
   p_client_version text
@@ -146,8 +146,26 @@ begin
 end
 $function$;
 
-revoke all on function public.find_random_match(text, text, text) from public, anon;
-grant execute on function public.find_random_match(text, text, text) to authenticated;
+revoke all on function public.find_random_match_v2(text, text, text) from public, anon;
+grant execute on function public.find_random_match_v2(text, text, text) to authenticated;
+
+create function public.find_random_match(p_speed text, p_time_control text)
+returns table(game_id uuid, matched boolean)
+language plpgsql
+security invoker
+set search_path to ''
+as $function$
+begin
+  raise exception using
+    errcode = 'P0001',
+    message = 'UPDATE_REQUIRED',
+    detail = 'This client is outdated. Update Chess Chaos before matchmaking.';
+end
+$function$;
+
+revoke all on function public.find_random_match(text, text) from public, anon;
+grant execute on function public.find_random_match(text, text) to authenticated;
+notify pgrst, 'reload schema';
 
      or string_to_array(p_client_version, '.')::integer[] < string_to_array(v_minimum_version, '.')::integer[] then
     raise exception using
