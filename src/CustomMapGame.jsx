@@ -77,9 +77,9 @@ function evaluate(board,color,w,h,holes=[],rage=0){
   const [x,y]=coords(s,w),center=1-(Math.abs(x-(w-1)/2)/(Math.max(1,w/2))+Math.abs(y-(h-1)/2)/(Math.max(1,h/2)))/2;
   const abilities=p.type==='c'?(p.abilities||[]).reduce((v,t)=>v+(VALUE[t]||0)*.85+120,0):0;
   const base=VALUE[p.type]+abilities,enemyThreat=attacked(board,s,p.color==='w'?'b':'w',w,h,holes),defended=attacked(board,s,p.color,w,h,holes);
-  const beamThreat=rage>=3&&Object.entries(board).some(([beamSquare,beam])=>isBeamPiece(beam)&&beam.color!==p.color&&beamThreatensSquare(board,beamSquare,s,w));
+  const beamThreat=p.type!=='k'&&p.type!=='c'&&rage>=3&&Object.entries(board).some(([beamSquare,beam])=>isBeamPiece(beam)&&beam.color!==p.color&&beamThreatensSquare(board,beamSquare,s,w));
   const risk=enemyThreat&&!defended?Math.min(VALUE[p.type]||100,900)*.42:0;
-  const beamRisk=beamThreat?(rage>=5?1500:(rage-2)*260):0;
+  const beamRisk=beamThreat?(rage>=5?1800:rage===4?1100:650):0;
   score+=(p.color===color?1:-1)*(base-risk-beamRisk+(p.type==='p'?center*12:(p.type==='n'||p.type==='b'?center*22:0)));
  }
  return score;
