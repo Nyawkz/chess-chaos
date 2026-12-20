@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from './supabase.js';
-import { LogIn, UserPlus, LogOut, X, Mail, Lock, UserRound, ShieldCheck } from 'lucide-react';
+import { LogIn, UserPlus, LogOut, X, Mail, Lock, UserRound, ShieldCheck, Languages } from 'lucide-react';
+import { LANGUAGES, getLanguage, setLanguage } from './i18n.js';
 
 const PENDING_KEY = 'chess-chaos-pending-profile';
 const AVATAR_BUCKET = 'avatars';
@@ -31,6 +32,8 @@ export default function AuthControls() {
   const [recovery, setRecovery] = useState(false);
   const [otp, setOtp] = useState('');
   const [resendSeconds, setResendSeconds] = useState(0);
+  const [language, setCurrentLanguage] = useState(getLanguage);
+  useEffect(() => { const update = event => setCurrentLanguage(event.detail || getLanguage()); window.addEventListener('cc-language-change', update); return () => window.removeEventListener('cc-language-change', update); }, []);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session));
@@ -272,6 +275,7 @@ export default function AuthControls() {
   const displayedAvatar = avatarPreview || (removeAvatar ? null : profile?.avatar) || null;
   return <>
     <div className="auth-controls">
+      <label className="language-picker" title="Language"><Languages size={14}/><select aria-label="Language" value={language} onChange={event => setLanguage(event.target.value)}>{LANGUAGES.map(item => <option key={item.code} value={item.code}>{item.label}</option>)}</select></label>
       {session?.user ? <>
         <button className="auth-account" onClick={() => open('profile')} title="Настройки игрового профиля">
           <AvatarView avatar={profile?.avatar} />
