@@ -97,7 +97,7 @@ export function setLanguage(code) {
   translatePage(code);
 }
 function translateText(value, dict) {
-  const raw = value.replace(/\\s+/g, ' ').trim();
+  const raw = value.replace(/\s+/g, ' ').trim();
   if (!raw) return value;
   if (dict[raw]) return value.replace(raw, dict[raw]);
   for (const [source, target] of Object.entries(dict)) {
