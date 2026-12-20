@@ -3,8 +3,6 @@
 Chess Chaos is an open-source chess playground with local games, AI opponents, custom board editing, post-game analysis, and experimental online multiplayer.
 
 **Live app:** https://nyawkz.github.io/chess-chaos/  
-**Repository:** https://github.com/Nyawkz/chess-chaos
-
 ## Features
 
 - Play against the built-in Chaos AI or Stockfish.
