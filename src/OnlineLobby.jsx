@@ -284,6 +284,7 @@ export default function OnlineLobby({onBack,onRequestUpdate,savedMaps:mapsProp=[
     timeout=setTimeout(poll,1800);
     return()=>{active=false;clearTimeout(timeout)};
   },[queueing]);
+  useEffect(()=>()=>{supabase.rpc('cancel_random_queue')},[]);
   async function cancelSearch(){
     await supabase.rpc('cancel_random_queue');setQueueing(false);
   }
@@ -305,15 +306,17 @@ export default function OnlineLobby({onBack,onRequestUpdate,savedMaps:mapsProp=[
     if(live.data)setLiveGames(live.data.map(decorate));
   }
   useEffect(()=>{if(access!=='ready')return;refreshGames();const id=setInterval(refreshGames,10000);return()=>clearInterval(id)},[access]);
-  const filteredGames=customGames.filter(g=>(filterSpeed==='all'||g.speed===filterSpeed)&&(filterTime==='all'||g.time_control===filterTime)&&(filterPassword==='all'||(filterPassword==='protected'?!!g.password_digest:!g.password_digest)));
+  const filteredGames=customGames.filter(g=>(filterSpeed==='all'||g.speed===filterSpeed)&&(filterTime==='all'||g.time_control===filterTime)&&(filterPassword==='all'||(filterPassword==='protected'?!!g.has_password:!g.has_password)));
   const mapList=[CLASSIC_MAP,...savedMaps];
   const chosenMap=mapList.find(m=>m.id===mapId)||CLASSIC_MAP;
   async function createCustom(){
     setBusy(true);setError('');
     try{
       if(chosenMap.width!==8||chosenMap.height!==8)throw new Error('Онлайн-движок пока поддерживает пользовательские карты 8×8. Карты другого размера можно будет добавить после подключения движка шахматных вариантов.');
-      await ensureIdentity();
-      if(rated&&user?.is_anonymous)throw new Error('Для рейтинговой партии нужно войти в зарегистрированный аккаунт.');
+      const kings=Object.values(chosenMap.board||{}).filter(p=>p.type==='k');
+      if(kings.filter(p=>p.color==='w').length!==1||kings.filter(p=>p.color==='b').length!==1)throw new Error('На карте должен быть ровно один белый и один чёрный король.');
+      const identity=await ensureIdentity();
+      if(rated&&identity.is_anonymous)throw new Error('Для рейтинговой партии нужно войти в зарегистрированный аккаунт.');
       const passwordDigest=await digest(password);
       const {data,error:e}=await supabase.rpc('create_custom_online_game',{
         p_speed:speed,p_time_control:timeControl,p_rated:rated,p_is_public:true,p_password_digest:passwordDigest,
@@ -378,7 +381,7 @@ export default function OnlineLobby({onBack,onRequestUpdate,savedMaps:mapsProp=[
         <button className="online-primary" onClick={()=>joinCustom(selectedGame)} disabled={busy}>{busy?'ПОДКЛЮЧАЕМСЯ…':'ПРИНЯТЬ ПАРТИЮ'}</button>
       </div>}
     </div>}
-    {tab==='spectate'&&<div className="online-panel"><div className="online-section-kicker">03 / LIVE GAMES</div><h2>Смотри партии.</h2><div className="online-game-list">{liveGames.length?liveGames.map(g=><button key={g.id} className="online-game-card" onClick={()=>openSpectator(g)}><b>{g.board_name||'Классическая'} · {g.speed.toUpperCase()}</b><span>{g.time_control} · {g.is_custom?'ПОЛЬЗОВАТЕЛЬСКАЯ КАРТА':'КЛАССИКА'}</span><small>{g.rated?'РЕЙТИНГОВАЯ':'ДРУЖЕСКАЯ'} · LIVE</small></button>):<div className="online-empty">Сейчас нет публичных активных партий.</div>}</div></div>}
+    {tab==='spectate'&&<div className="online-panel"><div className="online-section-kicker">03 / LIVE GAMES</div><h2>Смотри партии.</h2><div className="online-game-list">{liveGames.length?liveGames.map(g=><button key={g.id} className="online-game-card" onClick={()=>openSpectator(g)}><b>{g.board_name||'Классическая'} · {g.speed.toUpperCase()}</b><span>{g.creator_name||'Игрок'} · {g.creator_rating===null?'без ELO':g.creator_rating+' ELO'}</span><span>{g.time_control} · {g.is_custom?'ПОЛЬЗОВАТЕЛЬСКАЯ КАРТА':'КЛАССИКА'}</span><small>{g.rated?'РЕЙТИНГОВАЯ':'ДРУЖЕСКАЯ'} · LIVE</small></button>):<div className="online-empty">Сейчас нет публичных активных партий.</div>}</div></div>}
     {tab==='tournaments'&&<div className="online-panel online-coming"><Trophy size={38}/><div className="online-section-kicker">04 / COMPETITIVE</div><h2>Турниры.</h2><p>Раздел в разработке. Здесь появятся сетки, расписание и таблицы лидеров.</p><span>COMING SOON</span></div>}
     {error&&<div className="online-error">{error}</div>}
     <footer className="online-footer">ГОСТЬ ИГРАЕТ КАК ANON · РЕЙТИНГ ДОСТУПЕН ПОСЛЕ РЕГИСТРАЦИИ</footer>
