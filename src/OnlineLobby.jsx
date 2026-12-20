@@ -259,6 +259,7 @@ export default function OnlineLobby({onBack,onRequestUpdate,savedMaps:mapsProp=[
   const [speed,setSpeed]=useState('blitz');
   const [timeControl,setTimeControl]=useState('5+0');
   const [queueing,setQueueing]=useState(false);
+  const [searchStartedAt,setSearchStartedAt]=useState(0);
   const [gameId,setGameId]=useState('');
   const [spectator,setSpectator]=useState(false);
   const [busy,setBusy]=useState(false);
@@ -324,7 +325,7 @@ export default function OnlineLobby({onBack,onRequestUpdate,savedMaps:mapsProp=[
       if(e)throw e;
       const result=Array.isArray(data)?data[0]:data;
       if(result?.matched&&result.game_id){setGameId(result.game_id);setQueueing(false)}
-      else setQueueing(true);
+      else {setSearchStartedAt(Date.now());setQueueing(true)}
     }catch(e){setError(e.message||'Не удалось начать поиск.')}
     finally{setBusy(false)}
   }
@@ -337,11 +338,12 @@ export default function OnlineLobby({onBack,onRequestUpdate,savedMaps:mapsProp=[
       if(e){setError(e.message);setQueueing(false);return}
       const status=Array.isArray(data)?data[0]:data;
       if(status?.status==='matched'&&status.game_id){setGameId(status.game_id);setQueueing(false);return}
+      if(!status?.status&&searchStartedAt&&Date.now()-searchStartedAt>95000){setQueueing(false);setError('Соперник не найден. Попробуй начать поиск ещё раз.');return}
       timeout=setTimeout(poll,2200);
     };
     timeout=setTimeout(poll,1800);
     return()=>{active=false;clearTimeout(timeout)};
-  },[queueing]);
+  },[queueing,searchStartedAt]);
   useEffect(()=>()=>{supabase.rpc('cancel_random_queue')},[]);
   async function cancelSearch(){
     await supabase.rpc('cancel_random_queue');setQueueing(false);
