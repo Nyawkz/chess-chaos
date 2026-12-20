@@ -33,7 +33,7 @@ test('rejects oversized boards and prototype-shaped keys', () => {
   const many = {};
   for (let i = 0; i < 17; i++) many[String.fromCharCode(97 + i) + '1'] = { color: 'w', type: 'p' };
   assert.equal(parseImportedMap({ ...validMap, width: 16, board: many }), null);
-  assert.equal(parseImportedMap({ ...validMap, board: { ...validBoard, '__proto__': { color: 'w', type: 'k' } } }), null);
+  assert.equal(parseImportedMap({ ...validMap, board: JSON.parse('{"__proto__":{"color":"w","type":"k"}}') }), null);
 });
 
 test('sanitizes stored maps and ignores malformed local storage data', () => {
