@@ -67,6 +67,11 @@ zh: {
 },
 ru: {}
 };
+
+Object.assign(extra.es, {'WHITE TO MOVE':'JUEGAN BLANCAS','BLACK TO MOVE':'JUEGAN NEGRAS','WHITE':'BLANCAS','BLACK':'NEGRAS','CUSTOM BOARD':'TABLERO PERSONALIZADO','LOCAL MATCH':'PARTIDA LOCAL','POSITION EDITOR':'EDITOR DE POSICIONES','MAP LAB':'LABORATORIO DE MAPAS','CLICK A SQUARE':'PULSA UNA CASILLA'});
+Object.assign(extra.fr, {'WHITE TO MOVE':'AUX BLANCS DE JOUER','BLACK TO MOVE':'AUX NOIRS DE JOUER','WHITE':'BLANCS','BLACK':'NOIRS','CUSTOM BOARD':'ÉCHIQUIER PERSONNALISÉ','LOCAL MATCH':'PARTIE LOCALE','POSITION EDITOR':'ÉDITEUR DE POSITION','MAP LAB':'LABORATOIRE DE CARTES'});
+Object.assign(extra.zh, {'WHITE TO MOVE':'白方走棋','BLACK TO MOVE':'黑方走棋','WHITE':'白方','BLACK':'黑方','CUSTOM BOARD':'自定义棋盘','LOCAL MATCH':'本地对局','POSITION EDITOR':'局面编辑器','MAP LAB':'棋盘实验室'});
+
 dictionaries.ru = {
 'Beginner':'Новичок','Casual':'Любитель','Club':'Клубный','Tactician':'Тактик','Challenger':'Претендент','Expert':'Эксперт','Master':'Мастер','Candidate':'Кандидат в мастера','Grandmaster':'Гроссмейстер','Maximum':'Максимум',
 'WHITE':'БЕЛЫЕ','BLACK':'ЧЁРНЫЕ','White':'Белые','Black':'Чёрные','WHITE TO MOVE':'ХОД БЕЛЫХ','BLACK TO MOVE':'ХОД ЧЁРНЫХ',
@@ -92,10 +97,11 @@ export function setLanguage(code) {
   translatePage(code);
 }
 function translateText(value, dict) {
-  const raw = value.replace(/\s+/g, ' ');
+  const raw = value.replace(/\\s+/g, ' ').trim();
+  if (!raw) return value;
   if (dict[raw]) return value.replace(raw, dict[raw]);
   for (const [source, target] of Object.entries(dict)) {
-    if (raw.startsWith(source)) return value.replace(source, target);
+    if (raw.startsWith(source)) return value.replace(raw.slice(0, source.length), target);
   }
   return value;
 }
