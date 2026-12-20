@@ -67,6 +67,14 @@ zh: {
 },
 ru: {}
 };
+dictionaries.ru = {
+'Beginner':'Новичок','Casual':'Любитель','Club':'Клубный','Tactician':'Тактик','Challenger':'Претендент','Expert':'Эксперт','Master':'Мастер','Candidate':'Кандидат в мастера','Grandmaster':'Гроссмейстер','Maximum':'Максимум',
+'WHITE':'БЕЛЫЕ','BLACK':'ЧЁРНЫЕ','White':'Белые','Black':'Чёрные','WHITE TO MOVE':'ХОД БЕЛЫХ','BLACK TO MOVE':'ХОД ЧЁРНЫХ',
+'Untitled':'Без названия','New map':'Новая карта','Sound':'Звук','Flip board':'Перевернуть доску','New game':'Новая партия','Main menu':'В главное меню','Local duel':'Локальная дуэль','Your pieces':'Ваши фигуры','Undo move':'Отменить ход','Previous move':'Предыдущий ход','Next move':'Следующий ход','ANALYZING…':'АНАЛИЗИРУЮ…','ANALYSIS ACTIVE':'АНАЛИЗ АКТИВЕН','ANALYSIS OFF':'АНАЛИЗ ВЫКЛЮЧЕН','Opening not identified yet':'Дебют пока не определён',
+'King':'Король','Queen':'Ферзь','Rook':'Ладья','Bishop':'Слон','Knight':'Конь','Pawn':'Пешка',
+'Map name':'Название карты','Delete map':'Удалить карту','BOARD SIZE':'РАЗМЕР ДОСКИ','WIDTH':'ШИРИНА','HEIGHT':'ВЫСОТА','PIECES':'ФИГУРЫ','CLEAR':'ОЧИСТИТЬ','STANDARD':'СТАНДАРТ','SAVE':'СОХРАНИТЬ','PLAY THIS MAP':'ИГРАТЬ НА ЭТОЙ КАРТЕ','MY MAPS':'МОИ КАРТЫ','MATCH':'ПАРТИЯ','BACK TO EDITOR':'В РЕДАКТОР','FLIP BOARD':'ПЕРЕВЕРНУТЬ ДОСКУ','RESTART':'ЗАНОВО','NEW GAME':'НОВАЯ ПАРТИЯ','SETTINGS':'НАСТРОЙКИ','CHECKMATE':'МАТ','STALEMATE':'ПАТ','PIECES':'ФИГУРЫ','HALF-MOVES':'ПОЛУХОДОВ',
+'Book move':'Теоретический','Only move':'Единственный возможный','Good':'Хороший','Best':'Лучший','Inaccuracy':'Неточность','Mistake':'Ошибка','Blunder':'Зевок','Great':'Замечательный','Brilliant':'Бриллиантовый'
+};
 for (const [code, entries] of Object.entries(extra)) Object.assign(dictionaries[code], entries);
 
 export function getLanguage() {
