@@ -43,7 +43,7 @@ export function beamCanFire(board, from, dx, dy, width, height, color, holes = [
   for (const [square,piece] of Object.entries(next)) {
     if (piece.color === (color === 'w' ? 'b' : 'w')) {
       const [x,y] = coords(square,width), dx2=kx-x, dy2=ky-y;
-      const types = piece.type === 'c' ? ['k',...(piece.abilities||[])] : piece.type === 'm' ? ['r'] : piece.type === 't' ? ['k'] : [piece.type];
+      const types = piece.type === 'c' ? ['k',...(piece.abilities||[]).map(t=>t==='m'?'r':t)] : piece.type === 'm' ? ['r'] : piece.type === 't' ? ['k'] : [piece.type];
       if (types.includes('p') && Math.abs(dx2)===1 && dy2===(piece.color==='w'?1:-1)) return false;
       if (types.includes('n') && Math.abs(dx2)*Math.abs(dy2)===2) return false;
       if (types.includes('k') && Math.max(Math.abs(dx2),Math.abs(dy2))===1) return false;
