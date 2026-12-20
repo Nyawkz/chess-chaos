@@ -1,5 +1,5 @@
 const KEY = 'cc-map-library-v1';
-const PIECES = new Set(['p', 'n', 'b', 'r', 'q', 'k']);
+const PIECES = new Set(['p', 'n', 'b', 'r', 'q', 'k', 'c', 't']);
 const FILE_INDEX = file => file.charCodeAt(0) - 97;
 function cleanBoard(board, width, height) {
   if (!board || typeof board !== 'object' || Array.isArray(board)) return null;
@@ -12,7 +12,8 @@ function cleanBoard(board, width, height) {
     if (file < 0 || file >= width || rank < 1 || rank > height) return null;
     if (!piece || typeof piece !== 'object' || Array.isArray(piece)) return null;
     if (!['w', 'b'].includes(piece.color) || !PIECES.has(piece.type)) return null;
-    clean[square] = { color: piece.color, type: piece.type };
+    const abilities = Array.isArray(piece.abilities) ? [...new Set(piece.abilities.filter(type => ['p','n','b','r','q'].includes(type)))].slice(0,5) : [];
+    clean[square] = { color: piece.color, type: piece.type, ...(piece.type === 'c' && abilities.length ? { abilities } : {}) };
   }
   return clean;
 }
