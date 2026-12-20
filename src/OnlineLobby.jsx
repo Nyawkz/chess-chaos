@@ -136,7 +136,7 @@ function OnlineMatch({ gameId, onBack, spectator=false }) {
   const blackClock=Math.max(0,(game?.black_ms||0)-blackElapsed);
   const speedKey=game?.speed||'blitz';
   const displayName=id=>!id?'Ожидание':game?.[id===game.white_id?'white_is_anonymous':'black_is_anonymous']?'Anon':players[id]?.username||'Игрок';
-  const board=chess.board();
+  const orientation=spectator||isWhite||(!isWhite&&!isBlack)?'white':'black';
 
   useEffect(()=>{
     if(!game||game.status!=='active'||spectator||timeoutSent.current)return;
@@ -235,18 +235,21 @@ function OnlineMatch({ gameId, onBack, spectator=false }) {
   }
 
   if(!game)return <section className="online-match"><button className="online-back" onClick={onBack}><ArrowLeft/> НАЗАД</button><p>{error||'Загружаем партию…'}</p></section>;
-  const files=['a','b','c','d','e','f','g','h'];
-  const ranks=[8,7,6,5,4,3,2,1];
+  const files=orientation==='white'?['a','b','c','d','e','f','g','h']:['h','g','f','e','d','c','b','a'];
+  const ranks=orientation==='white'?[8,7,6,5,4,3,2,1]:[1,2,3,4,5,6,7,8];
   const legal=selected?chess.moves({square:selected,verbose:true}).map(m=>m.to):[];
   const myRating=ratings[user?.id]?.[speedKey];
   return <section className="online-match">
     <div className="online-match-head"><button className="online-back" onClick={onBack}><ArrowLeft size={16}/> НАЗАД</button><span>{game.is_custom?game.board_name:'КЛАССИЧЕСКАЯ ПАРТИЯ'} · {timeLabel(game.time_control)}</span><span className={'online-live-state '+game.status}>{game.status==='active'?'LIVE':game.status==='finished'?'ЗАВЕРШЕНА':'ОЖИДАНИЕ'}</span></div>
     <div className="online-players">
-      <div className="online-player"><span className="online-avatar">♚</span><span><b>{displayName(game.black_id)}</b><small>{game.black_is_anonymous?'Без рейтинга':ratings[game.black_id]?.[speedKey]??'—'} ELO</small></span><strong className={chess.turn()==='b'&&game.status==='active'?'clock-running':''}>{formatTime(blackClock)}</strong></div>
-      <div className="online-player"><span className="online-avatar">♔</span><span><b>{displayName(game.white_id)}</b><small>{game.white_is_anonymous?'Без рейтинга':ratings[game.white_id]?.[speedKey]??'—'} ELO</small></span><strong className={chess.turn()==='w'&&game.status==='active'?'clock-running':''}>{formatTime(whiteClock)}</strong></div>
+      {(orientation==='white'?['black','white']:['white','black']).map(color=>{
+        const id=color==='white'?game.white_id:game.black_id,anonymous=color==='white'?game.white_is_anonymous:game.black_is_anonymous;
+        const clock=color==='white'?whiteClock:blackClock;
+        return <div key={color} className="online-player"><span className="online-avatar">{color==='white'?'♔':'♚'}</span><span><b>{displayName(id)}</b><small>{anonymous?'Без рейтинга':ratings[id]?.[speedKey]??'—'} ELO</small></span><strong className={chess.turn()===(color==='white'?'w':'b')&&game.status==='active'?'clock-running':''}>{formatTime(clock)}</strong></div>;
+      })}
     </div>
     <div className="online-board-wrap"><div className="online-board">{ranks.map((rank,ri)=>files.map((file,fi)=>{
-      const square=file+rank,piece=board[ri][fi],light=(ri+fi)%2===0;
+      const square=file+rank,piece=chess.get(square),light=(ri+fi)%2===0;
       return <button key={square} className={'online-square '+(light?'light':'dark')+(selected===square?' selected':'')+(legal.includes(square)?' legal':'')} onClick={()=>clickSquare(square)} disabled={!myTurn||busy}>
         {fi===0&&<small>{rank}</small>}{ri===7&&<small className="file">{file}</small>}
         {piece&&<PieceIcon color={piece.color} type={piece.type} size="86%"/>}
