@@ -240,3 +240,16 @@
 .auth-google{gap:10px}
 .auth-dialog form{gap:13px}
 @media(max-width:700px){.auth-account{height:30px;max-width:105px;padding:0 6px;font-size:7px}.auth-avatar{width:19px;height:19px;font-size:14px}.avatar-grid{gap:6px}.avatar-grid button{font-size:21px}}
+
+.auth-avatar{overflow:hidden;flex:0 0 auto}
+.auth-avatar img{width:100%;height:100%;display:block;object-fit:cover;border-radius:inherit}
+.auth-avatar-large{width:76px;height:76px;border:1px solid #53634e;background:#293a25;color:#d4efa9;font-size:43px}
+.auth-avatar-upload{display:flex;flex-direction:column;gap:11px;color:#91a08e;font:800 9px ui-monospace,monospace;letter-spacing:.8px}
+.auth-avatar-row{display:flex;align-items:center;gap:14px}
+.auth-avatar-actions{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+.auth-avatar-actions small{color:#7f8e7a;font:10px/1.45 system-ui;letter-spacing:0;text-transform:none}
+.auth-file-button{position:relative;display:inline-flex!important;align-items:center;justify-content:center;min-height:35px;padding:0 11px;border:1px solid #53634e;border-radius:6px;background:#1a241a;color:#dce7d7!important;font:800 8px ui-monospace,monospace!important;letter-spacing:.5px;cursor:pointer}
+.auth-file-button input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.auth-hint{margin-top:-4px;color:#7f8e7a;font:9px/1.5 ui-monospace,monospace;letter-spacing:.1px}
+.auth-avatar-actions .auth-text-button{align-self:flex-start;padding:0}
+@media(max-width:390px){.auth-avatar-large{width:66px;height:66px;font-size:37px}.auth-avatar-row{gap:11px}.auth-file-button{font-size:7px!important;padding:0 8px}}
