@@ -45,3 +45,30 @@ test('sanitizes stored maps and ignores malformed local storage data', () => {
   assert.equal(maps[0].id, 'ok');
   delete globalThis.localStorage;
 });
+
+test('preserves explicit missing cells and rejects collisions with pieces', () => {
+  const withHole = parseImportedMap({ ...validMap, holes: ['c3', 'd2'] });
+  assert.deepEqual(withHole.holes, ['c3', 'd2']);
+  assert.equal(parseImportedMap({ ...validMap, holes: ['a1'] }), null);
+  assert.equal(parseImportedMap({ ...validMap, holes: ['z99'] }), null);
+  assert.equal(parseImportedMap({ ...validMap, holes: 'c3' }), null);
+});
+
+test('repairs the old inverted default setup in saved and imported maps', () => {
+  const board = {};
+  const back = ['r','n','b','q','k','b','n','r'];
+  for (let x = 0; x < 8; x++) {
+    const file = String.fromCharCode(97 + x);
+    board[file + '1'] = { color: 'b', type: back[x] };
+    board[file + '2'] = { color: 'b', type: 'p' };
+    board[file + '7'] = { color: 'w', type: 'p' };
+    board[file + '8'] = { color: 'w', type: back[x] };
+  }
+  const fixed = parseImportedMap({ format: 'chess-chaos-map', version: 1, width: 8, height: 8, board });
+  assert.deepEqual(fixed.board.a1, { color: 'w', type: 'r' });
+  assert.deepEqual(fixed.board.e1, { color: 'w', type: 'k' });
+  assert.deepEqual(fixed.board.a8, { color: 'b', type: 'r' });
+  assert.deepEqual(fixed.board.e8, { color: 'b', type: 'k' });
+  const saved = sanitizeSavedMap({ id: 'legacy', width: 8, height: 8, board });
+  assert.deepEqual(saved.board.h2, { color: 'w', type: 'p' });
+});
