@@ -384,3 +384,25 @@
 .online-page-controls{display:flex;align-items:center;justify-content:center;gap:12px;min-height:31px;color:#859582;font:800 8px ui-monospace,monospace}.online-page-controls button{min-width:70px;min-height:28px;border:1px solid #3c4d3b;border-radius:5px;background:#19221a;color:#c5d5ba;font:800 8px ui-monospace,monospace}.online-page-controls button:disabled{opacity:.35}
 
 .online-postgame{width:min(100%,620px);align-self:center;display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:7px;border:1px solid #3b4c39;border-radius:6px;background:#141d15;max-height:96px;overflow:auto}.online-postgame>button{min-height:29px;padding:0 10px;border:1px solid #627d48;border-radius:5px;background:#293a24;color:#d9edbf;font:800 8px ui-monospace,monospace}.online-postgame>span{padding:4px 6px;border-radius:4px;background:#202b20;color:#aab8a3;font:8px ui-monospace,monospace}.online-postgame .online-analysis-best{color:#c7ef9e}.online-postgame .online-analysis-good{color:#a7d6a2}.online-postgame .online-analysis-inaccuracy{color:#e1cf8c}.online-postgame .online-analysis-mistake{color:#e4a77f}.online-postgame .online-analysis-blunder{color:#ef8c81}
+
+.online-section-picker{width:min(100%,760px);max-width:760px;min-height:0;flex:1;align-self:center;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:clamp(14px,3vw,26px);border:1px solid #344235;border-radius:10px;background:#131b15e8;overflow:auto}
+.online-section-picker h2{margin:0;color:#f0f3e9;font-size:clamp(22px,4vw,32px);letter-spacing:-.8px}
+.online-section-picker>p{margin:-7px 0 2px;color:#8f9b89;font-size:11px;line-height:1.5}
+.online-section-cards{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.online-section-cards>button{min-width:0;min-height:90px;display:flex;align-items:center;gap:11px;padding:13px;border:1px solid #344235;border-radius:8px;background:#182119;color:#aab8a3;text-align:left;transition:.18s}
+.online-section-cards>button.selected{border-color:#a6d477;background:#293a24;color:#e0f5c2;box-shadow:inset 0 0 0 1px #a6d47740}
+.online-section-cards>button>svg{width:20px;height:20px;flex:0 0 20px;color:#a9d77b}
+.online-section-cards>button>span{min-width:0;flex:1;display:grid;gap:6px}
+.online-section-cards>button b{font:900 9px ui-monospace,monospace;letter-spacing:.5px}
+.online-section-cards>button small{color:#879582;font-size:9px;line-height:1.4}
+.online-section-cards>button i{align-self:flex-start;color:#64735f;font:9px ui-monospace,monospace;font-style:normal}
+.online-section-picker>.online-primary{width:100%;margin-top:3px}
+.online-section-nav{min-height:35px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.online-section-nav button{min-height:30px;display:flex;align-items:center;gap:6px;padding:0 9px;border:1px solid #354337;border-radius:6px;background:#172019;color:#b8c5b0;font:800 8px ui-monospace,monospace}
+.online-section-nav span{color:#a7d27a;font:800 9px ui-monospace,monospace;letter-spacing:1px}
+.online-time-groups{display:grid;gap:12px}
+.online-time-group{display:grid;gap:6px}
+.online-time-title{color:#a7d27a;font:900 9px ui-monospace,monospace;letter-spacing:1.2px}
+.online-time-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.online-panel{overflow-y:auto;overscroll-behavior:contain}
+@media(max-width:560px){.online-section-cards{grid-template-columns:1fr}.online-section-cards>button{min-height:72px}.online-section-picker{justify-content:flex-start}.online-time-groups{gap:9px}.online-time-grid button{min-height:44px}}
