@@ -47,7 +47,11 @@ function appVersion() {
     },
     closeBundle() {
       const swPath = resolve(process.cwd(), 'dist/sw.js');
-      if (!existsSync(swPath)) throw new Error('Missing built service worker: ' + swPath);
+      if (!existsSync(swPath)) {
+        const publicSwPath = resolve(process.cwd(), 'public/sw.js');
+        if (!existsSync(publicSwPath)) throw new Error('Missing source service worker: ' + publicSwPath);
+        copyFileSync(publicSwPath, swPath);
+      }
       const buildId = (process.env.GITHUB_SHA || String(Date.now())).replace(/[^a-zA-Z0-9_-]/g, '');
       const source = readFileSync(swPath, 'utf8');
       if (!source.includes('__BUILD_ID__')) throw new Error('Service worker build ID placeholder is missing');
