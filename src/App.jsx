@@ -8,7 +8,7 @@ import AuthControls from './AuthControls.jsx';
 import OnlineLobby from './OnlineLobby.jsx';
 import { readSavedMaps } from './mapSecurity.js';
 import {fairyBestMove} from './fairyEngine.js';
-import {ArrowLeft,ArrowRight,ArrowLeftRight,Brain,Crown,Users,Zap,RotateCcw,Flag,Settings,Volume2,VolumeX,ChevronRight,Home,Play,Check,Download} from 'lucide-react';
+import {ArrowLeft,ArrowRight,ArrowLeftRight,Brain,Crown,Users,Zap,RotateCcw,Flag,Settings,Volume2,VolumeX,ChevronRight,Home,Play,Check,Download,Swords} from 'lucide-react';
 
 const glyph={w:{k:'♔',q:'♕',r:'♖',b:'♗',n:'♘',p:'♙'},b:{k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'}};
 const newGame=()=>new Chess();
