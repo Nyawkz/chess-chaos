@@ -25,9 +25,6 @@ function normalizeLegacyStartingBoard(board, width, height, holes = []) {
   const whiteRoyal = Object.entries(board).find(([, piece]) => piece.color === 'w' && (piece.type === 'k' || piece.type === 'c'))?.[0];
   const blackRoyal = Object.entries(board).find(([, piece]) => piece.color === 'b' && (piece.type === 'k' || piece.type === 'c'))?.[0];
   if (!whiteRoyal || !blackRoyal || Number(whiteRoyal.slice(1)) !== 8 || Number(blackRoyal.slice(1)) !== 1) return { board, holes };
-  const whitePawns = Object.entries(board).filter(([square, piece]) => piece.color === 'w' && piece.type === 'p' && square.endsWith('7')).length;
-  const blackPawns = Object.entries(board).filter(([square, piece]) => piece.color === 'b' && piece.type === 'p' && square.endsWith('2')).length;
-  if (whitePawns < 4 || blackPawns < 4) return { board, holes };
   const normalized = {};
   for (const [square, piece] of Object.entries(board)) normalized[square[0] + String(9 - Number(square.slice(1)))] = piece;
   const normalizedHoles = holes.map(square => square[0] + String(9 - Number(square.slice(1))));
