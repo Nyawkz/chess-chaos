@@ -101,6 +101,7 @@ function chooseAiMove(board,color,w,h,level,holes=[],initialCooldown={w:0,b:0},i
  let nodes=0;
  const stop=()=>Date.now()>=deadline||nodes>=maxNodes;
  let moves=allMoves(board,color,w,h,holes,initialCooldown,initialRage,()=>Date.now()>=deadline);
+ if(!moves.length){for(const [from,piece] of Object.entries(board)){if(piece.color!==color)continue;const fallback=legalMoves(board,from,w,h,holes);if(fallback.length){moves=[{from,to:fallback[0],capture:!!board[fallback[0]],piece:piece.type}];break}}}
  if(!moves.length)return null;
  const rank=(m,pos)=>m.kind==='beam'?1400:m.kind==='tele'?700:m.capture?(VALUE[pos[m.to]?.type]||100):0;
  moves=moves.map(move=>({...move,_tie:Math.random()})).sort((a,b)=>rank(b,board)-rank(a,board)||a._tie-b._tie);
