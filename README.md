@@ -1,5 +1,11 @@
 # Chess Chaos
 
+### 0.1.21
+
+- Added map-editor mirroring modes: off, 1/2 (rank reflection with opposite color), and 1/4 (additional file reflection preserving color).
+- Mirrored piece placement and removal stay synchronized; holes are skipped and mirrored royal pieces preserve one-king-per-color rules.
+
+
 ### 0.1.20
 
 - Hide telekinetic range markers while editing a map; they are shown only during a live test game.
