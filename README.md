@@ -59,6 +59,11 @@ The project source is licensed under MIT. Third-party components retain their ow
 
 ## Version and audit log
 
+### 0.1.20
+- Board width and height inputs now keep the exact in-progress value while typing; values are clamped to 4–16 and applied only after Enter.
+- Added shared tested board-dimension normalization and synchronized `package.json` / `package-lock.json`.
+
+
 Versions follow Semantic Versioning where practical. The authoritative app version is `package.json`; Vite generates `version.json` from it during the build.
 
 ### 0.1.16
