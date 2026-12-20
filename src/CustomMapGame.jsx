@@ -43,7 +43,7 @@ function legalMoves(board,from,w,h,holes=[]){const p=board[from];if(!p)return[];
 function allMoves(board,color,w,h,holes=[],cooldown={w:0,b:0}){
  const out=[];for(const [from,p] of Object.entries(board))if(p.color===color)for(const to of legalMoves(board,from,w,h,holes))out.push({from,to,capture:!!board[to],piece:p.type});
  if((cooldown[color]||0)===0)for(const [teleFrom,tp] of Object.entries(board).filter(([,p])=>p.color===color&&(p.type==='t'||(p.type==='c'&&(p.abilities||[]).includes('t'))))){const [tx,ty]=coords(teleFrom,w);const range=s=>{const [x,y]=coords(s,w);return Math.max(Math.abs(x-tx),Math.abs(y-ty))<=2};
-  for(const [from,piece] of Object.entries(board)){if(!range(from)||piece.type==='k'||(isTelePiece(piece)&&from!==teleFrom))continue;for(let y=Math.max(0,ty-2);y<=Math.min(h-1,ty+2);y++)for(let x=Math.max(0,tx-2);x<=Math.min(w-1,tx+2);x++){const to=square(x,y,w);if(to===from||board[to]||holes.includes(to))continue;const next=clone(board);delete next[from];next[to]=piece;const king=Object.entries(next).find(([,p])=>p.color===color&&(p.type==='k'||p.type==='c'))?.[0];if(!king||!attacked(next,king,color==='w'?'b':'w',w,h,holes))out.push({from,to,kind:'tele',teleFrom,piece:piece.type,capture:false})}}
+  for(const [from,piece] of Object.entries(board)){if(!range(from)||piece.type==='k'||from===teleFrom)continue;for(let y=Math.max(0,ty-2);y<=Math.min(h-1,ty+2);y++)for(let x=Math.max(0,tx-2);x<=Math.min(w-1,tx+2);x++){const to=square(x,y,w);if(to===from||board[to]||holes.includes(to))continue;const next=clone(board);delete next[from];next[to]=piece;const king=Object.entries(next).find(([,p])=>p.color===color&&(p.type==='k'||p.type==='c'))?.[0];if(!king||!attacked(next,king,color==='w'?'b':'w',w,h,holes))out.push({from,to,kind:'tele',teleFrom,piece:piece.type,capture:false})}}
  }
  return out;
 }
@@ -67,8 +67,9 @@ export default function CustomMapGame({map,mode='bot',side='w',level='5',engine=
  const teleSquares=Object.entries(board).filter(([,p])=>p.color===turn&&isTele(p)).map(([s])=>s);
  const activeTeleSquare=selected&&isTele(board[selected])&&board[selected].color===turn?selected:null;
  const inTeleRange=(s,source=activeTeleSquare)=>{if(!source)return false;const [ax,ay]=coords(source,w),[bx,by]=coords(s,w);return Math.max(Math.abs(ax-bx),Math.abs(ay-by))<=2};
- const canTeleTarget=(s,source=activeTeleSquare)=>!!board[s]&&board[s].type!=='k'&&(!isTele(board[s])||s===source)&&inTeleRange(s,source)&&(teleCooldown[turn]||0)===0;
- const hasTeleMove=useMemo(()=>{if((teleCooldown[turn]||0)>0)return false;for(const [source] of Object.entries(board).filter(([,p])=>p.color===turn&&isTele(p))){const [sx,sy]=coords(source,w);for(const [from,piece] of Object.entries(board)){const [fx,fy]=coords(from,w);if(Math.max(Math.abs(fx-sx),Math.abs(fy-sy))>2||piece.type==='k'||(isTele(piece)&&from!==source))continue;for(let y=Math.max(0,sy-2);y<=Math.min(h-1,sy+2);y++)for(let x=Math.max(0,sx-2);x<=Math.min(w-1,sx+2);x++){const to=square(x,y,w);if(to===from||board[to]||holes.includes(to))continue;const next=clone(board);delete next[from];next[to]=piece;const king=Object.entries(next).find(([,p])=>p.color===turn&&(p.type==='k'||p.type==='c'))?.[0];if(!king||!attacked(next,king,turn==='w'?'b':'w',w,h,holes))return true}}}return false},[board,turn,teleCooldown,w,h,holes]);
+ const canTeleTarget=(s,source=activeTeleSquare)=>!!source&&s!==source&&!!board[s]&&board[s].type!=='k'&&inTeleRange(s,source)&&(teleCooldown[turn]||0)===0;
+ const canEatNormally=(source,target)=>legalMoves(board,source,w,h,holes).includes(target)&&board[target]?.color!==turn;
+ const hasTeleMove=useMemo(()=>{if((teleCooldown[turn]||0)>0)return false;for(const [source] of Object.entries(board).filter(([,p])=>p.color===turn&&isTele(p))){const [sx,sy]=coords(source,w);for(const [from,piece] of Object.entries(board)){const [fx,fy]=coords(from,w);if(Math.max(Math.abs(fx-sx),Math.abs(fy-sy))>2||piece.type==='k'||from===source)continue;for(let y=Math.max(0,sy-2);y<=Math.min(h-1,sy+2);y++)for(let x=Math.max(0,sx-2);x<=Math.min(w-1,sx+2);x++){const to=square(x,y,w);if(to===from||board[to]||holes.includes(to))continue;const next=clone(board);delete next[from];next[to]=piece;const king=Object.entries(next).find(([,p])=>p.color===turn&&(p.type==='k'||p.type==='c'))?.[0];if(!king||!attacked(next,king,turn==='w'?'b':'w',w,h,holes))return true}}}return false},[board,turn,teleCooldown,w,h,holes]);
  const ended=moves.length===0&&!hasTeleMove,winner=ended?(check?(turn==='w'?'Чёрные победили':'Белые победили'):'Ничья'):null;
  const teleAvailable=teleSquares.length>0&&(teleCooldown[turn]||0)===0&&!thinking&&!ended&&(mode!=='bot'||turn===side);
  const animate=(move,piece)=>{const from=coords(move.from,w),to=coords(move.to,w),fx=filesView.indexOf(fs[from[0]]),fy=ranksView.indexOf(from[1]+1),tx=filesView.indexOf(fs[to[0]]),ty=ranksView.indexOf(to[1]+1);setAnimatingMove({piece:{...piece},left:fx/w*100,top:fy/h*100,toLeft:tx/w*100,toTop:ty/h*100});clearTimeout(animationTimer.current);animationTimer.current=setTimeout(()=>setAnimatingMove(null),300)};
@@ -88,12 +89,30 @@ export default function CustomMapGame({map,mode='bot',side='w',level='5',engine=
  useEffect(()=>{if(mode!=='bot'||turn===side||ended||reviewing)return;setThinking(true);timer.current=window.setTimeout(()=>{let move=null;try{if(engine!=='custom'&&Object.values(board).some(p=>p.type==='c'||p.type==='t'))throw new Error('Для карт с особыми фигурами используется Chaos AI.');move=chooseAiMove(board,turn,w,h,level,holes,teleCooldown);setEngineError('')}catch(error){setEngineError(error.message||'Ошибка ИИ');move=chooseAiMove(board,turn,w,h,level,holes,teleCooldown)}if(move){const pawn=board[move.from],rank=coords(move.to,w)[1],promotes=pawn?.type==='p'&&(pawn.color==='w'?rank===h-1:rank===0);finishMove(apply(board,move,w,h),move,board,turn,teleCooldown,promotes?'q':null)}setThinking(false)},220);return()=>clearTimeout(timer.current)},[board,turn,mode,side,ended,w,h,level,engine,holes,teleCooldown,reviewing]);
  useEffect(()=>()=>{clearTimeout(timer.current);clearTimeout(animationTimer.current)},[]);
  const play=(from,to)=>{if(thinking||ended||pendingPromotion)return;const nextMoves=legalMoves(board,from,w,h,holes);if(!nextMoves.includes(to))return;const move={from,to},next=apply(board,move,w,h);finishMove(next,move,board,turn,teleCooldown)};
- const chooseTeleAction=action=>{if(!teleChoice)return;const {source,target}=teleChoice,piece=board[target];if(action==='eat'){if(!piece||piece.color===turn||!legalMoves(board,source,w,h,holes).includes(target))return;const move={from:source,to:target},next=apply(board,move,w,h);finishMove(next,move,board,turn,teleCooldown)}else if(action==='telekinesis'&&(teleCooldown[turn]||0)===0){setTeleSource(source);setTeleTarget(target)}setTeleChoice(null)};
+ const chooseTeleAction=action=>{if(!teleChoice)return;const {source,target}=teleChoice,piece=board[target];if(action==='eat'){if(!piece||piece.color===turn||!canEatNormally(source,target))return;const move={from:source,to:target},next=apply(board,move,w,h);finishMove(next,move,board,turn,teleCooldown)}else if(action==='telekinesis'&&(teleCooldown[turn]||0)===0){setSelected(null);setTeleSource(source);setTeleTarget(target)}setTeleChoice(null)};
  const click=s=>{if(thinking||ended||pendingPromotion||(mode==='bot'&&turn!==side)||holes.includes(s)||teleChoice)return;
-  if(teleTarget){if(teleSource&&!board[s]&&inTeleRange(s,teleSource)){const next=clone(board),piece=next[teleTarget];delete next[teleTarget];next[s]=piece;const king=Object.entries(next).find(([,p])=>p.color===turn&&(p.type==='k'||p.type==='c'))?.[0];if(!king||!attacked(next,king,turn==='w'?'b':'w',w,h,holes)){const move={from:teleTarget,to:s,kind:'tele',teleFrom:teleSource};finishMove(next,move,board,turn,teleCooldown)}setTeleTarget(null);setTeleSource(null);return}if(s===teleTarget){setTeleTarget(null);setTeleSource(null);return}setTeleTarget(null);setTeleSource(null)}
-  if(activeTeleSquare&&teleAvailable&&canTeleTarget(s,activeTeleSquare)){if(board[s].color===turn){setTeleSource(activeTeleSquare);setTeleTarget(s);return}setTeleChoice({source:activeTeleSquare,target:s});return}
-  if(selected&&legal.includes(s)){play(selected,s);return}
-  if(board[s]?.color===turn){setSelected(s);setTeleChoice(null)}else{setSelected(null);setTeleChoice(null)}
+  if(teleTarget){
+   if(s===teleTarget){setTeleTarget(null);setTeleSource(null);return;}
+   if(teleSource&&!board[s]&&inTeleRange(s,teleSource)){
+    const next=clone(board),piece=next[teleTarget];
+    if(!piece){setTeleTarget(null);setTeleSource(null);return;}
+    delete next[teleTarget];next[s]=piece;
+    const king=Object.entries(next).find(([,p])=>p.color===turn&&(p.type==='k'||p.type==='c'))?.[0];
+    if(!king||!attacked(next,king,turn==='w'?'b':'w',w,h,holes)){
+     const move={from:teleTarget,to:s,kind:'tele',teleFrom:teleSource};finishMove(next,move,board,turn,teleCooldown);
+    }
+    setTeleTarget(null);setTeleSource(null);return;
+   }
+   // Пока выбрана переносимая фигура, клик не должен превращаться в обычный ход телекинетика.
+   return;
+  }
+  if(activeTeleSquare&&teleAvailable&&canTeleTarget(s,activeTeleSquare)){
+   const source=activeTeleSquare;
+   if(canEatNormally(source,s)){setTeleChoice({source,target:s});return;}
+   setSelected(null);setTeleSource(source);setTeleTarget(s);return;
+  }
+  if(selected&&legal.includes(s)){play(selected,s);return;}
+  if(board[s]?.color===turn){setSelected(s);setTeleChoice(null);}else{setSelected(null);setTeleChoice(null);}
  };
  const snapshot=()=>({board:clone(board),turn,teleCooldown:{...teleCooldown},last});
  const restore=entry=>{setReviewing(true);setBoard(clone(entry.board));setTurn(entry.turn);setTeleCooldown(entry.teleCooldown||{w:2,b:2});setSelected(null);setTeleTarget(null);setTeleSource(null);setTeleChoice(null);setPendingPromotion(null);setLast(entry.last||null);setAnimatingMove(null)};
