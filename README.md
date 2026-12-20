@@ -61,6 +61,13 @@ The project source is licensed under MIT. Third-party components retain their ow
 
 Versions follow Semantic Versioning where practical. The authoritative app version is `package.json`; Vite generates `version.json` from it during the build.
 
+### 0.1.8 — 2026-12-20
+
+**Fixed**
+- Completed localization of the online section picker, including Random and Custom cards and the All Sections navigation.
+- Added translations for tournament content and custom-match filters in English, Spanish, French, and Chinese.
+- Enabled translation of native select option labels, which were previously excluded from the translation observer.
+
 ### 0.1.7 — 2026-12-20
 
 **Added**
