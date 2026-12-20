@@ -361,7 +361,8 @@ export default function OnlineLobby({onBack,onRequestUpdate,savedMaps:mapsProp=[
     try{
       await verifyLatestBuild();
       await ensureIdentity();
-      await supabase.rpc('cancel_random_queue');
+      const {error:cancelError}=await supabase.rpc('cancel_random_queue');
+      if(cancelError)throw cancelError;
       const {data,error:e}=await supabase.rpc('find_random_match_v3',{p_speed:speed,p_time_control:timeControl,p_client_version:APP_VERSION});
       if(e)throw e;
       const result=Array.isArray(data)?data[0]:data;
