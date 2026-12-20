@@ -152,3 +152,13 @@ Versions follow Semantic Versioning where practical. The authoritative app versi
 - Initial online multiplayer release: random matchmaking, custom rooms, spectators, chat, guest sessions, and Elo ratings.
 - Added server-side move validation and online version gating.
 - Added profile/avatar storage policies and matchmaking protections.
+
+
+## Changelog
+
+### 0.1.15
+
+- Corrected default custom-map orientation and normalized legacy reversed starting maps.
+- Added editable holes that block ordinary movement and sliding paths; knights can jump over them but cannot land on them.
+- Reworked telekinesis with blue source markers, empty-square destinations, no captures, and two-turn cooldown.
+- Restored animated movement in custom-map games.
