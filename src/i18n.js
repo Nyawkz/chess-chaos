@@ -50,10 +50,12 @@ export function translatePage(code = getLanguage()) {
   let node;
   while ((node = walker.nextNode())) {
     if (!node.parentElement || node.parentElement.closest('script,style,textarea,input,select,option,[data-no-translate]')) continue;
-    const original = node.__ccOriginal ?? node.nodeValue;
+    const current = node.nodeValue;
+    const original = node.__ccOriginal !== undefined && current === node.__ccTranslated ? node.__ccOriginal : current;
     node.__ccOriginal = original;
     const translated = translateText(original, dict);
-    if (node.nodeValue !== translated) node.nodeValue = translated;
+    node.__ccTranslated = translated;
+    if (current !== translated) node.nodeValue = translated;
   }
   document.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el => {
     for (const attr of ['placeholder','title','aria-label']) {
