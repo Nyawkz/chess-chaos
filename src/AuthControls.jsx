@@ -201,16 +201,30 @@ export default function AuthControls() {
     try {
       if (modal === 'register') {
         const normalizedEmail = email.trim().toLowerCase();
-        const { error: authError } = await supabase.auth.signUp({
-          email: normalizedEmail,
-          password,
-          options: { emailRedirectTo: window.location.origin + window.location.pathname, data: { skill_level: skillLevel } }
-        });
-        if (authError) throw authError;
-        localStorage.setItem(PENDING_KEY, JSON.stringify({ email: normalizedEmail, skillLevel }));
-        setPassword('');
-        setModal('');
-        setNotice('Аккаунт почти готов. Подтверди адрес по ссылке в письме, затем вернись в игру.');
+        const { data: { session: currentSession } } = await supabase.auth.getSession();
+        if (currentSession?.user?.is_anonymous) {
+          const { error: authError } = await supabase.auth.updateUser({
+            email: normalizedEmail,
+            password,
+            data: { skill_level: skillLevel }
+          });
+          if (authError) throw authError;
+          localStorage.setItem(PENDING_KEY, JSON.stringify({ email: normalizedEmail, skillLevel }));
+          setPassword('');
+          setModal('');
+          setNotice('Гостевой аккаунт станет полноценным после подтверждения почты. Твой ID и текущая партия сохранятся.');
+        } else {
+          const { error: authError } = await supabase.auth.signUp({
+            email: normalizedEmail,
+            password,
+            options: { emailRedirectTo: window.location.origin + window.location.pathname, data: { skill_level: skillLevel } }
+          });
+          if (authError) throw authError;
+          localStorage.setItem(PENDING_KEY, JSON.stringify({ email: normalizedEmail, skillLevel }));
+          setPassword('');
+          setModal('');
+          setNotice('Аккаунт почти готов. Подтверди адрес по ссылке в письме, затем вернись в игру.');
+        }
       } else if (modal === 'login') {
         const { error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (authError) throw authError;
