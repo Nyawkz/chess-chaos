@@ -100,6 +100,14 @@ function OnlineMatch({ gameId, onBack, spectator=false }) {
   },[gameId]);
 
   useEffect(()=>{
+    const ids=[...new Set(chat.map(item=>item.user_id).filter(Boolean))];
+    if(!ids.length)return;
+    supabase.from('profiles').select('id,username').in('id',ids).then(({data})=>{
+      if(!data)return;
+      setPlayers(old=>({...old,...Object.fromEntries(data.map(p=>[p.id,p]))}));
+    });
+  },[chat]);
+  useEffect(()=>{
     if(!game)return;
     const ids=[game.white_id,game.black_id].filter(Boolean);
     supabase.from('profiles').select('id,username,avatar').in('id',ids).then(({data})=>{
@@ -690,7 +698,7 @@ export default function OnlineLobby({onBack,onRequestUpdate,savedMaps:mapsProp=[
     timeout=setTimeout(poll,1800);
     return()=>{active=false;clearTimeout(timeout)};
   },[queueing]);
-  useEffect(()=>()=>{supabase.rpc('cancel_random_queue')},[]);
+  useEffect(()=>()=>{supabase.auth.getSession().then(({data})=>{if(data.session)supabase.rpc('cancel_random_queue')})},[]);
   async function cancelSearch(){
     await supabase.rpc('cancel_random_queue');setQueueing(false);
   }
