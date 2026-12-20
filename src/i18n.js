@@ -217,6 +217,10 @@ Object.assign(accountTranslations.zh, {
   'Не удалось выполнить запрос. Попробуй ещё раз.':'请求失败，请重试。',
   'Не удалось войти через Google.':'无法使用 Google 登录。'
 });
+Object.assign(accountTranslations.en, {'Название карты или никнейм':'Board name or username','Любые правила':'Any rules','Без доп. правил':'No extra rules','стандартные шахматы':'standard chess','Соперник не найден. Попробуй начать поиск ещё раз.':'No opponent found. Try searching again.','Гостевой аккаунт станет полноценным после подтверждения почты. Твой ID и текущая партия сохранятся.':'Your guest account will become permanent after email confirmation. Your ID and current match will be preserved.','Ожидание':'Waiting','без ELO':'unrated','дружеская':'casual','Рейтинговая партия':'Rated match','Дружеская партия':'Casual match'});
+Object.assign(accountTranslations.es, {'Название карты или никнейм':'Nombre del tablero o usuario','Любые правила':'Cualquier regla','Без доп. правил':'Sin reglas adicionales','стандартные шахматы':'ajedrez estándar','Соперник не найден. Попробуй начать поиск ещё раз.':'No se encontró rival. Inténtalo de nuevo.','Ожидание':'Esperando','без ELO':'sin ELO','дружеская':'amistosa'});
+Object.assign(accountTranslations.fr, {'Название карты или никнейм':'Nom du plateau ou pseudo','Любые правила':'Toutes les règles','Без доп. правил':'Sans règles supplémentaires','стандартные шахматы':'échecs classiques','Соперник не найден. Попробуй начать поиск ещё раз.':'Aucun adversaire trouvé. Réessayez.','Ожидание':'En attente','без ELO':'sans ELO','дружеская':'amicale'});
+Object.assign(accountTranslations.zh, {'Название карты или никнейм':'棋盘名称或用户名','Любые правила':'所有规则','Без доп. правил':'无额外规则','стандартные шахматы':'标准国际象棋','Соперник не найден. Попробуй начать поиск ещё раз.':'未找到对手，请重试。','Ожидание':'等待中','без ELO':'无等级分','дружеская':'友谊赛'});
 for (const [code, entries] of Object.entries(accountTranslations)) Object.assign(dictionaries[code], entries);
 
 export function getText(key, code = getLanguage()) { return dictionaries[code]?.[key] || key; }
