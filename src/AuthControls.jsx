@@ -4,6 +4,7 @@ import { LogIn, UserPlus, LogOut, X, Mail, Lock, UserRound, ShieldCheck, Languag
 import { LANGUAGES, getLanguage, setLanguage, getText } from './i18n.js';
 
 const PENDING_KEY = 'chess-chaos-pending-profile';
+const OWNER_ID = 'b8a5b2e7-4fd2-4ce7-8e2a-0e67c4e82315';
 const AVATAR_BUCKET = 'avatars';
 const MAX_AVATAR_SIZE = 5 * 1024 * 1024;
 const ALLOWED_AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'];
@@ -74,7 +75,7 @@ export default function AuthControls({ onOpenAdmin }) {
   useEffect(() => {
     let cancelled = false;
     setIsOwner(false);
-    if (!session?.user?.id || session.user.is_anonymous) return () => { cancelled = true; };
+    if (!session?.user?.id || session.user.is_anonymous || session.user.id !== OWNER_ID) return () => { cancelled = true; };
     supabase.functions.invoke('admin-console', { body: { action: 'owner_status' } })
       .then(({ data, error: ownerError }) => {
         if (!cancelled) setIsOwner(!ownerError && data?.owner === true);
@@ -290,7 +291,7 @@ export default function AuthControls({ onOpenAdmin }) {
     <div className="auth-controls">
       <label className="language-picker" title="Language"><Languages size={14}/><select aria-label="Language" value={language} onChange={event => setLanguage(event.target.value)}>{LANGUAGES.map(item => <option key={item.code} value={item.code}>{item.label}</option>)}</select></label>
       {session?.user && !session.user.is_anonymous ? <>
-        {isOwner && <button className="auth-button auth-admin-button" onClick={onOpenAdmin} title="Администрирование"><ShieldCheck size={14}/> OWNER</button>}
+        {session?.user?.id === OWNER_ID && isOwner && <button className="auth-button auth-admin-button" onClick={onOpenAdmin} title="Администрирование"><ShieldCheck size={14}/> OWNER</button>}
         <button className="auth-account" onClick={() => open('profile')} title={t('Настройки игрового профиля')}>
           <AvatarView avatar={profile?.avatar} />
           <span>{profile?.username || (profileLoading ? t('ЗАГРУЗКА…') : t('ПРОФИЛЬ'))}</span>
