@@ -23,7 +23,7 @@ function capturePaths(board, from, width, height, holes = []) {
         }
         if (!inside(nx, ny, width, height) || holes.includes(square(nx, ny))) continue;
         const victimSquare = square(nx, ny), victim = position[victimSquare];
-        if (!victim || victim.color === piece.color || victim.type === 'k' || victim.type === 'c') continue;
+        if (!victim || victim.color === piece.color || victim.type === 'k' || victim.type === 'c' || victim.type === 'i') continue;
         let lx = nx + dx, ly = ny + dy;
         while (inside(lx, ly, width, height) && !position[square(lx, ly)] && !holes.includes(square(lx, ly))) {
           options.push({ victimSquare, lx, ly, dx, dy });
@@ -33,7 +33,7 @@ function capturePaths(board, from, width, height, holes = []) {
         const victimSquare = square(nx, ny), victim = position[victimSquare];
         const lx = nx + dx, ly = ny + dy;
         if (!inside(lx, ly, width, height) || holes.includes(victimSquare) || holes.includes(square(lx, ly))) continue;
-        if (victim && victim.color !== piece.color && victim.type !== 'k' && victim.type !== 'c' && !position[square(lx, ly)]) {
+        if (victim && victim.color !== piece.color && victim.type !== 'k' && victim.type !== 'c' && victim.type !== 'i' && !position[square(lx, ly)]) {
           options.push({ victimSquare, lx, ly, dx, dy });
         }
       }
