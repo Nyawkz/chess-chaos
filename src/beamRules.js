@@ -28,7 +28,7 @@ export function fireBeam(board, from, dx, dy, width, height) {
   const next = Object.fromEntries(Object.entries(board).map(([square,piece]) => [square, {...piece, ...(piece.abilities ? {abilities:[...piece.abilities]} : {})}]));
   for (const square of beamRaySquares(from, dx, dy, width, height)) {
     const piece = next[square];
-    if (piece && piece.type !== 'k' && piece.type !== 'c') delete next[square];
+    if (piece && piece.type !== 'k' && piece.type !== 'c' && piece.type !== 'i') delete next[square];
   }
   return next;
 }
