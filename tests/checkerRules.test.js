@@ -23,10 +23,10 @@ test('a capture sequence removes every jumped enemy piece', () => {
 });
 
 test('a man becomes a flying king on the far rank', () => {
-  const board = { f6: { color: 'w', type: 's' } };
-  const result = applyCheckerMove(board, 'f6', 'g7', 8, 8);
-  assert.equal(result.board.g7.king, true);
-  assert.deepEqual(checkerMoves(result.board, 'g7', 8, 8).sort(), ['a1','b2','c3','d4','e5','f6','f8','h6','h8'].sort());
+  const board = { f7: { color: 'w', type: 's' } };
+  const result = applyCheckerMove(board, 'f7', 'g8', 8, 8);
+  assert.equal(result.board.g8.king, true);
+  assert.deepEqual(checkerMoves(result.board, 'g8', 8, 8).sort(), ['a2','b3','c4','d5','e6','f7','h7'].sort());
 });
 
 test('a checker gives check only when the king can actually be jumped', () => {
