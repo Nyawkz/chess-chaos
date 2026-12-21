@@ -1,0 +1,41 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { specialPieceMoves, guardianAt, guardianCapture, expireRevivedPieces, revivePiece } from '../src/specialPieceRules.js';
+
+test('Assassin alternates bishop and rook movement with a three-square limit',()=>{
+ const board={d4:{color:'w',type:'a'}};
+ assert.deepEqual(specialPieceMoves(board,'d4',8,8,[],'b').sort(),['a1','a7','b2','b6','c3','c5','e3','e5','f2','f6','g1','g7'].sort());
+ assert.deepEqual(specialPieceMoves(board,'d4',8,8,[],'r').sort(),['a4','b4','c4','e4','f4','g4','d1','d2','d3','d5','d6','d7'].sort());
+});
+
+test('Guardian aura is a 3x3 friendly zone and annihilates an enemy attacker and victim',()=>{
+ const board={d4:{color:'w',type:'g'},e4:{color:'w',type:'n'},e5:{color:'b',type:'r'}};
+ assert.equal(guardianAt(board,'e4','w',8),true);
+ assert.equal(guardianAt(board,'d4','w',8),false);
+ const result=guardianCapture(board,'e5','e4',8);
+ assert.equal(result.annihilated,true);
+ assert.deepEqual(Object.keys(result.board),['d4']);
+});
+
+test('Necromancer moves as a non-capturing queen',()=>{
+ const board={d4:{color:'w',type:'z'},d6:{color:'b',type:'p'}};
+ const moves=specialPieceMoves(board,'d4',8,8);
+ assert.ok(moves.includes('d5'));
+ assert.ok(!moves.includes('d6'));
+});
+
+test('Snail can move onto occupied squares, but cannot move while cooling down',()=>{
+ const board={d4:{color:'w',type:'i'},e5:{color:'b',type:'k'}};
+ assert.ok(specialPieceMoves(board,'d4',8,8).includes('e5'));
+ assert.deepEqual(specialPieceMoves(board,'d4',8,8,[],'b',false),[]);
+ assert.equal(guardianCapture({...board,e4:{color:'w',type:'g'}},'d4','e5',8),null);
+});
+
+test('Necromancer revives a captured friendly piece for exactly five plies',()=>{
+ const board={a1:{color:'w',type:'z'}},graveyard=[{color:'w',type:'r',id:'lost-rook'}];
+ const revived=revivePiece(board,graveyard,0,'w','b2',3);
+ assert.equal(revived.b2.revived,true);
+ assert.equal(revived.b2.revivedUntil,8);
+ assert.ok(expireRevivedPieces(revived,7).b2);
+ assert.ok(!expireRevivedPieces(revived,8).b2);
+});
