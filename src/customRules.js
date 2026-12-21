@@ -2,6 +2,10 @@ const fileNames = width => Array.from({length:width},(_,i)=>{let value=i+1,file=
 const coords = (square,width) => [fileNames(width).indexOf(square.replace(/[0-9]/g,'')),Number(square.match(/[0-9]+$/)?.[0])-1];
 const squareAt = (x,y,width) => fileNames(width)[x]+(y+1);
 
+export function identifyPieces(board){
+ return Object.fromEntries(Object.entries(board||{}).map(([square,piece])=>[square,{...piece,id:piece.id||`piece-${square}-${piece.color}-${piece.type}`}]));
+}
+
 export function findFusionPair(board,bishopSquare,color,width,movedIds=new Set(),clickedSquare=null){
  const bishop=board[bishopSquare];if(!bishop||bishop.type!=='b'||bishop.color!==color||movedIds.has(bishop.id))return null;
  const [bx,by]=coords(bishopSquare,width),pairs=[];
