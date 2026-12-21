@@ -219,7 +219,7 @@ export default function CustomMapGame({map,mode='bot',side='w',level='5',engine=
  };
  const finishMove=(next,move,oldBoard,oldTurn,oldCooldown,promotionChoice=null)=>{
   const pawn=oldBoard[move.from],rank=coords(move.to,w)[1],lastRank=pawn?.color==='w'?h-1:0;
-  if((pawn?.type==='p'||pawn?.type==='u')&&rank===lastRank&&!promotionChoice){const choices=promotionChoices(pawn.type,map.rules?.promotionFilter);if(choices.length){setPendingPromotion({next,move,oldBoard,oldTurn,oldCooldown,color:pawn.color,advanced:pawn.type==='u',choices});return}}
+  if((pawn?.type==='p'||pawn?.type==='u')&&rank===lastRank&&!promotionChoice){const choices=promotionChoices(pawn.type,map.rules?.promotionFilter);if(!choices.length)return;setPendingPromotion({next,move,oldBoard,oldTurn,oldCooldown,color:pawn.color,advanced:pawn.type==='u',choices});return}
   if(promotionChoice&&rank===lastRank&&(pawn?.type==='p'||pawn?.type==='u')){next=clone(next);if(pawn.type==='u'){const promoted=promoteAdvancedPawn(next[move.to],promotionChoice);if(!promoted)return;next[move.to]=promoted;}else next[move.to]={...next[move.to],type:promotionChoice};move={...move,promotion:promotionChoice};}
   commitMove(next,move,oldBoard,oldTurn,oldCooldown);
  };
