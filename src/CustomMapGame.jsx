@@ -5,7 +5,7 @@ import AuthControls from './AuthControls.jsx';
 import { beamRaySquares, beamCornerSquares, fireBeam, beamCanFire, beamThreatensSquare } from './beamRules.js';
 import { pawnMoves, pawnAttacksSquare } from './pawnRules.js';
 import { checkerMoves, checkerCapturePaths, applyCheckerMove, checkerAttacksSquare, hasCheckerCapture } from './checkerRules.js';
-import { findFusionPair, chooseFallingSquare } from './customRules.js';
+import { identifyPieces, findFusionPair, chooseFallingSquare } from './customRules.js';
 
 const VALUE={p:100,s:100,n:320,b:330,r:500,m:800,q:900,t:560,c:20000,k:20000};
 const files=n=>Array.from({length:n},(_,i)=>{let v=i+1,s='';while(v){s=String.fromCharCode(97+(v-1)%26)+s;v=Math.floor((v-1)/26)}return s});
