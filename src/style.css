@@ -646,3 +646,11 @@ body{min-height:100vh;min-height:100dvh}
 .custom-copy-pgn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:62px;padding:0 10px;border:1px solid #536b41;border-radius:7px;background:#202c1e;color:#d9f6b0;font:800 9px ui-monospace,monospace;letter-spacing:.5px}
 .custom-copy-pgn:disabled{opacity:.35;cursor:not-allowed}
 @media(max-width:700px){.custom-move-row{width:94vw;gap:5px}.custom-move-ticker{gap:11px;padding:7px 8px;font-size:10px}.custom-copy-pgn{min-width:54px;padding:0 7px;font-size:8px}}
+
+
+.custom-cannibal-menu{width:min(92vw,760px);display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;margin:5px auto;padding:9px 11px;border:1px solid #6b5940;border-radius:8px;background:#1a1711;box-shadow:0 7px 22px #0005}
+.custom-cannibal-menu>span{width:100%;text-align:center;color:#e5c994;font:800 9px ui-monospace,monospace;letter-spacing:1px}
+.custom-cannibal-menu button{min-height:34px;min-width:88px;padding:0 13px;border:1px solid #6d624b;border-radius:6px;background:#282319;color:#e9d8b8;font:850 9px ui-monospace,monospace;letter-spacing:.6px}
+.custom-cannibal-menu button.active{border-color:#d8b879;background:#d8b879;color:#211b11}
+.custom-cannibal-menu button:disabled{opacity:.35;cursor:not-allowed}
+@media(max-width:560px){.custom-cannibal-menu{gap:5px;padding:8px}.custom-cannibal-menu button{flex:1;min-width:0;padding:0 7px;font-size:8px}}
