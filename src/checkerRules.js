@@ -48,6 +48,7 @@ function capturePaths(board, from, width, height, holes = []) {
       const landing = square(option.lx, option.ly);
       if (visited.has(landing)) continue;
       const next = { ...position };
+      delete next[square(x, y)];
       delete next[option.victimSquare];
       const promoted = isKing || (piece.color === 'w' ? option.ly === height - 1 : option.ly === 0);
       next[landing] = { ...piece, ...(promoted ? { king: true } : {}) };
