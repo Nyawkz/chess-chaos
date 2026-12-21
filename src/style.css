@@ -660,3 +660,6 @@ body{min-height:100vh;min-height:100dvh}
 .map-rule-option span{display:grid;gap:5px}
 .map-rule-option b{color:#dce9d2;font:850 10px ui-monospace,monospace;letter-spacing:.6px}
 .map-rule-option small{color:#9aa795;font-size:10px;line-height:1.5}
+
+.custom-square.fusion-target{box-shadow:inset 0 0 0 3px #e6c46c}
+.fusion-target-dot{position:absolute;z-index:3;width:12px;height:12px;border:2px solid #fff0b0;border-radius:50%;background:#c59b42;box-shadow:0 0 0 4px #b58b3d55,0 0 12px #f4d477;pointer-events:none}
