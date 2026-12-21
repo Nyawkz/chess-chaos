@@ -45,8 +45,8 @@ function attacked(board,target,color,w,h,holes=[]){
  if(!target||board[target]?.type==='i')return false;const [tx,ty]=coords(target,w);
  for(const [s,p] of Object.entries(board)){if(p.color!==color)continue;if((p.type==='s'||(p.type==='c'&&(p.abilities||[]).includes('s')))&&checkerAttacksSquare(board,target,color,w,h,holes))return true;if(board[target]?.type==='i')return false;const [x,y]=coords(s,w),dx=tx-x,dy=ty-y,ax=Math.abs(dx),ay=Math.abs(dy);
   const types=p.type==='c'?['k',...(p.abilities||[]).map(t=>t==='m'?'r':t)]:['p','u','n','b','r','m','q','k'].includes(p.type)?[p.type==='u'?'p':p.type==='m'?'r':p.type]:p.type==='t'?['k']:p.type==='a'?(p.assassinNext==='r'?['r']:['b']):p.type==='g'?['r']:p.type==='z'?['q']:p.type==='i'?((p.snailCooldown??3)===0?['k']:[]):[];
-  if(p.type==='a'&&Math.max(ax,ay)>3)continue;
-  if(types.includes('p')&&pawnAttacksSquare(s,target,p.color))return true;
+  if((p.type==='a'||(p.type==='c'&&(p.abilities||[]).includes('a')))&&Math.max(ax,ay)>3)continue;
+  if(p.type==='c'&&(p.abilities||[]).includes('a')){const assassinDirs=p.assassinNext==='r'?((dx===0)!==(dy===0)):ax===ay&&ax>0;if(assassinDirs&&Math.max(ax,ay)<=3){let xx=x+Math.sign(dx),yy=y+Math.sign(dy),clear=true;while(xx!==tx||yy!==ty){const at=square(xx,yy,w);if(board[at]||holes.includes(at)){clear=false;break}xx+=Math.sign(dx);yy+=Math.sign(dy)}if(clear)return true;}}\n  if(types.includes('p')&&pawnAttacksSquare(s,target,p.color))return true;
   if(types.includes('n')&&ax*ay===2)return true;
   if(types.includes('k')&&Math.max(ax,ay)===1)return true;
   const diagonal=ax===ay&&ax>0,straight=(dx===0)!==(dy===0);
@@ -286,7 +286,7 @@ export default function CustomMapGame({map,mode='bot',side='w',level='5',engine=
  const stepBack=()=>{if(!history.length||thinking||pendingPromotion)return;const entry=history[history.length-1];setFuture(v=>[snapshot(),...v]);restore(entry);setHistory(v=>v.slice(0,-1))};
  const stepForward=()=>{if(!future.length||thinking||pendingPromotion)return;const entry=future[0];setHistory(v=>[...v,snapshot()]);restore(entry);setFuture(v=>v.slice(1))};
  const reset=()=>{clearTimeout(timer.current);setBoard(identifyPieces(map.board||{}));setMovedIds(new Set());setFallenHoles([]);setTurn('w');setSelected(null);setLast(null);setThinking(false);setHistory([]);setFuture([]);setMoveList([]);setPendingPromotion(null);setReviewing(false);setTeleCooldown({w:2,b:2});setRage(0);setBeamAiming(false);setTeleTarget(null);setTeleSource(null);setTeleChoice(null);setAnimatingMove(null);setBeamEffect(null);setPremove(null);setRestartConfirm(false);setGraveyard([]);setNecroCooldown({w:0,b:0});setPly(0);setReviveMode(false);setReviveIndex(null);setAssassinDouble(null);opponentPatterns.current={}};
- const activateAssassinDouble=()=>{if(!selected||!(board[selected]?.type==='a'||(board[selected]?.type==='c'&&(board[selected].abilities||[]).includes('a')))||rage<3||thinking||ended)return;setHistory(v=>[...v,snapshot()]);setFuture([]);setRage(v=>v-3);setAssassinDouble({id:board[selected].id,remaining:2});setEngineError('Ассасин получил два действия за ход');};
+ const activateAssassinDouble=()=>{if(!selected||!(board[selected]?.type==='a'||(board[selected]?.type==='c'&&(board[selected].abilities||[]).includes('a')))||rage<3||thinking||ended)return;setHistory(v=>[...v,snapshot()]);setFuture([]);setRage(v=>v-3);setCannibalAction('move');setAssassinDouble({id:board[selected].id,remaining:2});setEngineError('Ассасин получил два действия за ход');};
  const startRevive=()=>{if(!selected||!(board[selected]?.type==='z'||(board[selected]?.type==='c'&&(board[selected].abilities||[]).includes('z')))||necroCooldown[turn]>0||!graveyard.some(p=>p.color===turn))return;setReviveMode(true);setReviveIndex(null);setEngineError('Выбери павшую фигуру, затем свободную клетку');};
  const copyPgn=async()=>{
   const pgn=formatPgnLine(moveList);
