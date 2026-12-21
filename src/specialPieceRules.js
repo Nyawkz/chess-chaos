@@ -79,3 +79,9 @@ export function inheritCannibalAbilities(cannibal, capturedPieces = []) {
  const gainsChecker=capturedPieces.some(piece=>piece?.type==='s'||piece?.king);
  return {...cannibal,abilities,...(gainsChecker?{king:true}:{})};
 }
+
+export function recordOpponentCaptures(graveyard, capturedPieces, capturerColor) {
+ const previous = Array.isArray(graveyard) ? graveyard : [];
+ const captured = Array.isArray(capturedPieces) ? capturedPieces : [];
+ return [...previous, ...captured.filter(piece => piece && piece.color !== capturerColor)];
+}
