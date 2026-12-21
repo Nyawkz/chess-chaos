@@ -1,0 +1,58 @@
+const files = width => Array.from({length:width},(_,i)=>{let n=i+1,s='';while(n){s=String.fromCharCode(97+(n-1)%26)+s;n=Math.floor((n-1)/26)}return s});
+const coords = (square,width) => [files(width).indexOf(square.replace(/[0-9]/g,'')),Number(square.match(/[0-9]+$/)?.[0])-1];
+const at = (x,y,width) => files(width)[x]+(y+1);
+const inside = (x,y,w,h) => x>=0&&x<w&&y>=0&&y<h;
+
+export function guardianAt(board,target,color,width){
+ const [x,y]=coords(target,width);
+ return Object.entries(board).some(([square,p])=>{
+  if(p.type!=='g'||p.color!==color||square===target)return false;
+  const [gx,gy]=coords(square,width);
+  return Math.abs(gx-x)<=1&&Math.abs(gy-y)<=1;
+ });
+}
+export function guardianCapture(board,from,to,width){
+ const attacker=board[from],victim=board[to];
+ if(!attacker||!victim||victim.type==='k'||victim.type==='c'||victim.type==='i')return null;
+ if(guardianAt(board,to,victim.color,width)&&attacker.color!==victim.color){
+  const next={...board};delete next[from];delete next[to];
+  return {board:next,captured:[attacker,victim],annihilated:true};
+ }
+ return null;
+}
+export function specialPieceMoves(board,from,width,height,holes=[],assassinNext='b',snailReady=true){
+ const p=board[from];if(!p)return [];
+ const [x,y]=coords(from,width),out=[];
+ const add=(xx,yy)=>{
+  if(!inside(xx,yy,width,height))return false;
+  const to=at(xx,yy,width);if(holes.includes(to))return false;
+  const target=board[to];
+  if(!target){out.push(to);return true;}
+  if(p.type==='i'){out.push(to);return false;}
+  if(target.type==='i'||target.type==='k'||target.type==='c')return false;
+  if(p.type==='z')return false;
+  if(target.color!==p.color)out.push(to);
+  return false;
+ };
+ if(p.type==='a'){
+  const dirs=assassinNext==='r'?[[1,0],[-1,0],[0,1],[0,-1]]:[[1,1],[1,-1],[-1,1],[-1,-1]];
+  for(const [dx,dy] of dirs)for(let step=1;step<=3;step++){if(!add(x+dx*step,y+dy*step))break;}
+ }else if(p.type==='g'){
+  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])for(let step=1;step<width+height;step++){if(!add(x+dx*step,y+dy*step))break;}
+ }else if(p.type==='z'){
+  for(const [dx,dy] of [[1,1],[1,-1],[-1,1],[-1,-1],[1,0],[-1,0],[0,1],[0,-1]])for(let step=1;step<width+height;step++){if(!add(x+dx*step,y+dy*step))break;}
+ }else if(p.type==='i'&&snailReady){
+  for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)if(dx||dy)add(x+dx,y+dy);
+ }
+ return [...new Set(out)];
+}
+export function expireRevivedPieces(board,ply){
+ const next={...board};
+ for(const [square,piece] of Object.entries(next))if(piece.revivedUntil!=null&&piece.revivedUntil<=ply)delete next[square];
+ return next;
+}
+export function revivePiece(board,graveyard,index,color,to,ply){
+ const dead=graveyard[index];if(!dead||dead.color!==color||board[to])return null;
+ return {...board,[to]:{...dead,revivedUntil:ply+5,revived:true,id:'revived-'+color+'-'+ply+'-'+to}};
+}
+export function assassinDoubleEligible(rage,piece){return rage>=3&&piece?.type==='a';}
