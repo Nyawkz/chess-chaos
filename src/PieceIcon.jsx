@@ -9,8 +9,12 @@ import cannibalKing from '../icons/Cannibal_king.png';
 import telekinesis from '../icons/Telekinesis.png';
 import beam from '../icons/beam.png';
 import checker from '../icons/checker.png';
+import assassin from '../icons/Assassin.png';
+import guardian from '../icons/Guardian.png';
+import necromancer from '../icons/Necromancer.png';
+import snail from '../icons/Snail.png';
 
-const icons={b:bishop,k:king,n:knight,p:pawn,q:queen,r:rook,c:cannibalKing,t:telekinesis,m:beam,s:checker,a:pawn,g:pawn,z:pawn,i:pawn};
+const icons={b:bishop,k:king,n:knight,p:pawn,q:queen,r:rook,c:cannibalKing,t:telekinesis,m:beam,s:checker,a:assassin,g:guardian,z:necromancer,i:snail};
 const names={k:'король',q:'ферзь',r:'ладья',b:'слон',n:'конь',p:'пешка',c:'король-каннибал',t:'телекинетик',m:'луч',s:'шашка',a:'ассасин',g:'страж',z:'некромант',i:'бессмертная улитка'};
 
 export default function PieceIcon({color='w',type='p',king=false,className='',size='1em',title}){
