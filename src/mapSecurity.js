@@ -1,5 +1,5 @@
 const KEY = 'cc-map-library-v1';
-const PIECES = new Set(['p', 'n', 'b', 'r', 'q', 'k', 'c', 't', 'm', 's', 'a', 'g', 'z', 'i']);
+const PIECES = new Set(['p', 'n', 'b', 'r', 'q', 'k', 'c', 't', 'm', 's', 'a', 'g', 'z', 'i', 'u']);
 const FILE_INDEX = file => file.charCodeAt(0) - 97;
 function cleanBoard(board, width, height) {
   if (!board || typeof board !== 'object' || Array.isArray(board)) return null;
