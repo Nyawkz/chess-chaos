@@ -172,3 +172,9 @@ Versions follow Semantic Versioning where practical. The authoritative app versi
 - Added a visible beam discharge ray and impact pulse in custom games and map-editor test mode. The beam source remains on its square; all non-royal pieces on the ray are removed according to the Beam rules.
 - Bounded Chaos AI search by time, node count, and branching factor, with a legal fallback move to prevent a stalled turn when the search budget is exhausted.
 - Added per-game opponent move-pattern memory, adaptive pressure against repeatedly used piece types, and randomized tie-breaking so equivalent positions do not always produce the same reply.
+
+### 0.1.23
+
+- Added premove queuing while the computer is thinking in classic and custom-map games. The queued move is checked against the actual resulting position and is played automatically only if legal; pawn premoves promote to a queen by default.
+- Added visible source/destination markers and a queued-move indicator.
+- Restart actions in classic games and custom-map games now open an explicit confirmation dialog before clearing the current game and move history.
