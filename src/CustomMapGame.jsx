@@ -10,6 +10,24 @@ const VALUE={p:100,s:100,n:320,b:330,r:500,m:800,q:900,t:560,c:20000,k:20000};
 const files=n=>Array.from({length:n},(_,i)=>{let v=i+1,s='';while(v){s=String.fromCharCode(97+(v-1)%26)+s;v=Math.floor((v-1)/26)}return s});
 const square=(x,y,w)=>files(w)[x]+(y+1);
 const coords=(s,w)=>[files(w).indexOf(s.replace(/[0-9]/g,'')),Number(s.match(/[0-9]+$/)?.[0])-1];
+function findFusionPair(board,bishopSquare,color,width,movedIds,clickedSquare=null){
+ const bishop=board[bishopSquare];if(!bishop||bishop.type!=='b'||bishop.color!==color||movedIds.has(bishop.id))return null;
+ const [bx,by]=coords(bishopSquare,width),pairs=[];
+ for(const [rookSquare,rook] of Object.entries(board)){
+  if(rook.type!=='r'||rook.color!==color||movedIds.has(rook.id))continue;
+  const [rx,ry]=coords(rookSquare,width),sameLine=bx===rx||by===ry,distance=Math.max(Math.abs(rx-bx),Math.abs(ry-by));
+  if(!sameLine||distance<2)continue;
+  const dx=Math.sign(rx-bx),dy=Math.sign(ry-by);
+  if(clickedSquare){const [cx,cy]=coords(clickedSquare,width),clickDistance=Math.max(Math.abs(cx-bx),Math.abs(cy-by));if(!clickDistance||Math.sign(cx-bx)!==dx||Math.sign(cy-by)!==dy||Math.max(Math.abs(cx-bx),Math.abs(cy-by))>distance)continue;}
+  let x=bx+dx,y=by+dy,clear=true;while(x!==rx||y!==ry){if(board[square(x,y,width)]){clear=false;break}x+=dx;y+=dy;}
+  if(!clear)continue;
+  const middle=square(Math.floor((bx+rx)/2),Math.floor((by+ry)/2),width);
+  if(board[middle])continue;
+  pairs.push({bishopSquare,rookSquare,middle,distance});
+ }
+ return pairs.sort((a,b)=>a.distance-b.distance)[0]||null;
+}
+
 const clone=b=>Object.fromEntries(Object.entries(b).map(([s,p])=>[s,{...p,abilities:p.abilities?[...p.abilities]:undefined}]));
 const identifyPieces=b=>Object.fromEntries(Object.entries(b).map(([s,p])=>[s,{...p,id:p.id||('piece-'+s+'-'+p.color+'-'+p.type)}]));
 const isTelePiece=p=>!!p&&(p.type==='t'||(p.type==='c'&&(p.abilities||[]).includes('t')));
@@ -181,7 +199,7 @@ export default function CustomMapGame({map,mode='bot',side='w',level='5',engine=
  const canEatNormally=(source,target)=>legalMoves(board,source,w,h,holes).includes(target)&&board[target]?.color!==turn;
  const hasTeleMove=useMemo(()=>{if((teleCooldown[turn]||0)>0||hasLegalCheckerCapture(board,turn,w,h,holes))return false;for(const [source] of Object.entries(board).filter(([,p])=>p.color===turn&&isTele(p))){const [sx,sy]=coords(source,w);for(const [from,piece] of Object.entries(board)){const [fx,fy]=coords(from,w);if(Math.max(Math.abs(fx-sx),Math.abs(fy-sy))>2||piece.type==='k'||piece.type==='c'||from===source)continue;for(let y=Math.max(0,sy-2);y<=Math.min(h-1,sy+2);y++)for(let x=Math.max(0,sx-2);x<=Math.min(w-1,sx+2);x++){const to=square(x,y,w);if(to===from||board[to]||holes.includes(to))continue;const next=clone(board);delete next[from];next[to]=piece;const king=Object.entries(next).find(([,p])=>p.color===turn&&(p.type==='k'||p.type==='c'))?.[0];if(!king||!attacked(next,king,turn==='w'?'b':'w',w,h,holes))return true}}}return false},[board,turn,teleCooldown,w,h,holes]);
  const eliminationMode=!Object.values(map.board||{}).some(p=>p.type==='k'||p.type==='c'),eliminationWinner=eliminationMode?(Object.values(board).some(p=>p.color==='w')&&!Object.values(board).some(p=>p.color==='b')?'Белые победили':Object.values(board).some(p=>p.color==='b')&&!Object.values(board).some(p=>p.color==='w')?'Чёрные победили':null):null;
- const ended=!!eliminationWinner||(moves.length===0&&!hasTeleMove),winner=eliminationWinner||(ended?(check?(turn==='w'?'Чёрные победили':'Белые победили'):'Ничья'):null);
+ const hasFusionMove=!!(map.rules?.fusion&&(mode!=='bot'||turn===side)&&Object.entries(board).some(([sq,p])=>p.color===turn&&p.type==='b'&&!!findFusionPair(board,sq,turn,w,movedIds))),ended=!!eliminationWinner||(moves.length===0&&!hasTeleMove&&!hasFusionMove),winner=eliminationWinner||(ended?(check?(turn==='w'?'Чёрные победили':'Белые победили'):'Ничья'):null);
  const teleAvailable=teleSquares.length>0&&(teleCooldown[turn]||0)===0&&!hasLegalCheckerCapture(board,turn,w,h,holes)&&!thinking&&!ended&&(mode!=='bot'||turn===side);
  const beamSquares=Object.entries(board).filter(([,p])=>isBeamPiece(p)).map(([s])=>s);
  const beamSource=selected&&isBeamPiece(board[selected])&&board[selected].color===turn&&(!selectedCannibal||cannibalAction==='beam')?selected:null;
@@ -268,17 +286,7 @@ export default function CustomMapGame({map,mode='bot',side='w',level='5',engine=
    setSelected(null);setTeleSource(source);setTeleTarget(s);return;
   }
   if(selected&&legal.includes(s)){if(selectedCannibal&&cannibalActionRequired&&cannibalAction!=='move')return;play(selected,s);return;}
-  if(map.rules?.fusion&&selected&&board[selected]?.type==='b'&&!movedIds.has(board[selected].id)){
-   const [bx,by]=coords(selected,w),[cx,cy]=coords(s,w),dx=Math.sign(cx-bx),dy=Math.sign(cy-by);
-   if((dx===0)!==(dy===0)){
-    const rook=Object.entries(board).filter(([,p])=>p.type==='r'&&p.color===turn&&!movedIds.has(p.id)).map(([sq])=>({sq,pos:coords(sq,w)})).find(({pos})=>{
-     const [rx,ry]=pos,rdx=Math.sign(rx-bx),rdy=Math.sign(ry-by),distance=Math.max(Math.abs(rx-bx),Math.abs(ry-by)),clickedDistance=Math.max(Math.abs(cx-bx),Math.abs(cy-by));
-     if(!distance||rdx!==dx||rdy!==dy||distance<2||clickedDistance>distance)return false;
-     let xx=bx+dx,yy=by+dy;while(xx!==rx||yy!==ry){if(board[square(xx,yy,w)])return false;xx+=dx;yy+=dy;}return true;
-    });
-    if(rook){const [rx,ry]=rook.pos,mid=square(Math.floor((bx+rx)/2),Math.floor((by+ry)/2),w);if(!board[mid]||mid===selected||mid===rook.sq){const next=clone(board),bishop=next[selected];delete next[selected];delete next[rook.sq];next[mid]={color:bishop.color,type:'q',id:'fusion-'+Date.now()};finishMove(next,{kind:'fusion',from:selected,to:mid,mergeFrom:rook.sq},board,turn,teleCooldown);return;}}
-   }
-  }
+  if(map.rules?.fusion&&selected&&board[selected]?.type==='b'){const pair=findFusionPair(board,selected,turn,w,movedIds,s);if(pair){const next=clone(board),bishop=next[selected];delete next[selected];delete next[pair.rookSquare];next[pair.middle]={color:bishop.color,type:'q',id:'fusion-'+Date.now()};finishMove(next,{kind:'fusion',from:selected,to:pair.middle,mergeFrom:pair.rookSquare},board,turn,teleCooldown);return;}}
   if(board[s]?.color===turn){setSelected(s);setCannibalAction(null);setTeleChoice(null);setBeamAiming(false);setTeleTarget(null);setTeleSource(null);}else{setSelected(null);setCannibalAction(null);setTeleChoice(null);setBeamAiming(false);}
  };
  const snapshot=()=>({board:clone(board),turn,teleCooldown:{...teleCooldown},rage,last,movedIds:new Set(movedIds),fallenHoles:[...fallenHoles]});
