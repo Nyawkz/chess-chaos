@@ -664,15 +664,6 @@ body{min-height:100vh;min-height:100dvh}
 .custom-square.fusion-target{box-shadow:inset 0 0 0 3px #e6c46c}
 .fusion-target-dot{position:absolute;z-index:3;width:12px;height:12px;border:2px solid #fff0b0;border-radius:50%;background:#c59b42;box-shadow:0 0 0 4px #b58b3d55,0 0 12px #f4d477;pointer-events:none}
 
-/* Temporary pawn recolors for the four new custom pieces. */
-.piece-icon-custom-a{filter:sepia(1) saturate(8) hue-rotate(320deg) brightness(.95)}
-.piece-icon-black.piece-icon-custom-a{filter:invert(1) sepia(1) saturate(8) hue-rotate(320deg) brightness(.95)}
-.piece-icon-custom-g{filter:sepia(1) saturate(8) hue-rotate(175deg) brightness(1.05)}
-.piece-icon-black.piece-icon-custom-g{filter:invert(1) sepia(1) saturate(8) hue-rotate(175deg) brightness(1.05)}
-.piece-icon-custom-z{filter:sepia(1) saturate(8) hue-rotate(255deg) brightness(1.05)}
-.piece-icon-black.piece-icon-custom-z{filter:invert(1) sepia(1) saturate(8) hue-rotate(255deg) brightness(1.05)}
-.piece-icon-custom-i{filter:sepia(1) saturate(8) hue-rotate(85deg) brightness(1.05)}
-.piece-icon-black.piece-icon-custom-i{filter:invert(1) sepia(1) saturate(8) hue-rotate(85deg) brightness(1.05)}
 .revived-piece{opacity:.48;filter:drop-shadow(0 0 5px #c4a4ff)}
 .custom-special-menu{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:9px 11px;border:1px solid #45513b;border-radius:10px;background:#1a2119;color:#d9e3ce;font-size:11px}
 .custom-special-menu>span{font-weight:800;letter-spacing:.07em;margin-right:auto}
