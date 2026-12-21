@@ -5,54 +5,13 @@ import AuthControls from './AuthControls.jsx';
 import { beamRaySquares, beamCornerSquares, fireBeam, beamCanFire, beamThreatensSquare } from './beamRules.js';
 import { pawnMoves, pawnAttacksSquare } from './pawnRules.js';
 import { checkerMoves, checkerCapturePaths, applyCheckerMove, checkerAttacksSquare, hasCheckerCapture } from './checkerRules.js';
+import { findFusionPair, chooseFallingSquare } from './customRules.js';
 
 const VALUE={p:100,s:100,n:320,b:330,r:500,m:800,q:900,t:560,c:20000,k:20000};
 const files=n=>Array.from({length:n},(_,i)=>{let v=i+1,s='';while(v){s=String.fromCharCode(97+(v-1)%26)+s;v=Math.floor((v-1)/26)}return s});
 const square=(x,y,w)=>files(w)[x]+(y+1);
 const coords=(s,w)=>[files(w).indexOf(s.replace(/[0-9]/g,'')),Number(s.match(/[0-9]+$/)?.[0])-1];
-function findFusionPair(board,bishopSquare,color,width,movedIds,clickedSquare=null){
- const bishop=board[bishopSquare];if(!bishop||bishop.type!=='b'||bishop.color!==color||movedIds.has(bishop.id))return null;
- const [bx,by]=coords(bishopSquare,width),pairs=[];
- for(const [rookSquare,rook] of Object.entries(board)){
-  if(rook.type!=='r'||rook.color!==color||movedIds.has(rook.id))continue;
-  const [rx,ry]=coords(rookSquare,width),sameLine=bx===rx||by===ry,distance=Math.max(Math.abs(rx-bx),Math.abs(ry-by));
-  if(!sameLine||distance<2)continue;
-  const dx=Math.sign(rx-bx),dy=Math.sign(ry-by);
-  if(clickedSquare){const [cx,cy]=coords(clickedSquare,width),clickDistance=Math.max(Math.abs(cx-bx),Math.abs(cy-by));if(!clickDistance||Math.sign(cx-bx)!==dx||Math.sign(cy-by)!==dy||Math.max(Math.abs(cx-bx),Math.abs(cy-by))>distance)continue;}
-  let x=bx+dx,y=by+dy,clear=true;while(x!==rx||y!==ry){if(board[square(x,y,width)]){clear=false;break}x+=dx;y+=dy;}
-  if(!clear)continue;
-  const middle=square(Math.floor((bx+rx)/2),Math.floor((by+ry)/2),width);
-  if(board[middle])continue;
-  pairs.push({bishopSquare,rookSquare,middle,distance});
- }
- return pairs.sort((a,b)=>a.distance-b.distance)[0]||null;
-}
 
-const clone=b=>Object.fromEntries(Object.entries(b).map(([s,p])=>[s,{...p,abilities:p.abilities?[...p.abilities]:undefined}]));
-const identifyPieces=b=>Object.fromEntries(Object.entries(b).map(([s,p])=>[s,{...p,id:p.id||('piece-'+s+'-'+p.color+'-'+p.type)}]));
-const isTelePiece=p=>!!p&&(p.type==='t'||(p.type==='c'&&(p.abilities||[]).includes('t')));
-const isBeamPiece=p=>!!p&&(p.type==='m'||(p.type==='c'&&(p.abilities||[]).includes('m')));
-const pieceLetter=type=>({p:'P',n:'N',b:'B',r:'R',q:'Q',k:'K',s:'C',t:'T',m:'V',c:'Cn'}[type]||String(type||'').toUpperCase());
-function formatMove(move,board,width,height){
- const piece=board[move.from];if(!piece)return '';
- if(move.kind==='fusion')return 'F'+move.from+'+'+move.mergeFrom+'='+move.to;
- if(move.kind==='beam'){
-  const file=move.from.replace(/[0-9]/g,''),rank=Number(move.from.match(/[0-9]+$/)?.[0]);
-  if(move.dx!==0){const end=move.dx>0?files(width).at(-1):'a';return 'Vs'+file+end;}
-  const end=move.dy>0?height:1;return 'Vs'+rank+end;
- }
- if(piece.type==='s')return 'C'+move.to;
- if(move.kind==='tele'){
-  const source=board[move.teleFrom],prefix=source?.type==='c'?'CnT':'T';
-  return prefix+pieceLetter(piece.type)+move.from.replace(/[0-9]/g,'')+move.to;
- }
- if(piece.type==='c'){
-  const [fx,fy]=coords(move.from,width),[tx,ty]=coords(move.to,width),dx=Math.abs(tx-fx),dy=Math.abs(ty-fy),abilities=piece.abilities||[];
-  const ability=abilities.includes('q')&&(dx===dy||dx===0||dy===0)?'q':abilities.includes('r')&&(dx===0||dy===0)?'r':abilities.includes('b')&&dx===dy?'b':abilities.includes('n')&&dx*dy===2?'n':abilities.includes('k')&&Math.max(dx,dy)===1?'k':abilities.includes('p')&&dx<=1&&dy===1?'p':abilities.find(t=>['q','r','b','n','p','k'].includes(t))||'k';
-  return 'Cn'+pieceLetter(ability)+move.from.replace(/[0-9]/g,'')+move.to;
- }
- return pieceLetter(piece.type)+move.to+(board[move.to]?'x':'');
-}
 const inBounds=(x,y,w,h)=>x>=0&&x<w&&y>=0&&y<h;
 function attacked(board,target,color,w,h,holes=[]){
  if(!target)return false;const [tx,ty]=coords(target,w);
@@ -223,9 +182,7 @@ export default function CustomMapGame({map,mode='bot',side='w',level='5',engine=
   const nextMoved=new Set(movedIds);if(piece?.id)nextMoved.add(piece.id);if(move.kind==='fusion'&&oldBoard[move.mergeFrom]?.id)nextMoved.add(oldBoard[move.mergeFrom].id);setMovedIds(nextMoved);
   let finalBoard=next,finalHoles=fallenHoles;
   if(map.rules?.fallingEmpire&&(moveList.length+1)%3===0){
-   const royalSquares=Object.entries(finalBoard).filter(([,p])=>p.type==='k'||p.type==='c').map(([sq])=>sq),candidates=[];
-   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const sq=square(x,y,w);if(!holes.includes(sq)&&!royalSquares.includes(sq))candidates.push(sq)}
-   if(candidates.length){const fallen=candidates[Math.floor(Math.random()*candidates.length)];finalHoles=[...fallenHoles,fallen];finalBoard=clone(finalBoard);delete finalBoard[fallen];setFallenHoles(finalHoles);}
+   const fallen=chooseFallingSquare(finalBoard,w,h,holes);if(fallen){finalHoles=[...fallenHoles,fallen];finalBoard=clone(finalBoard);delete finalBoard[fallen];setFallenHoles(finalHoles);}
   }
   setBoard(finalBoard);setLast(move);setTeleCooldown(v=>({...v,[oldTurn]:move.kind==='tele'?2:Math.max(0,(v[oldTurn]||0)-1)}));
   const captured=move.kind==='beam'||move.kind==='tele'?null:oldBoard[move.to];const checkerCaptures=piece?.type==='s'&&move.kind!=='tele'?checkerCapturePaths(oldBoard,move.from,w,h,holes).find(path=>path.to===move.to)?.captures.map(s=>oldBoard[s]).filter(Boolean)||[]:[];const captureCount=checkerCaptures.filter(p=>p.color!==oldTurn).length||((captured&&captured.color!==oldTurn)?1:0);setRage(v=>move.kind==='beam'?Math.max(0,v-5):captureCount?Math.min(5,v+captureCount):v);setBeamAiming(false);
