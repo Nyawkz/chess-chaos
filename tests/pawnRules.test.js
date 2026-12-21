@@ -43,3 +43,22 @@ test('pawn coordinates support multi-letter files', () => {
   const board = { aa2: { color: 'w', type: 'p' } };
   assert.deepEqual(pawnMoves(board, 'aa2', 30, 8), ['aa3', 'aa4']);
 });
+
+
+test('12x8 black pawn on k7 cannot move backwards diagonally to l8', () => {
+  const board = {
+    k7: { color: 'b', type: 'p' },
+    l8: { color: 'w', type: 'n' }
+  };
+  assert.deepEqual(pawnMoves(board, 'k7', 12, 8), ['k6']);
+  assert.equal(pawnAttacksSquare('k7', 'l8', 'b'), false);
+});
+
+test('12x8 white pawn on k7 may capture diagonally forward to l8', () => {
+  const board = {
+    k7: { color: 'w', type: 'p' },
+    l8: { color: 'b', type: 'n' }
+  };
+  assert.deepEqual(pawnMoves(board, 'k7', 12, 8), ['k8', 'l8']);
+  assert.equal(pawnAttacksSquare('k7', 'l8', 'w'), true);
+});
