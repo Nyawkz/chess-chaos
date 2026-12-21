@@ -43,7 +43,7 @@ const isBeamPiece=piece=>piece?.type==='m'||(piece?.type==='c'&&(piece.abilities
 const inBounds=(x,y,w,h)=>x>=0&&x<w&&y>=0&&y<h;
 function attacked(board,target,color,w,h,holes=[]){
  if(!target||board[target]?.type==='i')return false;const [tx,ty]=coords(target,w);
- for(const [s,p] of Object.entries(board)){if(p.color!==color)continue;if(p.type==='s'&&checkerAttacksSquare(board,target,color,w,h,holes))return true;if(board[target]?.type==='i')return false;const [x,y]=coords(s,w),dx=tx-x,dy=ty-y,ax=Math.abs(dx),ay=Math.abs(dy);
+ for(const [s,p] of Object.entries(board)){if(p.color!==color)continue;if((p.type==='s'||(p.type==='c'&&(p.abilities||[]).includes('s')))&&checkerAttacksSquare(board,target,color,w,h,holes))return true;if(board[target]?.type==='i')return false;const [x,y]=coords(s,w),dx=tx-x,dy=ty-y,ax=Math.abs(dx),ay=Math.abs(dy);
   const types=p.type==='c'?['k',...(p.abilities||[]).map(t=>t==='m'?'r':t)]:['p','u','n','b','r','m','q','k'].includes(p.type)?[p.type==='u'?'p':p.type==='m'?'r':p.type]:p.type==='t'?['k']:p.type==='a'?(p.assassinNext==='r'?['r']:['b']):p.type==='g'?['r']:p.type==='z'?['q']:p.type==='i'?((p.snailCooldown??3)===0?['k']:[]):[];
   if(p.type==='a'&&Math.max(ax,ay)>3)continue;
   if(types.includes('p')&&pawnAttacksSquare(s,target,p.color))return true;
@@ -57,7 +57,7 @@ function attacked(board,target,color,w,h,holes=[]){
   }
  }return false;
 }
-function hasLegalCheckerCapture(board,color,w,h,holes=[]){const king=Object.entries(board).find(([,p])=>p.color===color&&(p.type==='k'||p.type==='c'))?.[0];for(const [from,piece] of Object.entries(board)){if(piece.color!==color&&!(piece.color===color&&piece.type==='c'&&(piece.abilities||[]).includes('s'))||!(piece.type==='s'||(piece.type==='c'&&(piece.abilities||[]).includes('s'))))continue;const paths=checkerCapturePaths(board,from,w,h,holes);for(const to of new Set(paths.map(path=>path.to))){const result=applyCheckerMove(board,from,to,w,h,holes);if(result&&(!king||!attacked(result.board,king,color==='w'?'b':'w',w,h,holes)))return true}}return false}
+function hasLegalCheckerCapture(board,color,w,h,holes=[]){const king=Object.entries(board).find(([,p])=>p.color===color&&(p.type==='k'||p.type==='c'))?.[0];for(const [from,piece] of Object.entries(board)){if(piece.color!==color||!(piece.type==='s'||(piece.type==='c'&&(piece.abilities||[]).includes('s'))))continue;const paths=checkerCapturePaths(board,from,w,h,holes);for(const to of new Set(paths.map(path=>path.to))){const result=applyCheckerMove(board,from,to,w,h,holes);const nextKing=Object.entries(result?.board||{}).find(([,p])=>p.color===color&&(p.type==='k'||p.type==='c'))?.[0];if(result&&(!nextKing||!attacked(result.board,nextKing,color==='w'?'b':'w',w,h,holes)))return true}}return false}
 function pseudo(board,from,w,h,holes=[]){
  const p=board[from];if(!p)return[];if(p.type==='s')return checkerMoves(board,from,w,h,holes);if(['a','g','z','i'].includes(p.type))return specialPieceMoves(board,from,w,h,holes,p.assassinNext||'b',(p.snailCooldown??3)===0);const [x,y]=coords(from,w),out=[];
  if(p.type==='c'&&(p.abilities||[]).includes('a'))out.push(...assassinMoves(board,from,w,h,holes,p.assassinNext||'b'));
