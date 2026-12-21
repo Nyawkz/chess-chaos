@@ -14,6 +14,7 @@ export function guardianAt(board,target,color,width){
 export function guardianCapture(board,from,to,width){
  const attacker=board[from],victim=board[to];
  if(!attacker||!victim||victim.type==='k'||victim.type==='c'||victim.type==='i')return null;
+ if(guardianAt(board,to,victim.color,width)&&attacker.color!==victim.color&&attacker.type==='i'){const next={...board};delete next[from];delete next[to];next[to]=attacker;return {board:next,captured:[victim],annihilated:false};}
  if(guardianAt(board,to,victim.color,width)&&attacker.color!==victim.color){
   const next={...board};delete next[from];delete next[to];
   return {board:next,captured:[attacker,victim],annihilated:true};
