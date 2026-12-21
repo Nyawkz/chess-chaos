@@ -133,3 +133,20 @@ test('preserves supported custom rules when importing and saving maps', () => {
   const legacy = sanitizeSavedMap({ id: 'legacy-rules', width: 4, height: 4, board: validBoard });
   assert.deepEqual(legacy.rules, { fallingEmpire: false, fusion: false });
 });
+
+test('accepts all four new custom pieces in imported maps', () => {
+  const result = parseImportedMap({
+    ...validMap,
+    board: {
+      ...validBoard,
+      a2: { color: 'w', type: 'a' },
+      b3: { color: 'b', type: 'g' },
+      c2: { color: 'w', type: 'z' },
+      d3: { color: 'b', type: 'i' }
+    }
+  });
+  assert.equal(result.board.a2.type, 'a');
+  assert.equal(result.board.b3.type, 'g');
+  assert.equal(result.board.c2.type, 'z');
+  assert.equal(result.board.d3.type, 'i');
+});
