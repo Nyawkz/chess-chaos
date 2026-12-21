@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { chooseFallingSquare, findFusionPair } from '../src/customRules.js';
+import { chooseFallingSquare, findFusionPair, identifyPieces } from '../src/customRules.js';
 
 test('Falling Empire never selects a king or king-cannibal square', () => {
   const board = {
@@ -45,4 +45,16 @@ test('fusion is restricted to pieces of the same color and one rank or file', ()
     h6: { color: 'w', type: 'r', id: 'other-rook' }
   };
   assert.equal(findFusionPair(board, 'b1', 'w', 8, new Set()), null);
+});
+
+test('custom map initialization assigns stable IDs to every piece and preserves existing IDs', () => {
+  const board = {
+    a1: { color: 'w', type: 'k' },
+    b1: { color: 'w', type: 'b', id: 'existing-bishop' }
+  };
+  const identified = identifyPieces(board);
+  assert.equal(typeof identified.a1.id, 'string');
+  assert.ok(identified.a1.id.length > 0);
+  assert.equal(identified.b1.id, 'existing-bishop');
+  assert.deepEqual(identified.a1, { color: 'w', type: 'k', id: 'piece-a1-w-k' });
 });
