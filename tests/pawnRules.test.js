@@ -63,3 +63,12 @@ test('12x8 white pawn on k7 may capture diagonally forward to l8', () => {
   assert.deepEqual(pawnMoves(board, 'k7', 12, 8), ['k8', 'l8']);
   assert.equal(pawnAttacksSquare('k7', 'l8', 'w'), true);
 });
+
+test('pawns cannot capture the immortal snail', () => {
+  const board = {
+    f4: { color: 'w', type: 'p' },
+    e5: { color: 'b', type: 'i' },
+    g5: { color: 'b', type: 'n' }
+  };
+  assert.deepEqual(pawnMoves(board, 'f4', 12, 8), ['g5']);
+});
