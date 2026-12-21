@@ -43,7 +43,7 @@ export function sanitizeSavedMap(value) {
   if (!rawHoles) return null;
   const normalized = normalizeLegacyStartingBoard(board, value.width, value.height, rawHoles);
   const name = typeof value.name === 'string' ? value.name.trim().slice(0, 40) : '';
-  return { id: value.id, name: name || 'Без названия', width: value.width, height: value.height, board: normalized.board, holes: normalized.holes };
+  const rules = value.rules && typeof value.rules === 'object' && !Array.isArray(value.rules) ? { fallingEmpire: value.rules.fallingEmpire === true, fusion: value.rules.fusion === true } : { fallingEmpire: false, fusion: false };\n  return { id: value.id, name: name || 'Без названия', width: value.width, height: value.height, board: normalized.board, holes: normalized.holes, rules };
 }
 function cleanHoles(value, width, height, board) {
   if (value === undefined) return [];
@@ -73,5 +73,5 @@ export function parseImportedMap(value) {
   if (!rawHoles) return null;
   const normalized = normalizeLegacyStartingBoard(board, value.width, value.height, rawHoles);
   const name = typeof value.name === 'string' ? value.name.trim().slice(0, 40) : '';
-  return { name: name || 'Импорт', width: value.width, height: value.height, board: normalized.board, holes: normalized.holes };
+  const rules = value.rules && typeof value.rules === 'object' && !Array.isArray(value.rules) ? { fallingEmpire: value.rules.fallingEmpire === true, fusion: value.rules.fusion === true } : { fallingEmpire: false, fusion: false };\n  return { name: name || 'Импорт', width: value.width, height: value.height, board: normalized.board, holes: normalized.holes, rules };
 }
