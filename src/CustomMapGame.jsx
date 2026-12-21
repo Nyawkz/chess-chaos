@@ -25,7 +25,7 @@ const inBounds=(x,y,w,h)=>x>=0&&x<w&&y>=0&&y<h;
 function attacked(board,target,color,w,h,holes=[]){
  if(!target||board[target]?.type==='i')return false;const [tx,ty]=coords(target,w);
  for(const [s,p] of Object.entries(board)){if(p.color!==color)continue;if(p.type==='s'&&checkerAttacksSquare(board,target,color,w,h,holes))return true;if(board[target]?.type==='i')return false;const [x,y]=coords(s,w),dx=tx-x,dy=ty-y,ax=Math.abs(dx),ay=Math.abs(dy);
-  const types=p.type==='c'?['k',...(p.abilities||[]).map(t=>t==='m'?'r':t)]:['p','n','b','r','m','q','k'].includes(p.type)?[p.type==='m'?'r':p.type]:p.type==='t'?['k']:p.type==='a'?(p.assassinNext==='r'?['r']:['b']):p.type==='g'?['r']:p.type==='z'?['q']:p.type==='i'?(p.snailCooldown===0?['k']:[]):[];
+  const types=p.type==='c'?['k',...(p.abilities||[]).map(t=>t==='m'?'r':t)]:['p','n','b','r','m','q','k'].includes(p.type)?[p.type==='m'?'r':p.type]:p.type==='t'?['k']:p.type==='a'?(p.assassinNext==='r'?['r']:['b']):p.type==='g'?['r']:p.type==='z'?['q']:p.type==='i'?((p.snailCooldown||0)===0?['k']:[]):[];
   if(p.type==='a'&&Math.max(ax,ay)>3)continue;
   if(types.includes('p')&&pawnAttacksSquare(s,target,p.color))return true;
   if(types.includes('n')&&ax*ay===2)return true;
@@ -42,7 +42,7 @@ function hasLegalCheckerCapture(board,color,w,h,holes=[]){const king=Object.entr
 function pseudo(board,from,w,h,holes=[]){
  const p=board[from];if(!p)return[];if(p.type==='s')return checkerMoves(board,from,w,h,holes);if(['a','g','z','i'].includes(p.type))return specialPieceMoves(board,from,w,h,holes,p.assassinNext||'b',(p.snailCooldown||0)===0);const [x,y]=coords(from,w),out=[];
  const types=p.type==='c'?['k',...(p.abilities||[]).map(t=>t==='m'?'r':t)]:['p','n','b','r','m','q','k'].includes(p.type)?[p.type==='m'?'r':p.type]:p.type==='t'?['k']:[];
- const add=(xx,yy)=>{if(!inBounds(xx,yy,w,h))return false;const to=square(xx,yy,w);if(holes.includes(to))return false;const q=board[to];if(!q){out.push(to);return true}if((q.color!==p.color&&q.type!=='k'&&q.type!=='c')||(p.type==='c'&&q.color===p.color&&q.type!=='k'&&q.type!=='c'))out.push(to);return false};
+ const add=(xx,yy)=>{if(!inBounds(xx,yy,w,h))return false;const to=square(xx,yy,w);if(holes.includes(to))return false;const q=board[to];if(!q){out.push(to);return true}if((q.color!==p.color&&q.type!=='k'&&q.type!=='c'&&q.type!=='i')||(p.type==='c'&&q.color===p.color&&q.type!=='k'&&q.type!=='c'))out.push(to);return false};
  if(types.includes('p'))out.push(...pawnMoves(board,from,w,h,holes));
  if(types.includes('n'))for(const [dx,dy] of [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]])add(x+dx,y+dy);
  if(types.includes('k'))for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)if(dx||dy)add(x+dx,y+dy);
