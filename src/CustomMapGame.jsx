@@ -110,7 +110,7 @@ function chooseAiMove(board,color,w,h,level,holes=[],initialCooldown={w:0,b:0},i
  moves=moves.map(move=>({...move,_tie:Math.random()})).sort((a,b)=>rank(b,board)-rank(a,board)||a._tie-b._tie);
  let best=moves[0],bestScore=-Infinity;
  const nextCooldown=(cd,turn,m)=>({...cd,[turn]:m.kind==='tele'?2:Math.max(0,(cd[turn]||0)-1)});
- const nextRage=(pos,turn,m,rage)=>m.kind==='beam'?Math.max(0,rage-5):m.kind==='tele'?rage:(m.capture||(pos[m.to]&&pos[m.to].color!==turn)?Math.min(5,rage+(m.captureCount||1)):rage);
+ const nextRage=(pos,turn,m,rage)=>m.kind==='beam'?Math.max(0,rage-5):m.kind==='tele'?rage:((m.captureCount>0)||(pos[m.to]&&pos[m.to].color!==turn)?Math.min(5,rage+(m.captureCount||1)):rage);
  const search=(pos,turn,d,alpha,beta,cd,rage)=>{
   if(stop())return evaluate(pos,color,w,h,holes,rage);
   nodes++;
