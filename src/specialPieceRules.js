@@ -29,7 +29,7 @@ export function specialPieceMoves(board,from,width,height,holes=[],assassinNext=
   const to=at(xx,yy,width);if(holes.includes(to))return false;
   const target=board[to];
   if(!target){out.push(to);return true;}
-  if(p.type==='i'){if(target.type==='i')return false;out.push(to);return false;}
+  if(p.type==='i'){if(target.color===p.color||target.type==='i'||target.type==='k'||target.type==='c')return false;out.push(to);return false;}
   if(target.type==='i'||target.type==='k'||target.type==='c')return false;
   if(p.type==='z')return false;
   if(target.color!==p.color)out.push(to);
