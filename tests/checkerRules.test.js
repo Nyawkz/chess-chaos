@@ -63,3 +63,20 @@ test('one checker plus its king cannot checkmate a lone king on an 8x8 board', (
     assert.equal(escape, true, 'Found an unexpected mate: ' + JSON.stringify({ whiteKing, checker, blackKing }));
   }
 });
+
+test('Cannibal with checker ability moves as a flying dame and captures multiple pieces', () => {
+  const board = {
+    d4: { color: 'w', type: 'c', abilities: ['s'] },
+    e5: { color: 'b', type: 'p' },
+    g7: { color: 'b', type: 'n' }
+  };
+  assert.ok(checkerMoves(board, 'd4', 8, 8).includes('h8'));
+  const paths = checkerCapturePaths(board, 'd4', 8, 8);
+  assert.ok(paths.some(path => path.captures.includes('e5')));
+  assert.equal(hasCheckerCapture(board, 'w', 8, 8), true);
+  const target = paths.find(path => path.captures.includes('e5')).to;
+  const result = applyCheckerMove(board, 'd4', target, 8, 8);
+  assert.equal(result.board[target].type, 'c');
+  assert.equal(result.board[target].king, true);
+  assert.equal(result.board.e5, undefined);
+});
