@@ -610,4 +610,5 @@
 .restart-actions button.confirm{border-color:#c6f277;background:#c6f277;color:#182016}
 
 /* Draughts king marker */
+.side-piece .piece-icon-frame{width:100%!important;height:100%!important}
 .checker-crown{position:absolute;inset:0;display:grid;place-items:center;color:#fff0a8;font-size:62%;font-weight:900;line-height:1;text-shadow:0 1px 2px #000,0 0 4px #000;pointer-events:none}
