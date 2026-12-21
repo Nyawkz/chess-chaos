@@ -28,6 +28,7 @@ test('Snail can move onto occupied squares, but cannot move while cooling down',
  const board={d4:{color:'w',type:'i'},e5:{color:'b',type:'k'}};
  assert.ok(specialPieceMoves(board,'d4',8,8).includes('e5'));
  assert.deepEqual(specialPieceMoves(board,'d4',8,8,[],'b',false),[]);
+ assert.deepEqual(specialPieceMoves({d4:{color:'w',type:'i'},e5:{color:'b',type:'i'}},'d4',8,8),['c3','c4','c5','d3','d5','e3','e4','e5'].filter(sq=>sq!=='e5'));
  const protectedTarget={d4:{color:'w',type:'i'},e4:{color:'b',type:'g'},e5:{color:'b',type:'p'}};const result=guardianCapture(protectedTarget,'d4','e5',8);assert.equal(result.board.e5.type,'i');assert.equal(result.captured.length,1);
 });
 
