@@ -81,7 +81,7 @@ export function checkerMoves(board, from, width, height, holes = []) {
   if (captures.length) return [...new Set(captures.map(path => path.to))];
 
   const [x, y] = coords(from, width), out = [];
-  if (piece.king) {
+  if (piece.king || piece.type === 'c') {
     for (const [dx, dy] of DIAGONALS) {
       let nx = x + dx, ny = y + dy;
       while (inside(nx, ny, width, height)) {
@@ -134,7 +134,7 @@ export function checkerAttacksSquare(board, target, color, width, height, holes 
     const [x, y] = coords(from, width), dx = tx - x, dy = ty - y;
     if (Math.abs(dx) !== Math.abs(dy) || dx === 0) continue;
     const sx = Math.sign(dx), sy = Math.sign(dy);
-    if (!piece.king) {
+    if (!piece.king && piece.type !== 'c') {
       if (Math.abs(dx) !== 1) continue;
       const lx = tx + sx, ly = ty + sy;
       if (inside(lx, ly, width, height) && !board[square(lx, ly)] && !holes.includes(square(lx, ly))) return true;
