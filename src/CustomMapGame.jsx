@@ -44,7 +44,7 @@ function pseudo(board,from,w,h,holes=[]){
 function legalMoves(board,from,w,h,holes=[],shouldStop=null){const p=board[from];if(!p)return[];const king=Object.entries(board).find(([,v])=>v.color===p.color&&(v.type==='k'||v.type==='c'))?.[0],out=[];
  if(p.type==='s'){const paths=checkerCapturePaths(board,from,w,h,holes);if(hasCheckerCapture(board,p.color,w,h,holes)&&!paths.length)return [];const options=paths.length?[...new Set(paths.map(path=>path.to))]:checkerMoves(board,from,w,h,holes);return options.filter(to=>{const result=applyCheckerMove(board,from,to,w,h,holes);return !!result&&(!king||!attacked(result.board,king,p.color==='w'?'b':'w',w,h,holes))})}
  
- for(const to of pseudo(board,from,w,h,holes)){if(shouldStop?.())break;const next=clone(board);next[to]={...p,...(p.type==='p'&&((p.color==='w'&&coords(to,w)[1]===h-1)||(p.color==='b'&&coords(to,w)[1]===0)?{type:'q'}:{}) )};delete next[from];if(!king||!attacked(next,(p.type==='k'||p.type==='c')?to:king,p.color==='w'?'b':'w',w,h,holes))out.push(to)}return out;
+ for(const to of pseudo(board,from,w,h,holes)){if(shouldStop?.())break;if(p.type==='p'){const dy=coords(to,w)[1]-coords(from,w)[1],direction=p.color==='w'?1:-1;if(dy*direction<=0)continue;}const next=clone(board);next[to]={...p,...(p.type==='p'&&((p.color==='w'&&coords(to,w)[1]===h-1)||(p.color==='b'&&coords(to,w)[1]===0)?{type:'q'}:{}) )};delete next[from];if(!king||!attacked(next,(p.type==='k'||p.type==='c')?to:king,p.color==='w'?'b':'w',w,h,holes))out.push(to)}return out;
 }
 function allMoves(board,color,w,h,holes=[],cooldown={w:0,b:0},rage=0,shouldStop=null){
  const out=[];
