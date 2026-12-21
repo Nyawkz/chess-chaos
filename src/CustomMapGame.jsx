@@ -11,11 +11,13 @@ const files=n=>Array.from({length:n},(_,i)=>{let v=i+1,s='';while(v){s=String.fr
 const square=(x,y,w)=>files(w)[x]+(y+1);
 const coords=(s,w)=>[files(w).indexOf(s.replace(/[0-9]/g,'')),Number(s.match(/[0-9]+$/)?.[0])-1];
 const clone=b=>Object.fromEntries(Object.entries(b).map(([s,p])=>[s,{...p,abilities:p.abilities?[...p.abilities]:undefined}]));
+const identifyPieces=b=>Object.fromEntries(Object.entries(b).map(([s,p])=>[s,{...p,id:p.id||('piece-'+s+'-'+p.color+'-'+p.type)}]));
 const isTelePiece=p=>!!p&&(p.type==='t'||(p.type==='c'&&(p.abilities||[]).includes('t')));
 const isBeamPiece=p=>!!p&&(p.type==='m'||(p.type==='c'&&(p.abilities||[]).includes('m')));
 const pieceLetter=type=>({p:'P',n:'N',b:'B',r:'R',q:'Q',k:'K',s:'C',t:'T',m:'V',c:'Cn'}[type]||String(type||'').toUpperCase());
 function formatMove(move,board,width,height){
  const piece=board[move.from];if(!piece)return '';
+ if(move.kind==='fusion')return 'F'+move.from+'+'+move.mergeFrom+'='+move.to;
  if(move.kind==='beam'){
   const file=move.from.replace(/[0-9]/g,''),rank=Number(move.from.match(/[0-9]+$/)?.[0]);
   if(move.dx!==0){const end=move.dx>0?files(width).at(-1):'a';return 'Vs'+file+end;}
@@ -159,8 +161,9 @@ function chooseAiMove(board,color,w,h,level,holes=[],initialCooldown={w:0,b:0},i
  const {_tie,...result}=best;return result;
 }
 export default function CustomMapGame({map,mode='bot',side='w',level='5',engine='custom',onBack,onHome}){
- const w=map.width,h=map.height,holes=useMemo(()=>Array.isArray(map.holes)?map.holes:[],[map.holes]),fs=useMemo(()=>files(w),[w]),ranks=useMemo(()=>Array.from({length:h},(_,i)=>h-i),[h]);
- const [board,setBoard]=useState(()=>clone(map.board||{})),[turn,setTurn]=useState('w'),[selected,setSelected]=useState(null),[last,setLast]=useState(null),[thinking,setThinking]=useState(false),[history,setHistory]=useState([]),[future,setFuture]=useState([]),[moveList,setMoveList]=useState([]),[pendingPromotion,setPendingPromotion]=useState(null),[reviewing,setReviewing]=useState(false),[flipped,setFlipped]=useState(mode==='bot'&&side==='b'),[engineError,setEngineError]=useState(''),[teleTarget,setTeleTarget]=useState(null),[teleSource,setTeleSource]=useState(null),[teleChoice,setTeleChoice]=useState(null),[teleCooldown,setTeleCooldown]=useState({w:2,b:2}),[rage,setRage]=useState(0),[beamAiming,setBeamAiming]=useState(false),[animatingMove,setAnimatingMove]=useState(null),[beamEffect,setBeamEffect]=useState(null),[premove,setPremove]=useState(null),[restartConfirm,setRestartConfirm]=useState(false),[cannibalAction,setCannibalAction]=useState(null);
+ const w=map.width,h=map.height,fs=useMemo(()=>files(w),[w]),ranks=useMemo(()=>Array.from({length:h},(_,i)=>h-i),[h]);
+ const [board,setBoard]=useState(()=>identifyPieces(map.board||{})),[fallenHoles,setFallenHoles]=useState([]),[movedIds,setMovedIds]=useState(()=>new Set()),[turn,setTurn]=useState('w'),[selected,setSelected]=useState(null),[last,setLast]=useState(null),[thinking,setThinking]=useState(false),[history,setHistory]=useState([]),[future,setFuture]=useState([]),[moveList,setMoveList]=useState([]),[pendingPromotion,setPendingPromotion]=useState(null),[reviewing,setReviewing]=useState(false),[flipped,setFlipped]=useState(mode==='bot'&&side==='b'),[engineError,setEngineError]=useState(''),[teleTarget,setTeleTarget]=useState(null),[teleSource,setTeleSource]=useState(null),[teleChoice,setTeleChoice]=useState(null),[teleCooldown,setTeleCooldown]=useState({w:2,b:2}),[rage,setRage]=useState(0),[beamAiming,setBeamAiming]=useState(false),[animatingMove,setAnimatingMove]=useState(null),[beamEffect,setBeamEffect]=useState(null),[premove,setPremove]=useState(null),[restartConfirm,setRestartConfirm]=useState(false),[cannibalAction,setCannibalAction]=useState(null);
+ const holes=useMemo(()=>[...(Array.isArray(map.holes)?map.holes:[]),...fallenHoles],[map.holes,fallenHoles]);
  const timer=useRef(null),animationTimer=useRef(null),beamTimer=useRef(null),tickerRef=useRef(null),opponentPatterns=useRef({}),filesView=flipped?[...fs].reverse():fs,ranksView=flipped?[...ranks].reverse():ranks;
  useEffect(()=>{const el=tickerRef.current;if(el)el.scrollTo({left:el.scrollWidth,behavior:'smooth'});},[moveList.length]);
  const kingAt=color=>Object.entries(board).find(([,p])=>p.color===color&&(p.type==='k'||p.type==='c'))?.[0];
@@ -198,8 +201,15 @@ export default function CustomMapGame({map,mode='bot',side='w',level='5',engine=
    setBeamEffect({squares,hits,color:piece?.color||oldTurn,horizontal:move.dx!==0});
    clearTimeout(beamTimer.current);beamTimer.current=setTimeout(()=>setBeamEffect(null),460);
   }else setBeamEffect(null);
-  setHistory(v=>[...v,{board:oldBoard,turn:oldTurn,teleCooldown:oldCooldown,rage,last,moveList}]);setFuture([]);setReviewing(false);setMoveList(v=>[...v,formatMove(move,oldBoard,w,h)]);
-  setBoard(next);setLast(move);setTeleCooldown(v=>({...v,[oldTurn]:move.kind==='tele'?2:Math.max(0,(v[oldTurn]||0)-1)}));
+  setHistory(v=>[...v,{board:oldBoard,turn:oldTurn,teleCooldown:oldCooldown,rage,last,moveList,movedIds:new Set(movedIds),fallenHoles:[...fallenHoles]}]);setFuture([]);setReviewing(false);setMoveList(v=>[...v,formatMove(move,oldBoard,w,h)]);
+  const nextMoved=new Set(movedIds);if(piece?.id)nextMoved.add(piece.id);if(move.kind==='fusion'&&oldBoard[move.mergeFrom]?.id)nextMoved.add(oldBoard[move.mergeFrom].id);setMovedIds(nextMoved);
+  let finalBoard=next,finalHoles=fallenHoles;
+  if(map.rules?.fallingEmpire&&(moveList.length+1)%3===0){
+   const royalSquares=Object.entries(finalBoard).filter(([,p])=>p.type==='k'||p.type==='c').map(([sq])=>sq),candidates=[];
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const sq=square(x,y,w);if(!holes.includes(sq)&&!royalSquares.includes(sq))candidates.push(sq)}
+   if(candidates.length){const fallen=candidates[Math.floor(Math.random()*candidates.length)];finalHoles=[...fallenHoles,fallen];finalBoard=clone(finalBoard);delete finalBoard[fallen];setFallenHoles(finalHoles);}
+  }
+  setBoard(finalBoard);setLast(move);setTeleCooldown(v=>({...v,[oldTurn]:move.kind==='tele'?2:Math.max(0,(v[oldTurn]||0)-1)}));
   const captured=move.kind==='beam'||move.kind==='tele'?null:oldBoard[move.to];const checkerCaptures=piece?.type==='s'&&move.kind!=='tele'?checkerCapturePaths(oldBoard,move.from,w,h,holes).find(path=>path.to===move.to)?.captures.map(s=>oldBoard[s]).filter(Boolean)||[]:[];const captureCount=checkerCaptures.filter(p=>p.color!==oldTurn).length||((captured&&captured.color!==oldTurn)?1:0);setRage(v=>move.kind==='beam'?Math.max(0,v-5):captureCount?Math.min(5,v+captureCount):v);setBeamAiming(false);
   setTurn(oldTurn==='w'?'b':'w');setSelected(null);setTeleTarget(null);setTeleSource(null);setTeleChoice(null);setPendingPromotion(null);
  };
@@ -258,14 +268,25 @@ export default function CustomMapGame({map,mode='bot',side='w',level='5',engine=
    setSelected(null);setTeleSource(source);setTeleTarget(s);return;
   }
   if(selected&&legal.includes(s)){if(selectedCannibal&&cannibalActionRequired&&cannibalAction!=='move')return;play(selected,s);return;}
+  if(map.rules?.fusion&&selected&&board[selected]?.type==='b'&&!movedIds.has(board[selected].id)){
+   const [bx,by]=coords(selected,w),[cx,cy]=coords(s,w),dx=Math.sign(cx-bx),dy=Math.sign(cy-by);
+   if((dx===0)!==(dy===0)){
+    const rook=Object.entries(board).filter(([,p])=>p.type==='r'&&p.color===turn&&!movedIds.has(p.id)).map(([sq])=>({sq,pos:coords(sq,w)})).find(({pos})=>{
+     const [rx,ry]=pos,rdx=Math.sign(rx-bx),rdy=Math.sign(ry-by),distance=Math.max(Math.abs(rx-bx),Math.abs(ry-by)),clickedDistance=Math.max(Math.abs(cx-bx),Math.abs(cy-by));
+     if(!distance||rdx!==dx||rdy!==dy||distance<2||clickedDistance>distance)return false;
+     let xx=bx+dx,yy=by+dy;while(xx!==rx||yy!==ry){if(board[square(xx,yy,w)])return false;xx+=dx;yy+=dy;}return true;
+    });
+    if(rook){const [rx,ry]=rook.pos,mid=square(Math.floor((bx+rx)/2),Math.floor((by+ry)/2),w);if(!board[mid]||mid===selected||mid===rook.sq){const next=clone(board),bishop=next[selected];delete next[selected];delete next[rook.sq];next[mid]={color:bishop.color,type:'q',id:'fusion-'+Date.now()};finishMove(next,{kind:'fusion',from:selected,to:mid,mergeFrom:rook.sq},board,turn,teleCooldown);return;}}
+   }
+  }
   if(board[s]?.color===turn){setSelected(s);setCannibalAction(null);setTeleChoice(null);setBeamAiming(false);setTeleTarget(null);setTeleSource(null);}else{setSelected(null);setCannibalAction(null);setTeleChoice(null);setBeamAiming(false);}
  };
- const snapshot=()=>({board:clone(board),turn,teleCooldown:{...teleCooldown},rage,last});
- const restore=entry=>{setReviewing(true);setBoard(clone(entry.board));setTurn(entry.turn);setTeleCooldown(entry.teleCooldown||{w:2,b:2});setRage(entry.rage||0);setSelected(null);setBeamAiming(false);setTeleTarget(null);setTeleSource(null);setTeleChoice(null);setPendingPromotion(null);setLast(entry.last||null);setMoveList(entry.moveList||[]);setAnimatingMove(null);setBeamEffect(null)};
+ const snapshot=()=>({board:clone(board),turn,teleCooldown:{...teleCooldown},rage,last,movedIds:new Set(movedIds),fallenHoles:[...fallenHoles]});
+ const restore=entry=>{setReviewing(true);setBoard(clone(entry.board));setTurn(entry.turn);setTeleCooldown(entry.teleCooldown||{w:2,b:2});setRage(entry.rage||0);setMovedIds(new Set(entry.movedIds||[]));setFallenHoles(entry.fallenHoles||[]);setSelected(null);setBeamAiming(false);setTeleTarget(null);setTeleSource(null);setTeleChoice(null);setPendingPromotion(null);setLast(entry.last||null);setMoveList(entry.moveList||[]);setAnimatingMove(null);setBeamEffect(null)};
  const undo=()=>{if(!history.length||thinking||pendingPromotion)return;const steps=mode==='bot'&&history.length>=2?2:1,removed=history.slice(-steps),entry=removed[0];setFuture(v=>[...removed.slice(1),snapshot(),...v]);restore(entry);setHistory(v=>v.slice(0,-steps))};
  const stepBack=()=>{if(!history.length||thinking||pendingPromotion)return;const entry=history[history.length-1];setFuture(v=>[snapshot(),...v]);restore(entry);setHistory(v=>v.slice(0,-1))};
  const stepForward=()=>{if(!future.length||thinking||pendingPromotion)return;const entry=future[0];setHistory(v=>[...v,snapshot()]);restore(entry);setFuture(v=>v.slice(1))};
- const reset=()=>{clearTimeout(timer.current);setBoard(clone(map.board||{}));setTurn('w');setSelected(null);setLast(null);setThinking(false);setHistory([]);setFuture([]);setMoveList([]);setPendingPromotion(null);setReviewing(false);setTeleCooldown({w:2,b:2});setRage(0);setBeamAiming(false);setTeleTarget(null);setTeleSource(null);setTeleChoice(null);setAnimatingMove(null);setBeamEffect(null);setPremove(null);setRestartConfirm(false);opponentPatterns.current={}};
+ const reset=()=>{clearTimeout(timer.current);setBoard(identifyPieces(map.board||{}));setMovedIds(new Set());setFallenHoles([]);setTurn('w');setSelected(null);setLast(null);setThinking(false);setHistory([]);setFuture([]);setMoveList([]);setPendingPromotion(null);setReviewing(false);setTeleCooldown({w:2,b:2});setRage(0);setBeamAiming(false);setTeleTarget(null);setTeleSource(null);setTeleChoice(null);setAnimatingMove(null);setBeamEffect(null);setPremove(null);setRestartConfirm(false);opponentPatterns.current={}};
  const copyPgn=async()=>{
   const pgn=moveList.reduce((out,move,i)=>out+(i%2===0?(Math.floor(i/2)+1)+'. ':' ')+move,'').trim();
   if(!pgn){setEngineError('Пока нет ходов для копирования');return;}
