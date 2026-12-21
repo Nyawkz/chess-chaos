@@ -32,6 +32,7 @@ const VALUE={p:100,s:100,n:320,b:330,r:500,m:800,q:900,t:560,a:800,g:1000,z:1200
 const files=n=>Array.from({length:n},(_,i)=>{let v=i+1,s='';while(v){s=String.fromCharCode(97+(v-1)%26)+s;v=Math.floor((v-1)/26)}return s});
 const square=(x,y,w)=>files(w)[x]+(y+1);
 const coords=(s,w)=>[files(w).indexOf(s.replace(/[0-9]/g,'')),Number(s.match(/[0-9]+$/)?.[0])-1];
+const clone=board=>Object.fromEntries(Object.entries(board||{}).map(([square,piece])=>[square,{...piece,...(Array.isArray(piece.abilities)?{abilities:[...piece.abilities]}:{})}]));
 
 const inBounds=(x,y,w,h)=>x>=0&&x<w&&y>=0&&y<h;
 function attacked(board,target,color,w,h,holes=[]){
