@@ -42,7 +42,7 @@ export function pawnMoves(board, from, width, height, holes = []) {
     if (xx < 0 || xx >= width || yy < 0 || yy >= height) continue;
     const target = squareAt(xx, yy);
     const piece = board[target];
-    if (piece && piece.color !== pawn.color && piece.type !== 'k' && piece.type !== 'c' && !holes.includes(target)) {
+    if (piece && piece.color !== pawn.color && piece.type !== 'k' && piece.type !== 'c' && piece.type !== 'i' && !holes.includes(target)) {
       destinations.push(target);
     }
   }
