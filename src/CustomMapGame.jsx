@@ -6,8 +6,9 @@ import { beamRaySquares, beamCornerSquares, fireBeam, beamCanFire, beamThreatens
 import { pawnMoves, pawnAttacksSquare } from './pawnRules.js';
 import { checkerMoves, checkerCapturePaths, applyCheckerMove, checkerAttacksSquare, hasCheckerCapture } from './checkerRules.js';
 import { identifyPieces, findFusionPair, chooseFallingSquare } from './customRules.js';
+import { specialPieceMoves, guardianCapture, expireRevivedPieces } from './specialPieceRules.js';
 
-const VALUE={p:100,s:100,n:320,b:330,r:500,m:800,q:900,t:560,c:20000,k:20000};
+const VALUE={p:100,s:100,n:320,b:330,r:500,m:800,q:900,t:560,a:800,g:1000,z:1200,i:1800,c:20000,k:20000};
 const files=n=>Array.from({length:n},(_,i)=>{let v=i+1,s='';while(v){s=String.fromCharCode(97+(v-1)%26)+s;v=Math.floor((v-1)/26)}return s});
 const square=(x,y,w)=>files(w)[x]+(y+1);
 const coords=(s,w)=>[files(w).indexOf(s.replace(/[0-9]/g,'')),Number(s.match(/[0-9]+$/)?.[0])-1];
@@ -15,8 +16,8 @@ const coords=(s,w)=>[files(w).indexOf(s.replace(/[0-9]/g,'')),Number(s.match(/[0
 const inBounds=(x,y,w,h)=>x>=0&&x<w&&y>=0&&y<h;
 function attacked(board,target,color,w,h,holes=[]){
  if(!target)return false;const [tx,ty]=coords(target,w);
- for(const [s,p] of Object.entries(board)){if(p.color!==color)continue;if(p.type==='s'&&checkerAttacksSquare(board,target,color,w,h,holes))return true;const [x,y]=coords(s,w),dx=tx-x,dy=ty-y,ax=Math.abs(dx),ay=Math.abs(dy);
-  const types=p.type==='c'?['k',...(p.abilities||[]).map(t=>t==='m'?'r':t)]:['p','n','b','r','m','q','k'].includes(p.type)?[p.type==='m'?'r':p.type]:p.type==='t'?['k']:[];
+ for(const [s,p] of Object.entries(board)){if(p.color!==color)continue;if(p.type==='s'&&checkerAttacksSquare(board,target,color,w,h,holes))return true;if(board[target]?.type==='i')return false;const [x,y]=coords(s,w),dx=tx-x,dy=ty-y,ax=Math.abs(dx),ay=Math.abs(dy);
+  const types=p.type==='c'?['k',...(p.abilities||[]).map(t=>t==='m'?'r':t)]:['p','n','b','r','m','q','k'].includes(p.type)?[p.type==='m'?'r':p.type]:p.type==='t'?['k']:p.type==='a'?(p.assassinNext==='r'?['r']:['b']):p.type==='g'?['r']:p.type==='z'?['q']:p.type==='i'?['k']:[];
   if(types.includes('p')&&pawnAttacksSquare(s,target,p.color))return true;
   if(types.includes('n')&&ax*ay===2)return true;
   if(types.includes('k')&&Math.max(ax,ay)===1)return true;
@@ -43,7 +44,7 @@ function pseudo(board,from,w,h,holes=[]){
 function legalMoves(board,from,w,h,holes=[],shouldStop=null){const p=board[from];if(!p)return[];const king=Object.entries(board).find(([,v])=>v.color===p.color&&(v.type==='k'||v.type==='c'))?.[0],out=[];
  if(p.type==='s'){const paths=checkerCapturePaths(board,from,w,h,holes);if(hasCheckerCapture(board,p.color,w,h,holes)&&!paths.length)return [];const options=paths.length?[...new Set(paths.map(path=>path.to))]:checkerMoves(board,from,w,h,holes);return options.filter(to=>{const result=applyCheckerMove(board,from,to,w,h,holes);return !!result&&(!king||!attacked(result.board,king,p.color==='w'?'b':'w',w,h,holes))})}
  
- for(const to of pseudo(board,from,w,h,holes)){if(shouldStop?.())break;if(p.type==='p'){const dy=coords(to,w)[1]-coords(from,w)[1],direction=p.color==='w'?1:-1;if(dy*direction<=0)continue;}const next=clone(board);next[to]={...p,...(p.type==='p'&&((p.color==='w'&&coords(to,w)[1]===h-1)||(p.color==='b'&&coords(to,w)[1]===0)?{type:'q'}:{}) )};delete next[from];if(!king||!attacked(next,(p.type==='k'||p.type==='c')?to:king,p.color==='w'?'b':'w',w,h,holes))out.push(to)}return out;
+ for(const to of pseudo(board,from,w,h,holes)){if(shouldStop?.())break;if(p.type==='p'){const dy=coords(to,w)[1]-coords(from,w)[1],direction=p.color==='w'?1:-1;if(dy*direction<=0)continue;}let next=clone(board);const guardian=guardianCapture(board,from,to,w);if(guardian)next=guardian.board;else{next[to]={...p,...(p.type==='p'&&((p.color==='w'&&coords(to,w)[1]===h-1)||(p.color==='b'&&coords(to,w)[1]===0)?{type:'q'}:{}) )};delete next[from];}if(!king||!attacked(next,(p.type==='k'||p.type==='c')?to:king,p.color==='w'?'b':'w',w,h,holes))out.push(to)}return out;
 }
 function allMoves(board,color,w,h,holes=[],cooldown={w:0,b:0},rage=0,shouldStop=null){
  const out=[];
@@ -73,7 +74,7 @@ function allMoves(board,color,w,h,holes=[],cooldown={w:0,b:0},rage=0,shouldStop=
  }
  return out;
 }
-function apply(board,move,w,h){if(move.kind==='beam')return fireBeam(board,move.from,move.dx,move.dy,w,h);if(move.kind!=='tele'&&board[move.from]?.type==='s')return applyCheckerMove(board,move.from,move.to,w,h)?.board||clone(board);const next=clone(board),p=next[move.from],captured=move.kind==='tele'?null:next[move.to];delete next[move.from];const rank=coords(move.to,w)[1];const abilities=p.type==='c'&&captured?[...new Set([...(p.abilities||[]),captured.type,...(captured.abilities||[])].filter(t=>['p','n','b','r','q','t','m'].includes(t)))]:p.abilities;next[move.to]={...p,...(p.type==='p'&&((p.color==='w'&&rank===h-1)||(p.color==='b'&&rank===0)?{type:'q'}:{}) ),...(p.type==='c'?{abilities}:{})};return next;}
+function apply(board,move,w,h){if(move.kind==='beam')return fireBeam(board,move.from,move.dx,move.dy,w,h);if(move.kind!=='tele'&&board[move.from]?.type==='s')return applyCheckerMove(board,move.from,move.to,w,h)?.board||clone(board);const next=clone(board),p=next[move.from],captured=move.kind==='tele'?null:next[move.to];if(p?.type==='i'&&captured)delete next[move.to];else{const guardian=guardianCapture(board,move.from,move.to,w);if(guardian)return guardian.board;}delete next[move.from];const rank=coords(move.to,w)[1];const abilities=p.type==='c'&&captured?[...new Set([...(p.abilities||[]),captured.type,...(captured.abilities||[])].filter(t=>['p','n','b','r','q','t','m'].includes(t)))]:p.abilities;next[move.to]={...p,...(p.type==='p'&&((p.color==='w'&&rank===h-1)||(p.color==='b'&&rank===0)?{type:'q'}:{}) ),...(p.type==='c'?{abilities}:{}),...(p.type==='a'?{assassinNext:p.assassinNext==='r'?'b':'r'}:{}),...(p.type==='i'?{snailCooldown:3}:{})};return next;}
 function evaluate(board,color,w,h,holes=[],rage=0){
  let score=0;
  for(const [s,p] of Object.entries(board)){
