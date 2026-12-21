@@ -33,6 +33,8 @@ const files=n=>Array.from({length:n},(_,i)=>{let v=i+1,s='';while(v){s=String.fr
 const square=(x,y,w)=>files(w)[x]+(y+1);
 const coords=(s,w)=>[files(w).indexOf(s.replace(/[0-9]/g,'')),Number(s.match(/[0-9]+$/)?.[0])-1];
 const clone=board=>Object.fromEntries(Object.entries(board||{}).map(([square,piece])=>[square,{...piece,...(Array.isArray(piece.abilities)?{abilities:[...piece.abilities]}:{})}]));
+const isTelePiece=piece=>piece?.type==='t'||(piece?.type==='c'&&(piece.abilities||[]).includes('t'));
+const isBeamPiece=piece=>piece?.type==='m'||(piece?.type==='c'&&(piece.abilities||[]).includes('m'));
 
 const inBounds=(x,y,w,h)=>x>=0&&x<w&&y>=0&&y<h;
 function attacked(board,target,color,w,h,holes=[]){
