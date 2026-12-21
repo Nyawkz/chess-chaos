@@ -10,14 +10,14 @@ import telekinesis from '../icons/Telekinesis.png';
 import beam from '../icons/beam.png';
 import checker from '../icons/checker.png';
 
-const icons={b:bishop,k:king,n:knight,p:pawn,q:queen,r:rook,c:cannibalKing,t:telekinesis,m:beam,s:checker};
-const names={k:'король',q:'ферзь',r:'ладья',b:'слон',n:'конь',p:'пешка',c:'король-каннибал',t:'телекинетик',m:'луч',s:'шашка'};
+const icons={b:bishop,k:king,n:knight,p:pawn,q:queen,r:rook,c:cannibalKing,t:telekinesis,m:beam,s:checker,a:pawn,g:pawn,z:pawn,i:pawn};
+const names={k:'король',q:'ферзь',r:'ладья',b:'слон',n:'конь',p:'пешка',c:'король-каннибал',t:'телекинетик',m:'луч',s:'шашка',a:'ассасин',g:'страж',z:'некромант',i:'бессмертная улитка'};
 
 export default function PieceIcon({color='w',type='p',king=false,className='',size='1em',title}){
   const white=color==='w'||color==='white';
   return <span className="piece-icon-frame" style={{position:'relative',display:'block',flex:'0 0 auto',width:size,height:size}}>
     <img
-      className={['piece-icon',white?'piece-icon-white':'piece-icon-black',className].filter(Boolean).join(' ')}
+      className={['piece-icon',white?'piece-icon-white':'piece-icon-black',`piece-icon-custom-${type}`,className].filter(Boolean).join(' ')}
       src={icons[type]||pawn}
       width="100%"
       height="100%"
