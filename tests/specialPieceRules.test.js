@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { specialPieceMoves, assassinMoves, inheritCannibalAbilities, guardianAt, guardianCapture, expireRevivedPieces, revivePiece } from '../src/specialPieceRules.js';
+import { specialPieceMoves, assassinMoves, inheritCannibalAbilities, recordOpponentCaptures, guardianAt, guardianCapture, expireRevivedPieces, revivePiece } from '../src/specialPieceRules.js';
 
 test('Assassin alternates bishop and rook movement with a three-square limit',()=>{
  const board={d4:{color:'w',type:'a'}};
@@ -69,4 +69,19 @@ test('Cannibal accumulates every requested ability from the eight special pieces
  const result=inheritCannibalAbilities(cannibal,eaten);
  assert.deepEqual(result.abilities,['z','s','a','q','n','m','g','t']);
  assert.equal(result.king,true);
+});
+
+test('Necromancer graveyard records only pieces directly captured from the opponent', () => {
+ const existing=[{id:'old',type:'r',color:'w'}];
+ const captured=[
+  {id:'enemy-pawn',type:'p',color:'b'},
+  {id:'friendly-guardian',type:'g',color:'w'},
+  {id:'enemy-knight',type:'n',color:'b'}
+ ];
+ const result=recordOpponentCaptures(existing,captured,'w');
+ assert.deepEqual(result.map(piece=>piece.id),['old','enemy-pawn','enemy-knight']);
+});
+
+test('No removed pieces means no Necromancer revival entries', () => {
+ assert.deepEqual(recordOpponentCaptures([],[], 'w'),[]);
 });
