@@ -608,3 +608,6 @@
 .restart-actions{display:flex;gap:10px;margin-top:24px}
 .restart-actions button{flex:1;min-height:44px;border:1px solid #3b493c;border-radius:10px;background:#202a21;color:#e5eadf;font-size:11px;font-weight:800;letter-spacing:.06em}
 .restart-actions button.confirm{border-color:#c6f277;background:#c6f277;color:#182016}
+
+/* Draughts king marker */
+.checker-crown{position:absolute;inset:0;display:grid;place-items:center;color:#fff0a8;font-size:62%;font-weight:900;line-height:1;text-shadow:0 1px 2px #000,0 0 4px #000;pointer-events:none}
