@@ -13,9 +13,10 @@ import assassin from '../icons/Assassin.png';
 import guardian from '../icons/Guardian.png';
 import necromancer from '../icons/Necromancer.png';
 import snail from '../icons/Snail.png';
+import advancedPawn from '../icons/Advanced_pawn.png';
 
-const icons={b:bishop,k:king,n:knight,p:pawn,q:queen,r:rook,c:cannibalKing,t:telekinesis,m:beam,s:checker,a:assassin,g:guardian,z:necromancer,i:snail};
-const names={k:'король',q:'ферзь',r:'ладья',b:'слон',n:'конь',p:'пешка',c:'король-каннибал',t:'телекинетик',m:'луч',s:'шашка',a:'ассасин',g:'страж',z:'некромант',i:'бессмертная улитка'};
+const icons={b:bishop,k:king,n:knight,p:pawn,q:queen,r:rook,c:cannibalKing,t:telekinesis,m:beam,s:checker,a:assassin,g:guardian,z:necromancer,i:snail,u:advancedPawn};
+const names={k:'король',q:'ферзь',r:'ладья',b:'слон',n:'конь',p:'пешка',c:'король-каннибал',t:'телекинетик',m:'луч',s:'шашка',a:'ассасин',g:'страж',z:'некромант',i:'бессмертная улитка',u:'улучшенная пешка'};
 
 export default function PieceIcon({color='w',type='p',king=false,className='',size='1em',title}){
   const white=color==='w'||color==='white';
