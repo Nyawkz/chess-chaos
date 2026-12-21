@@ -123,3 +123,13 @@ test('accepts checkers and preserves the promoted king flag in saved maps', () =
   assert.equal(imported.board.d4.king, true);
   assert.equal(sanitizeSavedMap({ id: 'checkers', width: 8, height: 8, board }).board.d4.king, true);
 });
+
+
+test('preserves supported custom rules when importing and saving maps', () => {
+  const imported = parseImportedMap({ ...validMap, rules: { fallingEmpire: true, fusion: true, unknown: true } });
+  assert.deepEqual(imported.rules, { fallingEmpire: true, fusion: true });
+  const saved = sanitizeSavedMap({ id: 'rules', ...validMap, rules: { fallingEmpire: true, fusion: false } });
+  assert.deepEqual(saved.rules, { fallingEmpire: true, fusion: false });
+  const legacy = sanitizeSavedMap({ id: 'legacy-rules', width: 4, height: 4, board: validBoard });
+  assert.deepEqual(legacy.rules, { fallingEmpire: false, fusion: false });
+});
