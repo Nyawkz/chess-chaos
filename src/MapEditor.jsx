@@ -61,7 +61,7 @@ const click=s=>{
    if(p.type!=='s'&&!guardian)n[s]={...p,...(p.type==='a'?{assassinNext:p.assassinNext==='r'?'b':'r'}:{}),...(p.type==='i'?{snailCooldown:3}:{}),...(p.type==='p'&&((p.color==='w'&&r===h)||(p.color==='b'&&r===1)?{type:'q'}:{}) ),...(p.type==='c'?{abilities}:{})};
    n=Object.fromEntries(Object.entries(n).map(([sq,piece])=>piece.color===turn&&piece.snailCooldown>0?[sq,{...piece,snailCooldown:piece.snailCooldown-1}]:[sq,piece]));
    const captureCount=checkerResult?.captures.length||((captured&&captured.color!==p.color)?1:0);
-   if((p.type==='u'||p.type==='p')&&(p.color==='w'?r===h:r===1)){const choices=promotionChoices(p.type,rules.promotionFilter);if(choices.length){setPromotion({nextBoard:n,from:sel,to:s,oldBoard:b,turn,teleCooldown,rage,captureCount,choices,advanced:p.type==='u'});Q(null);BA(false);return;}}
+   if((p.type==='u'||p.type==='p')&&(p.color==='w'?r===h:r===1)){const choices=promotionChoices(p.type,rules.promotionFilter);if(!choices.length)return;setPromotion({nextBoard:n,from:sel,to:s,oldBoard:b,turn,teleCooldown,rage,captureCount,choices,advanced:p.type==='u'});Q(null);BA(false);return;}
    J(a=>[...a,{b,turn,teleCooldown,rage}]);B(n);L({from:sel,to:s});
    if(captureCount)RAGE(v=>Math.min(5,v+captureCount));
    TC(v=>({...v,[turn]:Math.max(0,(v[turn]||0)-1)}));U(v=>v==='w'?'b':'w');Q(null);BA(false);
