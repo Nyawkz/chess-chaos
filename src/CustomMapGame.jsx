@@ -286,7 +286,7 @@ export default function CustomMapGame({map,mode='bot',side='w',level='5',engine=
    setSelected(null);setTeleSource(source);setTeleTarget(s);return;
   }
   if(selected&&legal.includes(s)){if(selectedCannibal&&cannibalActionRequired&&cannibalAction!=='move')return;play(selected,s);return;}
-  if(map.rules?.fusion&&selected&&board[selected]?.type==='b'){const pair=findFusionPair(board,selected,turn,w,movedIds,s);if(pair){const next=clone(board),bishop=next[selected];delete next[selected];delete next[pair.rookSquare];next[pair.middle]={color:bishop.color,type:'q',id:'fusion-'+Date.now()};finishMove(next,{kind:'fusion',from:selected,to:pair.middle,mergeFrom:pair.rookSquare},board,turn,teleCooldown);return;}}
+  if(map.rules?.fusion&&selected&&board[selected]?.type==='b'){const pair=findFusionPair(board,selected,turn,w,movedIds,s);if(pair){const next=clone(board),bishop=next[selected];delete next[selected];delete next[pair.rookSquare];next[pair.middle]={color:bishop.color,type:'q',id:'fusion-'+Date.now()};const king=Object.entries(next).find(([,p])=>p.color===turn&&(p.type==='k'||p.type==='c'))?.[0];if(!king||!attacked(next,king,turn==='w'?'b':'w',w,h,holes)){finishMove(next,{kind:'fusion',from:selected,to:pair.middle,mergeFrom:pair.rookSquare},board,turn,teleCooldown);return;}}}
   if(board[s]?.color===turn){setSelected(s);setCannibalAction(null);setTeleChoice(null);setBeamAiming(false);setTeleTarget(null);setTeleSource(null);}else{setSelected(null);setCannibalAction(null);setTeleChoice(null);setBeamAiming(false);}
  };
  const snapshot=()=>({board:clone(board),turn,teleCooldown:{...teleCooldown},rage,last,movedIds:new Set(movedIds),fallenHoles:[...fallenHoles]});
