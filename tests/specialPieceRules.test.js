@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { specialPieceMoves, guardianAt, guardianCapture, expireRevivedPieces, revivePiece } from '../src/specialPieceRules.js';
+import { specialPieceMoves, assassinMoves, guardianAt, guardianCapture, expireRevivedPieces, revivePiece } from '../src/specialPieceRules.js';
 
 test('Assassin alternates bishop and rook movement with a three-square limit',()=>{
  const board={d4:{color:'w',type:'a'}};
@@ -42,4 +42,20 @@ test('Necromancer revives a captured friendly piece for exactly five plies',()=>
  assert.equal(revived.b2.revivedUntil,8);
  assert.ok(expireRevivedPieces(revived,7).b2);
  assert.ok(!expireRevivedPieces(revived,8).b2);
+});
+
+test('Cannibal inherits the Guardian 3x3 passive aura', () => {
+ const board={d4:{color:'w',type:'c',abilities:['g']},e4:{color:'w',type:'n'},e5:{color:'b',type:'r'}};
+ assert.equal(guardianAt(board,'e4','w',8),true);
+ assert.equal(guardianAt(board,'d4','w',8),false);
+ const result=guardianCapture(board,'e5','e4',8);
+ assert.equal(result.annihilated,true);
+ assert.deepEqual(Object.keys(result.board),['d4']);
+});
+
+test('Cannibal inherits the Assassin alternating movement pattern', () => {
+ const board={d4:{color:'w',type:'c',abilities:['a']}};
+ assert.ok(assassinMoves(board,'d4',8,8,[],'b').includes('e5'));
+ assert.ok(!assassinMoves(board,'d4',8,8,[],'b').includes('d5'));
+ assert.ok(assassinMoves(board,'d4',8,8,[],'r').includes('d5'));
 });
