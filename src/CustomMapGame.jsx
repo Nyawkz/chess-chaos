@@ -46,7 +46,8 @@ function attacked(board,target,color,w,h,holes=[]){
  for(const [s,p] of Object.entries(board)){if(p.color!==color)continue;if((p.type==='s'||(p.type==='c'&&(p.abilities||[]).includes('s')))&&checkerAttacksSquare(board,target,color,w,h,holes))return true;if(board[target]?.type==='i')return false;const [x,y]=coords(s,w),dx=tx-x,dy=ty-y,ax=Math.abs(dx),ay=Math.abs(dy);
   const types=p.type==='c'?['k',...(p.abilities||[]).map(t=>t==='m'?'r':t)]:['p','u','n','b','r','m','q','k'].includes(p.type)?[p.type==='u'?'p':p.type==='m'?'r':p.type]:p.type==='t'?['k']:p.type==='a'?(p.assassinNext==='r'?['r']:['b']):p.type==='g'?['r']:p.type==='z'?['q']:p.type==='i'?((p.snailCooldown??3)===0?['k']:[]):[];
   if((p.type==='a'||(p.type==='c'&&(p.abilities||[]).includes('a')))&&Math.max(ax,ay)>3)continue;
-  if(p.type==='c'&&(p.abilities||[]).includes('a')){const assassinDirs=p.assassinNext==='r'?((dx===0)!==(dy===0)):ax===ay&&ax>0;if(assassinDirs&&Math.max(ax,ay)<=3){let xx=x+Math.sign(dx),yy=y+Math.sign(dy),clear=true;while(xx!==tx||yy!==ty){const at=square(xx,yy,w);if(board[at]||holes.includes(at)){clear=false;break}xx+=Math.sign(dx);yy+=Math.sign(dy)}if(clear)return true;}}\n  if(types.includes('p')&&pawnAttacksSquare(s,target,p.color))return true;
+  if(p.type==='c'&&(p.abilities||[]).includes('a')){const assassinDirs=p.assassinNext==='r'?((dx===0)!==(dy===0)):ax===ay&&ax>0;if(assassinDirs&&Math.max(ax,ay)<=3){let xx=x+Math.sign(dx),yy=y+Math.sign(dy),clear=true;while(xx!==tx||yy!==ty){const at=square(xx,yy,w);if(board[at]||holes.includes(at)){clear=false;break}xx+=Math.sign(dx);yy+=Math.sign(dy)}if(clear)return true;}}
+  if(types.includes('p')&&pawnAttacksSquare(s,target,p.color))return true;
   if(types.includes('n')&&ax*ay===2)return true;
   if(types.includes('k')&&Math.max(ax,ay)===1)return true;
   const diagonal=ax===ay&&ax>0,straight=(dx===0)!==(dy===0);
