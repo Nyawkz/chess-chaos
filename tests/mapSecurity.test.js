@@ -134,6 +134,11 @@ test('preserves supported custom rules when importing and saving maps', () => {
   assert.deepEqual(legacy.rules, { fallingEmpire: false, fusion: false });
 });
 
+test('accepts Advanced Pawns in imported maps', () => {
+  const result = parseImportedMap({ ...validMap, board: { ...validBoard, c3: { color: 'w', type: 'u' } } });
+  assert.equal(result.board.c3.type, 'u');
+});
+
 test('accepts all four new custom pieces in imported maps', () => {
   const result = parseImportedMap({
     ...validMap,
