@@ -6,11 +6,13 @@ test('Falling Empire never selects a king or king-cannibal square', () => {
   const board = {
     a1: { color: 'w', type: 'k' },
     d4: { color: 'b', type: 'c' },
-    a2: { color: 'w', type: 'r' }
+    a2: { color: 'w', type: 'r' },
+    b2: { color: 'w', type: 'i' }
   };
   const fallen = chooseFallingSquare(board, 4, 4, [], () => 0);
   assert.notEqual(fallen, 'a1');
   assert.notEqual(fallen, 'd4');
+  assert.notEqual(fallen, 'b2');
 });
 
 test('Falling Empire only chooses existing board cells that have not already fallen', () => {
