@@ -25,7 +25,7 @@ export function findFusionPair(board,bishopSquare,color,width,movedIds=new Set()
 }
 
 export function chooseFallingSquare(board,width,height,holes=[],random=Math.random){
- const royalSquares=new Set(Object.entries(board).filter(([,piece])=>piece.type==='k'||piece.type==='c').map(([square])=>square));
+ const royalSquares=new Set(Object.entries(board).filter(([,piece])=>piece.type==='k'||piece.type==='c'||piece.type==='i').map(([square])=>square));
  const candidates=[];
  for(let y=0;y<height;y++)for(let x=0;x<width;x++){const square=squareAt(x,y,width);if(!holes.includes(square)&&!royalSquares.has(square))candidates.push(square)}
  if(!candidates.length)return null;
