@@ -169,7 +169,10 @@ export default function CustomMapGame({map,mode='bot',side='w',level='5',engine=
  const check=useMemo(()=>{const king=kingAt(turn);return !!king&&attacked(board,king,turn==='w'?'b':'w',w,h,holes)},[board,turn,w,h,holes]);
  const isTele=isTelePiece;
  const teleSquares=Object.entries(board).filter(([,p])=>p.color===turn&&isTele(p)).map(([s])=>s);
- const selectedCannibal=!!(selected&&board[selected]?.type==='c'&&board[selected].color===turn);\n const cannibalAbilities=selectedCannibal?board[selected].abilities||[]:[];\n const cannibalActionRequired=selectedCannibal&&cannibalAbilities.some(a=>a==='t'||a==='m');\n const activeTeleSquare=selected&&isTele(board[selected])&&board[selected].color===turn&&(!selectedCannibal||cannibalAction==='tele')?selected:null;
+ const selectedCannibal=!!(selected&&board[selected]?.type==='c'&&board[selected].color===turn);
+ const cannibalAbilities=selectedCannibal?board[selected].abilities||[]:[];
+ const cannibalActionRequired=selectedCannibal&&cannibalAbilities.some(a=>a==='t'||a==='m');
+ const activeTeleSquare=selected&&isTele(board[selected])&&board[selected].color===turn&&(!selectedCannibal||cannibalAction==='tele')?selected:null;
  const inTeleRange=(s,source=activeTeleSquare)=>{if(!source)return false;const [ax,ay]=coords(source,w),[bx,by]=coords(s,w);return Math.max(Math.abs(ax-bx),Math.abs(ay-by))<=2};
  const canTeleTarget=(s,source=activeTeleSquare)=>!!source&&s!==source&&!!board[s]&&board[s].type!=='k'&&board[s].type!=='c'&&inTeleRange(s,source)&&(teleCooldown[turn]||0)===0;
  const canEatNormally=(source,target)=>legalMoves(board,source,w,h,holes).includes(target)&&board[target]?.color!==turn;
