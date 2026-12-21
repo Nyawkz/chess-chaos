@@ -42,7 +42,7 @@ test('fusion is restricted to pieces of the same color and one rank or file', ()
   const board = {
     b1: { color: 'w', type: 'b', id: 'bishop' },
     g1: { color: 'b', type: 'r', id: 'rook' },
-    b6: { color: 'w', type: 'r', id: 'other-rook' }
+    h6: { color: 'w', type: 'r', id: 'other-rook' }
   };
   assert.equal(findFusionPair(board, 'b1', 'w', 8, new Set()), null);
 });
