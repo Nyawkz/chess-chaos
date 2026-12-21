@@ -127,11 +127,11 @@ test('accepts checkers and preserves the promoted king flag in saved maps', () =
 
 test('preserves supported custom rules when importing and saving maps', () => {
   const imported = parseImportedMap({ ...validMap, rules: { fallingEmpire: true, fusion: true, unknown: true } });
-  assert.deepEqual(imported.rules, { fallingEmpire: true, fusion: true });
+  assert.deepEqual(imported.rules, { fallingEmpire: true, fusion: true, promotionFilter: { p: { q: true, r: true, b: true, n: true, k: false }, u: { t: true, m: true, s: true, a: true, g: true, z: true, i: true, c: false } } });
   const saved = sanitizeSavedMap({ id: 'rules', ...validMap, rules: { fallingEmpire: true, fusion: false } });
-  assert.deepEqual(saved.rules, { fallingEmpire: true, fusion: false });
+  assert.deepEqual(saved.rules, { fallingEmpire: true, fusion: false, promotionFilter: { p: { q: true, r: true, b: true, n: true, k: false }, u: { t: true, m: true, s: true, a: true, g: true, z: true, i: true, c: false } } });
   const legacy = sanitizeSavedMap({ id: 'legacy-rules', width: 4, height: 4, board: validBoard });
-  assert.deepEqual(legacy.rules, { fallingEmpire: false, fusion: false });
+  assert.deepEqual(legacy.rules, { fallingEmpire: false, fusion: false, promotionFilter: { p: { q: true, r: true, b: true, n: true, k: false }, u: { t: true, m: true, s: true, a: true, g: true, z: true, i: true, c: false } } });
 });
 
 test('accepts Advanced Pawns in imported maps', () => {
