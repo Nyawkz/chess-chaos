@@ -26,7 +26,7 @@ test('a man becomes a flying king on the far rank', () => {
   const board = { f6: { color: 'w', type: 's' } };
   const result = applyCheckerMove(board, 'f6', 'g7', 8, 8);
   assert.equal(result.board.g7.king, true);
-  assert.deepEqual(checkerMoves(result.board, 'g7', 8, 8).sort(), ['a1','b2','c3','d4','e5','f6','h8'].filter(s => s !== 'g7').sort());
+  assert.deepEqual(checkerMoves(result.board, 'g7', 8, 8).sort(), ['a1','b2','c3','d4','e5','f6','f8','h6','h8'].sort());
 });
 
 test('a checker gives check only when the king can actually be jumped', () => {
@@ -40,9 +40,9 @@ test('one checker plus its king cannot checkmate a lone king on an 8x8 board', (
     const ax = a.charCodeAt(0), ay = Number(a.slice(1)), bx = b.charCodeAt(0), by = Number(b.slice(1));
     return Math.max(Math.abs(ax - bx), Math.abs(ay - by)) === 1;
   };
-  for (const whiteKing of squares) for (const checker of squares) for (const blackKing of squares) {
+  for (const promoted of [false, true]) for (const whiteKing of squares) for (const checker of squares) for (const blackKing of squares) {
     if (new Set([whiteKing, checker, blackKing]).size !== 3 || adjacent(whiteKing, blackKing)) continue;
-    const board = { [whiteKing]: { color: 'w', type: 'k' }, [checker]: { color: 'w', type: 's' }, [blackKing]: { color: 'b', type: 'k' } };
+    const board = { [whiteKing]: { color: 'w', type: 'k' }, [checker]: { color: 'w', type: 's', ...(promoted ? { king: true } : {}) }, [blackKing]: { color: 'b', type: 'k' } };
     if (!checkerAttacksSquare(board, blackKing, 'w', 8, 8)) continue;
     let escape = false;
     const x = blackKing.charCodeAt(0) - 97, y = Number(blackKing.slice(1)) - 1;
