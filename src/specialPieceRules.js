@@ -6,7 +6,7 @@ const inside = (x,y,w,h) => x>=0&&x<w&&y>=0&&y<h;
 export function guardianAt(board,target,color,width){
  const [x,y]=coords(target,width);
  return Object.entries(board).some(([square,p])=>{
-  if(p.type!=='g'||p.color!==color||square===target)return false;
+  if(!(p.type==='g'||(p.type==='c'&&(p.abilities||[]).includes('g')))||p.color!==color||square===target)return false;
   const [gx,gy]=coords(square,width);
   return Math.abs(gx-x)<=1&&Math.abs(gy-y)<=1;
  });
@@ -64,4 +64,9 @@ export function guardianCheckerCapture(board,from,capturedSquares,width){
  const next={...board};delete next[from];
  for(const square of capturedSquares)delete next[square];
  return {board:next,captured:[board[from],...capturedSquares.map(square=>board[square]).filter(Boolean)],annihilated:true};
+}
+
+export function assassinMoves(board,from,width,height,holes=[],assassinNext='b'){
+ const piece=board[from];if(!piece)return [];
+ return specialPieceMoves({...board,[from]:{...piece,type:'a'}},from,width,height,holes,assassinNext,true);
 }
