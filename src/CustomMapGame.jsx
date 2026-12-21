@@ -47,7 +47,7 @@ function legalMoves(board,from,w,h,holes=[],shouldStop=null){const p=board[from]
 }
 function allMoves(board,color,w,h,holes=[],cooldown={w:0,b:0},rage=0,shouldStop=null){
  const out=[];
- for(const [from,p] of Object.entries(board)){if(shouldStop?.())break;if(p.color===color)for(const to of legalMoves(board,from,w,h,holes,shouldStop)){const path=p.type==='s'?checkerCapturePaths(board,from,w,h,holes).filter(v=>v.to===to).sort((a,b)=>b.captures.length-a.captures.length)[0]:null;const captureValue=path?path.captures.reduce((sum,s)=>sum+(VALUE[board[s]?.type]||100),0):0;out.push({from,to,capture:!!board[to]||!!path,piece:p.type,captureValue});}}
+ for(const [from,p] of Object.entries(board)){if(shouldStop?.())break;if(p.color===color)for(const to of legalMoves(board,from,w,h,holes,shouldStop)){const path=p.type==='s'?checkerCapturePaths(board,from,w,h,holes).filter(v=>v.to===to).sort((a,b)=>b.captures.length-a.captures.length)[0]:null;const captureValue=path?path.captures.reduce((sum,s)=>sum+(VALUE[board[s]?.type]||100),0):0;const captureCount=path?.captures.length||((board[to]&&board[to].color!==color)?1:0);out.push({from,to,capture:!!board[to]||!!path,piece:p.type,captureValue,captureCount});}}
  if(rage>=5){
   for(const [from,p] of Object.entries(board)){if(shouldStop?.())break;if(p.color===color&&isBeamPiece(p)){
    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
@@ -110,7 +110,7 @@ function chooseAiMove(board,color,w,h,level,holes=[],initialCooldown={w:0,b:0},i
  moves=moves.map(move=>({...move,_tie:Math.random()})).sort((a,b)=>rank(b,board)-rank(a,board)||a._tie-b._tie);
  let best=moves[0],bestScore=-Infinity;
  const nextCooldown=(cd,turn,m)=>({...cd,[turn]:m.kind==='tele'?2:Math.max(0,(cd[turn]||0)-1)});
- const nextRage=(pos,turn,m,rage)=>m.kind==='beam'?Math.max(0,rage-5):m.kind==='tele'?rage:(m.capture||(pos[m.to]&&pos[m.to].color!==turn)?Math.min(5,rage+1):rage);
+ const nextRage=(pos,turn,m,rage)=>m.kind==='beam'?Math.max(0,rage-5):m.kind==='tele'?rage:(m.capture||(pos[m.to]&&pos[m.to].color!==turn)?Math.min(5,rage+(m.captureCount||1)):rage);
  const search=(pos,turn,d,alpha,beta,cd,rage)=>{
   if(stop())return evaluate(pos,color,w,h,holes,rage);
   nodes++;
@@ -174,7 +174,7 @@ export default function CustomMapGame({map,mode='bot',side='w',level='5',engine=
   }else setBeamEffect(null);
   setHistory(v=>[...v,{board:oldBoard,turn:oldTurn,teleCooldown:oldCooldown,rage,last}]);setFuture([]);setReviewing(false);
   setBoard(next);setLast(move);setTeleCooldown(v=>({...v,[oldTurn]:move.kind==='tele'?2:Math.max(0,(v[oldTurn]||0)-1)}));
-  const captured=move.kind==='beam'||move.kind==='tele'?null:oldBoard[move.to];const checkerCaptures=piece?.type==='s'&&move.kind!=='tele'?checkerCapturePaths(oldBoard,move.from,w,h,holes).find(path=>path.to===move.to)?.captures.map(s=>oldBoard[s]).filter(Boolean)||[]:[];const madeCapture=(captured&&captured.color!==oldTurn)||checkerCaptures.some(p=>p.color!==oldTurn);setRage(v=>move.kind==='beam'?Math.max(0,v-5):madeCapture?Math.min(5,v+1):v);setBeamAiming(false);
+  const captured=move.kind==='beam'||move.kind==='tele'?null:oldBoard[move.to];const checkerCaptures=piece?.type==='s'&&move.kind!=='tele'?checkerCapturePaths(oldBoard,move.from,w,h,holes).find(path=>path.to===move.to)?.captures.map(s=>oldBoard[s]).filter(Boolean)||[]:[];const captureCount=checkerCaptures.filter(p=>p.color!==oldTurn).length||((captured&&captured.color!==oldTurn)?1:0);setRage(v=>move.kind==='beam'?Math.max(0,v-5):captureCount?Math.min(5,v+captureCount):v);setBeamAiming(false);
   setTurn(oldTurn==='w'?'b':'w');setSelected(null);setTeleTarget(null);setTeleSource(null);setTeleChoice(null);setPendingPromotion(null);
  };
  const finishMove=(next,move,oldBoard,oldTurn,oldCooldown,promotionChoice=null)=>{
