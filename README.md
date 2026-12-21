@@ -1,5 +1,12 @@
 # Chess Chaos
 
+### 0.1.24
+
+- Added a draughts checker to custom maps, using `icons/checker.png`; it is valued at one pawn.
+- Russian draughts rules: men move diagonally forward, capture in all four diagonal directions, captures are compulsory, capture chains are resolved in one move, and promotion creates a flying king.
+- Checker captures can give check by threatening to jump over a king; check and mate/stalemate detection include checkers.
+- Added checker map import/export validation and promoted-checker persistence.
+
 ### 0.1.21
 
 - Added map-editor mirroring modes: off, 1/2 (rank reflection with opposite color), and 1/4 (additional file reflection preserving color).
