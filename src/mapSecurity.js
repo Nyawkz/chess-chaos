@@ -1,3 +1,4 @@
+import { DEFAULT_PROMOTION_FILTER } from './advancedPawnRules.js';
 const KEY = 'cc-map-library-v1';
 const PIECES = new Set(['p', 'n', 'b', 'r', 'q', 'k', 'c', 't', 'm', 's', 'a', 'g', 'z', 'i', 'u']);
 const FILE_INDEX = file => file.charCodeAt(0) - 97;
@@ -43,7 +44,7 @@ export function sanitizeSavedMap(value) {
   if (!rawHoles) return null;
   const normalized = normalizeLegacyStartingBoard(board, value.width, value.height, rawHoles);
   const name = typeof value.name === 'string' ? value.name.trim().slice(0, 40) : '';
-  const rules = value.rules && typeof value.rules === 'object' && !Array.isArray(value.rules) ? { fallingEmpire: value.rules.fallingEmpire === true, fusion: value.rules.fusion === true } : { fallingEmpire: false, fusion: false };
+  const rawRules = value.rules && typeof value.rules === 'object' && !Array.isArray(value.rules) ? value.rules : {}; const promotionFilter = {}; for (const [pieceType, defaults] of Object.entries(DEFAULT_PROMOTION_FILTER)) { const raw = rawRules.promotionFilter?.[pieceType]; promotionFilter[pieceType] = Object.fromEntries(Object.keys(defaults).map(type => [type, typeof raw?.[type] === 'boolean' ? raw[type] : defaults[type]])); } const rules = { fallingEmpire: rawRules.fallingEmpire === true, fusion: rawRules.fusion === true, promotionFilter };
   return { id: value.id, name: name || 'Без названия', width: value.width, height: value.height, board: normalized.board, holes: normalized.holes, rules };
 }
 function cleanHoles(value, width, height, board) {
@@ -74,6 +75,6 @@ export function parseImportedMap(value) {
   if (!rawHoles) return null;
   const normalized = normalizeLegacyStartingBoard(board, value.width, value.height, rawHoles);
   const name = typeof value.name === 'string' ? value.name.trim().slice(0, 40) : '';
-  const rules = value.rules && typeof value.rules === 'object' && !Array.isArray(value.rules) ? { fallingEmpire: value.rules.fallingEmpire === true, fusion: value.rules.fusion === true } : { fallingEmpire: false, fusion: false };
+  const rawRules = value.rules && typeof value.rules === 'object' && !Array.isArray(value.rules) ? value.rules : {}; const promotionFilter = {}; for (const [pieceType, defaults] of Object.entries(DEFAULT_PROMOTION_FILTER)) { const raw = rawRules.promotionFilter?.[pieceType]; promotionFilter[pieceType] = Object.fromEntries(Object.keys(defaults).map(type => [type, typeof raw?.[type] === 'boolean' ? raw[type] : defaults[type]])); } const rules = { fallingEmpire: rawRules.fallingEmpire === true, fusion: rawRules.fusion === true, promotionFilter };
   return { name: name || 'Импорт', width: value.width, height: value.height, board: normalized.board, holes: normalized.holes, rules };
 }
