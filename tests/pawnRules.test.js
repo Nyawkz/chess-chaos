@@ -70,5 +70,5 @@ test('pawns cannot capture the immortal snail', () => {
     e5: { color: 'b', type: 'i' },
     g5: { color: 'b', type: 'n' }
   };
-  assert.deepEqual(pawnMoves(board, 'f4', 12, 8), ['g5']);
+  assert.deepEqual(pawnMoves(board, 'f4', 12, 8), ['f5', 'g5']);
 });
