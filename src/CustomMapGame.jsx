@@ -48,7 +48,7 @@ function legalMoves(board,from,w,h,holes=[],shouldStop=null){const p=board[from]
 function allMoves(board,color,w,h,holes=[],cooldown={w:0,b:0},rage=0,shouldStop=null){
  const out=[];
  for(const [from,p] of Object.entries(board)){if(shouldStop?.())break;if(p.color===color)for(const to of legalMoves(board,from,w,h,holes,shouldStop)){const path=p.type==='s'?checkerCapturePaths(board,from,w,h,holes).filter(v=>v.to===to).sort((a,b)=>b.captures.length-a.captures.length)[0]:null;const captureValue=path?path.captures.reduce((sum,s)=>sum+(VALUE[board[s]?.type]||100),0):0;const captureCount=path?.captures.length||((board[to]&&board[to].color!==color)?1:0);out.push({from,to,capture:!!board[to]||!!path,piece:p.type,captureValue,captureCount});}}
- if(rage>=5){
+ if(rage>=5&&!hasCheckerCapture(board,color,w,h,holes)){
   for(const [from,p] of Object.entries(board)){if(shouldStop?.())break;if(p.color===color&&isBeamPiece(p)){
    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
     const ray=beamRaySquares(from,dx,dy,w,h);
@@ -58,7 +58,7 @@ function allMoves(board,color,w,h,holes=[],cooldown={w:0,b:0},rage=0,shouldStop=
    }
   }}
  }
- if((cooldown[color]||0)===0) for(const [teleFrom] of Object.entries(board).filter(([,p])=>p.color===color&&(p.type==='t'||(p.type==='c'&&(p.abilities||[]).includes('t'))))){
+ if((cooldown[color]||0)===0&&!hasCheckerCapture(board,color,w,h,holes)) for(const [teleFrom] of Object.entries(board).filter(([,p])=>p.color===color&&(p.type==='t'||(p.type==='c'&&(p.abilities||[]).includes('t'))))){
   if(shouldStop?.())break;const [tx,ty]=coords(teleFrom,w);
   const range=s=>{const [x,y]=coords(s,w);return Math.max(Math.abs(x-tx),Math.abs(y-ty))<=2};
   for(const [from,piece] of Object.entries(board)){
@@ -151,12 +151,12 @@ export default function CustomMapGame({map,mode='bot',side='w',level='5',engine=
  const inTeleRange=(s,source=activeTeleSquare)=>{if(!source)return false;const [ax,ay]=coords(source,w),[bx,by]=coords(s,w);return Math.max(Math.abs(ax-bx),Math.abs(ay-by))<=2};
  const canTeleTarget=(s,source=activeTeleSquare)=>!!source&&s!==source&&!!board[s]&&board[s].type!=='k'&&board[s].type!=='c'&&inTeleRange(s,source)&&(teleCooldown[turn]||0)===0;
  const canEatNormally=(source,target)=>legalMoves(board,source,w,h,holes).includes(target)&&board[target]?.color!==turn;
- const hasTeleMove=useMemo(()=>{if((teleCooldown[turn]||0)>0)return false;for(const [source] of Object.entries(board).filter(([,p])=>p.color===turn&&isTele(p))){const [sx,sy]=coords(source,w);for(const [from,piece] of Object.entries(board)){const [fx,fy]=coords(from,w);if(Math.max(Math.abs(fx-sx),Math.abs(fy-sy))>2||piece.type==='k'||piece.type==='c'||from===source)continue;for(let y=Math.max(0,sy-2);y<=Math.min(h-1,sy+2);y++)for(let x=Math.max(0,sx-2);x<=Math.min(w-1,sx+2);x++){const to=square(x,y,w);if(to===from||board[to]||holes.includes(to))continue;const next=clone(board);delete next[from];next[to]=piece;const king=Object.entries(next).find(([,p])=>p.color===turn&&(p.type==='k'||p.type==='c'))?.[0];if(!king||!attacked(next,king,turn==='w'?'b':'w',w,h,holes))return true}}}return false},[board,turn,teleCooldown,w,h,holes]);
+ const hasTeleMove=useMemo(()=>{if((teleCooldown[turn]||0)>0||hasCheckerCapture(board,turn,w,h,holes))return false;for(const [source] of Object.entries(board).filter(([,p])=>p.color===turn&&isTele(p))){const [sx,sy]=coords(source,w);for(const [from,piece] of Object.entries(board)){const [fx,fy]=coords(from,w);if(Math.max(Math.abs(fx-sx),Math.abs(fy-sy))>2||piece.type==='k'||piece.type==='c'||from===source)continue;for(let y=Math.max(0,sy-2);y<=Math.min(h-1,sy+2);y++)for(let x=Math.max(0,sx-2);x<=Math.min(w-1,sx+2);x++){const to=square(x,y,w);if(to===from||board[to]||holes.includes(to))continue;const next=clone(board);delete next[from];next[to]=piece;const king=Object.entries(next).find(([,p])=>p.color===turn&&(p.type==='k'||p.type==='c'))?.[0];if(!king||!attacked(next,king,turn==='w'?'b':'w',w,h,holes))return true}}}return false},[board,turn,teleCooldown,w,h,holes]);
  const ended=moves.length===0&&!hasTeleMove,winner=ended?(check?(turn==='w'?'Чёрные победили':'Белые победили'):'Ничья'):null;
- const teleAvailable=teleSquares.length>0&&(teleCooldown[turn]||0)===0&&!thinking&&!ended&&(mode!=='bot'||turn===side);
+ const teleAvailable=teleSquares.length>0&&(teleCooldown[turn]||0)===0&&!hasCheckerCapture(board,turn,w,h,holes)&&!thinking&&!ended&&(mode!=='bot'||turn===side);
  const beamSquares=Object.entries(board).filter(([,p])=>isBeamPiece(p)).map(([s])=>s);
  const beamSource=selected&&isBeamPiece(board[selected])&&board[selected].color===turn?selected:null;
- const beamAvailable=rage>=5&&!thinking&&!ended&&(mode!=='bot'||turn===side);
+ const beamAvailable=rage>=5&&!hasCheckerCapture(board,turn,w,h,holes)&&!thinking&&!ended&&(mode!=='bot'||turn===side);
  const beamDirections=beamSource&&beamAvailable?[[1,0],[-1,0],[0,1],[0,-1]].filter(([dx,dy])=>beamCanFire(board,beamSource,dx,dy,w,h,turn,holes)):[];
  const beamCorners=beamDirections.length?beamCornerSquares(beamSource,w,h):[];
  const beamAimSquares=beamAiming&&beamSource?beamDirections.flatMap(([dx,dy])=>beamRaySquares(beamSource,dx,dy,w,h)):[];
