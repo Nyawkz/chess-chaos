@@ -28,7 +28,7 @@ test('Snail can move onto occupied squares, but cannot move while cooling down',
  const board={d4:{color:'w',type:'i'},e5:{color:'b',type:'k'}};
  assert.ok(specialPieceMoves(board,'d4',8,8).includes('e5'));
  assert.deepEqual(specialPieceMoves(board,'d4',8,8,[],'b',false),[]);
- assert.equal(guardianCapture({...board,e4:{color:'w',type:'g'}},'d4','e5',8),null);
+ const protectedTarget={...board,d4:{color:'b',type:'g'},e5:{color:'b',type:'p'}};const result=guardianCapture(protectedTarget,'d4','e5',8);assert.equal(result.board.e5.type,'i');assert.equal(result.captured.length,1);
 });
 
 test('Necromancer revives a captured friendly piece for exactly five plies',()=>{
