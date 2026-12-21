@@ -1,5 +1,5 @@
 const KEY = 'cc-map-library-v1';
-const PIECES = new Set(['p', 'n', 'b', 'r', 'q', 'k', 'c', 't', 'm']);
+const PIECES = new Set(['p', 'n', 'b', 'r', 'q', 'k', 'c', 't', 'm', 's']);
 const FILE_INDEX = file => file.charCodeAt(0) - 97;
 function cleanBoard(board, width, height) {
   if (!board || typeof board !== 'object' || Array.isArray(board)) return null;
@@ -13,7 +13,7 @@ function cleanBoard(board, width, height) {
     if (!piece || typeof piece !== 'object' || Array.isArray(piece)) return null;
     if (!['w', 'b'].includes(piece.color) || !PIECES.has(piece.type)) return null;
     const abilities = Array.isArray(piece.abilities) ? [...new Set(piece.abilities.filter(type => ['p','n','b','r','q','t','m'].includes(type)))].slice(0,5) : [];
-    clean[square] = { color: piece.color, type: piece.type, ...(piece.type === 'c' && abilities.length ? { abilities } : {}) };
+    clean[square] = { color: piece.color, type: piece.type, ...(piece.type === 'c' && abilities.length ? { abilities } : {}), ...(piece.type === 's' && piece.king === true ? { king: true } : {}) };
   }
   for (const color of ['w', 'b']) {
     if (Object.values(clean).filter(piece => piece.color === color && (piece.type === 'k' || piece.type === 'c')).length > 1) return null;
