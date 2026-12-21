@@ -70,3 +70,12 @@ export function assassinMoves(board,from,width,height,holes=[],assassinNext='b')
  const piece=board[from];if(!piece)return [];
  return specialPieceMoves({...board,[from]:{...piece,type:'a'}},from,width,height,holes,assassinNext,true);
 }
+
+export const CANNIBAL_INHERITABLE_TYPES = Object.freeze(['p','n','b','r','q','t','m','s','a','g','z','i']);
+export function inheritCannibalAbilities(cannibal, capturedPieces = []) {
+ if(cannibal?.type!=='c')return cannibal;
+ const gained=capturedPieces.flatMap(piece=>piece?[piece.type,...(piece.abilities||[])]:[]);
+ const abilities=[...new Set([...(cannibal.abilities||[]),...gained].filter(type=>CANNIBAL_INHERITABLE_TYPES.includes(type)))];
+ const gainsChecker=capturedPieces.some(piece=>piece?.type==='s'||piece?.king);
+ return {...cannibal,abilities,...(gainsChecker?{king:true}:{})};
+}
