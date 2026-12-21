@@ -9,6 +9,8 @@ import { identifyPieces, findFusionPair, chooseFallingSquare } from './customRul
 import { specialPieceMoves, guardianAt, guardianCapture, guardianCheckerCapture, expireRevivedPieces, revivePiece } from './specialPieceRules.js';
 import { promotionChoices, promoteAdvancedPawn } from './advancedPawnRules.js';
 
+function formatPgnLine(moves){return Array.from({length:Math.ceil(moves.length/2)},(_,i)=>`${i+1}. ${moves[i*2]}${moves[i*2+1]?' '+moves[i*2+1]:''}`).join(' ');}
+
 function formatMove(move,board,w,h){
  const p=board[move.from],letters={p:'',u:'!',n:'N',b:'B',r:'R',q:'Q',k:'K',s:'C',a:'A',g:'G',z:'M',i:'S',t:'T',m:'V'};
  if(move.kind==='beam'){
@@ -68,9 +70,9 @@ function pseudo(board,from,w,h,holes=[]){
  return [...new Set(out)];
 }
 function legalMoves(board,from,w,h,holes=[],shouldStop=null){const p=board[from];if(!p)return[];const king=Object.entries(board).find(([,v])=>v.color===p.color&&(v.type==='k'||v.type==='c'))?.[0],out=[];
- if(p.type==='s'){const paths=checkerCapturePaths(board,from,w,h,holes);if(hasCheckerCapture(board,p.color,w,h,holes)&&!paths.length)return [];const options=paths.length?[...new Set(paths.map(path=>path.to))]:checkerMoves(board,from,w,h,holes);return options.filter(to=>{const result=applyCheckerMove(board,from,to,w,h,holes);if(!result)return false;const path=paths.find(v=>v.to===to),guardian=path&&guardianCheckerCapture(board,from,path.captures,w),next=guardian?.board||result.board;return !king||!attacked(next,king,p.color==='w'?'b':'w',w,h,holes)})}
+ if(p.type==='s'){const paths=checkerCapturePaths(board,from,w,h,holes);if(hasCheckerCapture(board,p.color,w,h,holes)&&!paths.length)return [];const options=paths.length?[...new Set(paths.map(path=>path.to))]:checkerMoves(board,from,w,h,holes);return options.filter(to=>{if(board[to]?.type==='k'||board[to]?.type==='c')return false;const result=applyCheckerMove(board,from,to,w,h,holes);if(!result)return false;const path=paths.find(v=>v.to===to),guardian=path&&guardianCheckerCapture(board,from,path.captures,w),next=guardian?.board||result.board;return !king||!attacked(next,king,p.color==='w'?'b':'w',w,h,holes)})}
  
- for(const to of pseudo(board,from,w,h,holes)){if(shouldStop?.())break;if(p.type==='p'||p.type==='u'){const dy=coords(to,w)[1]-coords(from,w)[1],direction=p.color==='w'?1:-1;if(dy*direction<=0)continue;}let next=clone(board);const guardian=guardianCapture(board,from,to,w);if(guardian)next=guardian.board;else{next[to]={...p,...(p.type==='p'&&((p.color==='w'&&coords(to,w)[1]===h-1)||(p.color==='b'&&coords(to,w)[1]===0)?{type:'q'}:{}) )};delete next[from];}if(!king||!attacked(next,(p.type==='k'||p.type==='c')?to:king,p.color==='w'?'b':'w',w,h,holes))out.push(to)}return out;
+ for(const to of pseudo(board,from,w,h,holes)){if(shouldStop?.())break;if(board[to]?.type==='k'||board[to]?.type==='c')continue;if(p.type==='p'||p.type==='u'){const dy=coords(to,w)[1]-coords(from,w)[1],direction=p.color==='w'?1:-1;if(dy*direction<=0)continue;}let next=clone(board);const guardian=guardianCapture(board,from,to,w);if(guardian)next=guardian.board;else{next[to]={...p,...(p.type==='p'&&((p.color==='w'&&coords(to,w)[1]===h-1)||(p.color==='b'&&coords(to,w)[1]===0)?{type:'q'}:{}) )};delete next[from];}if(!king||!attacked(next,(p.type==='k'||p.type==='c')?to:king,p.color==='w'?'b':'w',w,h,holes))out.push(to)}return out;
 }
 function allMoves(board,color,w,h,holes=[],cooldown={w:0,b:0},rage=0,shouldStop=null){
  const out=[];
@@ -285,7 +287,7 @@ export default function CustomMapGame({map,mode='bot',side='w',level='5',engine=
  const activateAssassinDouble=()=>{if(!selected||board[selected]?.type!=='a'||rage<3||thinking||ended)return;setRage(v=>v-3);setAssassinDouble({id:board[selected].id,remaining:2});setEngineError('Ассасин получил два действия за ход');};
  const startRevive=()=>{if(!selected||board[selected]?.type!=='z'||necroCooldown[turn]>0||!graveyard.some(p=>p.color===turn))return;setReviveMode(true);setReviveIndex(null);setEngineError('Выбери павшую фигуру, затем свободную клетку');};
  const copyPgn=async()=>{
-  const pgn=moveList.reduce((out,move,i)=>out+(i%2===0?(Math.floor(i/2)+1)+'. ':' ')+move,'').trim();
+  const pgn=formatPgnLine(moveList);
   if(!pgn){setEngineError('Пока нет ходов для копирования');return;}
   try{
    if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(pgn);
