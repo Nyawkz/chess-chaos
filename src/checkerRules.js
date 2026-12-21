@@ -4,9 +4,11 @@ const coords = (value, width) => [FILES(width).indexOf(value.replace(/[0-9]/g, '
 const inside = (x, y, width, height) => x >= 0 && x < width && y >= 0 && y < height;
 const DIAGONALS = [[1,1],[1,-1],[-1,1],[-1,-1]];
 
+const isChecker = piece => piece?.type === 's' || (piece?.type === 'c' && (piece.abilities || []).includes('s'));
 function capturePaths(board, from, width, height, holes = []) {
-  const piece = board[from];
-  if (!piece || piece.type !== 's') return [];
+  const original = board[from];
+  if (!isChecker(original)) return [];
+  const piece = original.type === 'c' ? { ...original, king: true } : original;
   const [sx, sy] = coords(from, width);
   const initial = { ...board };
   delete initial[from];
@@ -68,13 +70,13 @@ export function checkerCapturePaths(board, from, width, height, holes = []) {
 
 export function hasCheckerCapture(board, color, width, height, holes = []) {
   return Object.entries(board).some(([from, piece]) =>
-    piece.color === color && piece.type === 's' && capturePaths(board, from, width, height, holes).length > 0
+    piece.color === color && isChecker(piece) && capturePaths(board, from, width, height, holes).length > 0
   );
 }
 
 export function checkerMoves(board, from, width, height, holes = []) {
   const piece = board[from];
-  if (!piece || piece.type !== 's') return [];
+  if (!isChecker(piece)) return [];
   const captures = capturePaths(board, from, width, height, holes);
   if (captures.length) return [...new Set(captures.map(path => path.to))];
 
@@ -103,7 +105,7 @@ export function checkerMoves(board, from, width, height, holes = []) {
 
 export function applyCheckerMove(board, from, to, width, height, holes = []) {
   const piece = board[from];
-  if (!piece || piece.type !== 's') return null;
+  if (!isChecker(piece)) return null;
   const paths = capturePaths(board, from, width, height, holes)
     .filter(path => path.to === to)
     .sort((a, b) => b.captures.length - a.captures.length);
@@ -120,7 +122,7 @@ export function applyCheckerMove(board, from, to, width, height, holes = []) {
     if (!checkerMoves(board, from, width, height, holes).includes(to)) return null;
     king = king || (piece.color === 'w' ? y === height - 1 : y === 0);
   }
-  next[to] = { ...piece, ...(king ? { king: true } : {}) };
+  next[to] = { ...piece, ...(piece.type === 'c' || king ? { king: true } : {}) };
   return { board: next, captures, king };
 }
 
@@ -128,7 +130,7 @@ export function checkerAttacksSquare(board, target, color, width, height, holes 
   if (!target) return false;
   const [tx, ty] = coords(target, width);
   for (const [from, piece] of Object.entries(board)) {
-    if (piece.type !== 's' || piece.color !== color) continue;
+    if (!isChecker(piece) || piece.color !== color) continue;
     const [x, y] = coords(from, width), dx = tx - x, dy = ty - y;
     if (Math.abs(dx) !== Math.abs(dy) || dx === 0) continue;
     const sx = Math.sign(dx), sy = Math.sign(dy);
