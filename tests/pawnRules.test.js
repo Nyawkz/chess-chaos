@@ -50,7 +50,8 @@ test('12x8 black pawn on k7 cannot move backwards diagonally to l8', () => {
     k7: { color: 'b', type: 'p' },
     l8: { color: 'w', type: 'n' }
   };
-  assert.deepEqual(pawnMoves(board, 'k7', 12, 8), ['k6']);
+  assert.deepEqual(pawnMoves(board, 'k7', 12, 8), ['k6', 'k5']);
+  assert.equal(pawnMoves(board, 'k7', 12, 8).includes('l8'), false);
   assert.equal(pawnAttacksSquare('k7', 'l8', 'b'), false);
 });
 
