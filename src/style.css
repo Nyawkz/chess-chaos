@@ -612,3 +612,24 @@
 /* Draughts king marker */
 .side-piece .piece-icon-frame{width:100%!important;height:100%!important}
 .checker-crown{position:absolute;inset:0;display:grid;place-items:center;color:#fff0a8;font-size:62%;font-weight:900;line-height:1;text-shadow:0 1px 2px #000,0 0 4px #000;pointer-events:none}
+
+
+/* Mobile browser fallback: allow the whole interface to scroll when viewport
+   height is reduced by browser chrome or when the site is not installed as a PWA. */
+html,body,#root{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
+body{min-height:100vh;min-height:100dvh}
+.app-shell{height:auto;min-height:100vh;min-height:100dvh;overflow:visible}
+.home-screen,.flow-screen,.result-screen{min-height:max(560px,calc(100dvh - 68px))}
+.game-shell{min-height:100dvh}
+.game-screen{min-height:0}
+.map-shell{min-height:100dvh}
+.map-layout{min-height:0}
+@media(max-width:700px),(max-height:680px){
+  .app-shell{padding-bottom:max(18px,env(safe-area-inset-bottom))}
+  .home-screen,.flow-screen,.result-screen{min-height:max(560px,calc(100dvh - 58px))}
+  .flow-screen{padding-bottom:24px}
+  .game-screen{justify-content:flex-start;padding-bottom:18px}
+  .board-holder{flex:0 0 auto}
+  .game-lower{max-height:none;min-height:68px}
+  .map-layout{padding-bottom:24px}
+}
