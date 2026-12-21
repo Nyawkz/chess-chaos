@@ -24,11 +24,14 @@ test('Necromancer moves as a non-capturing queen',()=>{
  assert.ok(!moves.includes('d6'));
 });
 
-test('Snail can move onto occupied squares, but cannot move while cooling down',()=>{
- const board={d4:{color:'w',type:'i'},e5:{color:'b',type:'k'}};
- assert.ok(specialPieceMoves(board,'d4',8,8).includes('e5'));
+test('Snail captures enemy non-royal pieces only and respects its charge cooldown',()=>{
+ const board={d4:{color:'w',type:'i'},e5:{color:'b',type:'p'},c4:{color:'w',type:'p'},e3:{color:'b',type:'k'},d5:{color:'b',type:'c'}};
+ const moves=specialPieceMoves(board,'d4',8,8);
+ assert.ok(moves.includes('e5'));
+ assert.ok(!moves.includes('c4'));
+ assert.ok(!moves.includes('e3'));
+ assert.ok(!moves.includes('d5'));
  assert.deepEqual(specialPieceMoves(board,'d4',8,8,[],'b',false),[]);
- assert.deepEqual(specialPieceMoves({d4:{color:'w',type:'i'},e5:{color:'b',type:'i'}},'d4',8,8),['c3','c4','c5','d3','d5','e3','e4','e5'].filter(sq=>sq!=='e5'));
  const protectedTarget={d4:{color:'w',type:'i'},e4:{color:'b',type:'g'},e5:{color:'b',type:'p'}};const result=guardianCapture(protectedTarget,'d4','e5',8);assert.equal(result.board.e5.type,'i');assert.equal(result.captured.length,1);
 });
 
