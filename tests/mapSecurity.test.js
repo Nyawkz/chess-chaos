@@ -109,3 +109,17 @@ test('accepts Beam pieces and preserves an inherited Beam ability', () => {
   assert.equal(imported.board.c2.type, 'm');
   assert.deepEqual(imported.board.a1.abilities, ['m']);
 });
+
+
+test('accepts checkers and preserves the promoted king flag in saved maps', () => {
+  const board = {
+    a1: { color: 'w', type: 'k' },
+    h8: { color: 'b', type: 'k' },
+    c3: { color: 'w', type: 's' },
+    d4: { color: 'b', type: 's', king: true }
+  };
+  const imported = parseImportedMap({ format: 'chess-chaos-map', version: 1, width: 8, height: 8, board });
+  assert.equal(imported.board.c3.type, 's');
+  assert.equal(imported.board.d4.king, true);
+  assert.equal(sanitizeSavedMap({ id: 'checkers', width: 8, height: 8, board }).board.d4.king, true);
+});
