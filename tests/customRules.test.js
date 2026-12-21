@@ -9,7 +9,7 @@ test('Falling Empire never selects a king or king-cannibal square', () => {
     a2: { color: 'w', type: 'r' },
     b2: { color: 'w', type: 'i' }
   };
-  const fallen = chooseFallingSquare(board, 4, 4, [], () => 0);
+  const fallen = chooseFallingSquare(board, 4, 4, [], () => 4/14);
   assert.notEqual(fallen, 'a1');
   assert.notEqual(fallen, 'd4');
   assert.notEqual(fallen, 'b2');
