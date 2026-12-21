@@ -18,7 +18,7 @@ function formatMove(move,board,w,h){
  if(!p)return move.to||'';
  if(move.kind==='tele'){
   const target=board[move.from],code=letters[target?.type]||'';
-  return (p.type==='c'?'CnT':'T')+code+move.from.replace(/[0-9]/g,'')+move.to;
+  return (board[move.teleFrom]?.type==='c'?'CnT':'T')+code+move.from.replace(/[0-9]/g,'')+move.to;
  }
  if(p.type==='c'){
   const ability=(p.abilities||[]).find(type=>letters[type])||'k';
