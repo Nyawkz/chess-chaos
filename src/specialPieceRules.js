@@ -57,3 +57,11 @@ export function revivePiece(board,graveyard,index,color,to,ply){
  return {...board,[to]:{...dead,revivedUntil:ply+5,revived:true,id:'revived-'+color+'-'+ply+'-'+to}};
 }
 export function assassinDoubleEligible(rage,piece){return rage>=3&&piece?.type==='a';}
+
+export function guardianCheckerCapture(board,from,capturedSquares,width){
+ const protectedSquare=capturedSquares.find(square=>{const victim=board[square];return victim&&guardianAt(board,square,victim.color,width);});
+ if(!protectedSquare)return null;
+ const next={...board};delete next[from];
+ for(const square of capturedSquares)delete next[square];
+ return {board:next,captured:[board[from],...capturedSquares.map(square=>board[square]).filter(Boolean)],annihilated:true};
+}
