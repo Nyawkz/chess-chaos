@@ -9,13 +9,25 @@ import { identifyPieces, findFusionPair, chooseFallingSquare } from './customRul
 import { specialPieceMoves, guardianAt, guardianCapture, expireRevivedPieces, revivePiece } from './specialPieceRules.js';
 
 function formatMove(move,board,w,h){
- if(move.kind==='beam'){const [x,y]=coords(move.from,w);return 'V'+(move.dx?'s'+files(w)[x]+files(w).at(-1):'s'+(y+1)+h);}
+ const p=board[move.from],letters={p:'',n:'N',b:'B',r:'R',q:'Q',k:'K',s:'C',a:'A',g:'G',z:'M',i:'S',t:'T',m:'V'};
+ if(move.kind==='beam'){
+  const [x,y]=coords(move.from,w),axis=move.dx?'s'+files(w)[x]+files(w).at(-1):'s'+(y+1)+h;
+  return (p?.type==='c'?'CnV':'V')+axis;
+ }
  if(move.kind==='fusion')return 'F'+move.from+'+'+move.mergeFrom+'='+move.to;
- const p=board[move.from];if(!p)return move.to||'';
- if(move.kind==='tele'){const target=board[move.to];return (p.type==='c'?'CnT':'T')+(target?.type||'')+move.to;}
- const prefix={a:'A'+move.from.replace(/[0-9]/g,''),g:'G',z:'M',i:'S',s:'C',t:'T',m:'V',c:'Cn',k:'K',q:'Q',r:'R',b:'B',n:'N'}[p.type]??'';
- return prefix+move.to;
+ if(!p)return move.to||'';
+ if(move.kind==='tele'){
+  const target=board[move.from],code=letters[target?.type]||'';
+  return (p.type==='c'?'CnT':'T')+code+move.from.replace(/[0-9]/g,'')+move.to;
+ }
+ if(p.type==='c'){
+  const ability=(p.abilities||[]).find(type=>letters[type])||'k';
+  return 'Cn'+(letters[ability]||'K')+move.from.replace(/[0-9]/g,'')+move.to;
+ }
+ if(p.type==='a')return 'A'+move.from.replace(/[0-9]/g,'')+move.to;
+ return (letters[p.type]??'')+move.to;
 }
+
 const VALUE={p:100,s:100,n:320,b:330,r:500,m:800,q:900,t:560,a:800,g:1000,z:1200,i:1800,c:20000,k:20000};
 const files=n=>Array.from({length:n},(_,i)=>{let v=i+1,s='';while(v){s=String.fromCharCode(97+(v-1)%26)+s;v=Math.floor((v-1)/26)}return s});
 const square=(x,y,w)=>files(w)[x]+(y+1);
