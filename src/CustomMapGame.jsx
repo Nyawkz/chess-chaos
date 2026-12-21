@@ -31,7 +31,7 @@ function attacked(board,target,color,w,h,holes=[]){
 }
 function hasLegalCheckerCapture(board,color,w,h,holes=[]){const king=Object.entries(board).find(([,p])=>p.color===color&&(p.type==='k'||p.type==='c'))?.[0];for(const [from,piece] of Object.entries(board)){if(piece.color!==color||piece.type!=='s')continue;const paths=checkerCapturePaths(board,from,w,h,holes);for(const to of new Set(paths.map(path=>path.to))){const result=applyCheckerMove(board,from,to,w,h,holes);if(result&&(!king||!attacked(result.board,king,color==='w'?'b':'w',w,h,holes)))return true}}return false}
 function pseudo(board,from,w,h,holes=[]){
- const p=board[from];if(!p)return[];if(p.type==='s')return checkerMoves(board,from,w,h,holes);if(hasLegalCheckerCapture(board,p.color,w,h,holes))return[];const [x,y]=coords(from,w),out=[];
+ const p=board[from];if(!p)return[];if(p.type==='s')return checkerMoves(board,from,w,h,holes);const [x,y]=coords(from,w),out=[];
  const types=p.type==='c'?['k',...(p.abilities||[]).map(t=>t==='m'?'r':t)]:['p','n','b','r','m','q','k'].includes(p.type)?[p.type==='m'?'r':p.type]:p.type==='t'?['k']:[];
  const add=(xx,yy)=>{if(!inBounds(xx,yy,w,h))return false;const to=square(xx,yy,w);if(holes.includes(to))return false;const q=board[to];if(!q){out.push(to);return true}if((q.color!==p.color&&q.type!=='k'&&q.type!=='c')||(p.type==='c'&&q.color===p.color&&q.type!=='k'&&q.type!=='c'))out.push(to);return false};
  if(types.includes('p'))out.push(...pawnMoves(board,from,w,h,holes));
