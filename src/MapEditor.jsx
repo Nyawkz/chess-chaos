@@ -57,8 +57,8 @@ const click=s=>{
    let n={...b},p=n[sel],captured=n[s],checkerResult=null;let r=+s.match(/[0-9]+$/)[0];
    const guardian=guardianCapture(b,sel,s,w);if(guardian)n=guardian.board;else if(p.type==='s'){checkerResult=applyCheckerMove(b,sel,s,w,h,holes);n=checkerResult?.board||n}else delete n[sel];
    let abilities=p.type==='c'&&captured?[...new Set([...(p.abilities||[]),captured.type,...(captured.abilities||[])].filter(t=>['p','n','b','r','q','t','m'].includes(t)))]:p.abilities;
-   if(p.type!=='s'&&!guardian)n[s]={...p,...(p.type==='a'?{assassinNext:p.assassinNext==='r'?'b':'r'}:{}),...(p.type==='p'&&((p.color==='w'&&r===h)||(p.color==='b'&&r===1)?{type:'q'}:{}) ),...(p.type==='c'?{abilities}:{})};
-   J(a=>[...a,{b,turn,teleCooldown,rage}]);B(n);L({from:sel,to:s});
+   if(p.type!=='s'&&!guardian)n[s]={...p,...(p.type==='a'?{assassinNext:p.assassinNext==='r'?'b':'r'}:{}),...(p.type==='i'?{snailCooldown:3}:{}),...(p.type==='p'&&((p.color==='w'&&r===h)||(p.color==='b'&&r===1)?{type:'q'}:{}) ),...(p.type==='c'?{abilities}:{})};
+   n=Object.fromEntries(Object.entries(n).map(([sq,piece])=>piece.color===turn&&piece.snailCooldown>0?[sq,{...piece,snailCooldown:piece.snailCooldown-1}]:[sq,piece]));J(a=>[...a,{b,turn,teleCooldown,rage}]);B(n);L({from:sel,to:s});
    const captureCount=checkerResult?.captures.length||((captured&&captured.color!==p.color)?1:0);if(captureCount)RAGE(v=>Math.min(5,v+captureCount));
    TC(v=>({...v,[turn]:Math.max(0,(v[turn]||0)-1)}));U(v=>v==='w'?'b':'w');Q(null);BA(false);
   }else{Q(b[s]?.color===turn?s:null);BA(false);}
