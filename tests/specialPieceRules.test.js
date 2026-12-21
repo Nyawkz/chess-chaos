@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { specialPieceMoves, assassinMoves, guardianAt, guardianCapture, expireRevivedPieces, revivePiece } from '../src/specialPieceRules.js';
+import { specialPieceMoves, assassinMoves, inheritCannibalAbilities, guardianAt, guardianCapture, expireRevivedPieces, revivePiece } from '../src/specialPieceRules.js';
 
 test('Assassin alternates bishop and rook movement with a three-square limit',()=>{
  const board={d4:{color:'w',type:'a'}};
@@ -58,4 +58,15 @@ test('Cannibal inherits the Assassin alternating movement pattern', () => {
  assert.ok(assassinMoves(board,'d4',8,8,[],'b').includes('e5'));
  assert.ok(!assassinMoves(board,'d4',8,8,[],'b').includes('d5'));
  assert.ok(assassinMoves(board,'d4',8,8,[],'r').includes('d5'));
+});
+
+test('Cannibal accumulates every requested ability from the eight special pieces', () => {
+ const cannibal={color:'w',type:'c',abilities:[]};
+ const eaten=[
+  {type:'z'}, {type:'s',king:true}, {type:'a'}, {type:'q'},
+  {type:'n'}, {type:'m'}, {type:'g'}, {type:'t'}
+ ];
+ const result=inheritCannibalAbilities(cannibal,eaten);
+ assert.deepEqual(result.abilities,['z','s','a','q','n','m','g','t']);
+ assert.equal(result.king,true);
 });
