@@ -633,3 +633,16 @@ body{min-height:100vh;min-height:100dvh}
   .game-lower{max-height:none;min-height:68px}
   .map-layout{padding-bottom:24px}
 }
+
+
+/* Live algebraic-notation ticker and one-tap PGN export. */
+.custom-move-row{width:min(92vw,760px);display:flex;align-items:stretch;gap:7px;min-width:0}
+.custom-move-ticker{flex:1;min-width:0;display:flex;align-items:center;gap:14px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:8px 10px;border:1px solid #354135;border-radius:7px;background:#111812;color:#dce7d4;font:800 11px ui-monospace,monospace;white-space:nowrap;scroll-behavior:smooth}
+.custom-move-ticker::-webkit-scrollbar{display:none}
+.custom-move-ticker>span{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;opacity:.72}
+.custom-move-ticker>span.current{opacity:1;color:#d8f6a8}
+.custom-move-ticker small{color:#80917b;font-size:8px}
+.custom-move-ticker em{color:#788675;font-size:9px;font-style:normal}
+.custom-copy-pgn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:62px;padding:0 10px;border:1px solid #536b41;border-radius:7px;background:#202c1e;color:#d9f6b0;font:800 9px ui-monospace,monospace;letter-spacing:.5px}
+.custom-copy-pgn:disabled{opacity:.35;cursor:not-allowed}
+@media(max-width:700px){.custom-move-row{width:94vw;gap:5px}.custom-move-ticker{gap:11px;padding:7px 8px;font-size:10px}.custom-copy-pgn{min-width:54px;padding:0 7px;font-size:8px}}
