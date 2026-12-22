@@ -204,7 +204,8 @@ export default function CustomMapGame({map,mode='bot',side='w',level='5',engine=
  const animate=(move,piece)=>{if(move.kind==='beam'||move.kind==='revive')return;const from=coords(move.from,w),to=coords(move.to,w),fx=filesView.indexOf(fs[from[0]]),fy=ranksView.indexOf(from[1]+1),tx=filesView.indexOf(fs[to[0]]),ty=ranksView.indexOf(to[1]+1);setAnimatingMove({piece:{...piece},left:fx/w*100,top:fy/h*100,toLeft:tx/w*100,toTop:ty/h*100});clearTimeout(animationTimer.current);animationTimer.current=setTimeout(()=>setAnimatingMove(null),300)};
  const commitMove=(next,move,oldBoard,oldTurn,oldCooldown)=>{
   const piece=oldBoard[move.from];animate(move,piece);
-  if(mode==='bot'&&oldTurn===side&&piece){lastHumanMove.current={from:move.from,to:move.to,type:piece.type};}\n  if(mode==='bot'&&oldTurn===side&&piece&&move.kind!=='beam'&&move.kind!=='tele'){
+  if(mode==='bot'&&oldTurn===side&&piece){lastHumanMove.current={from:move.from,to:move.to,type:piece.type}};
+  if(mode==='bot'&&oldTurn===side&&piece&&move.kind!=='beam'&&move.kind!=='tele'){
    const [fx,fy]=coords(move.from,w),[tx,ty]=coords(move.to,w),key=piece.type+':'+Math.sign(tx-fx)+','+Math.sign(ty-fy);
    opponentPatterns.current[key]=Math.min(12,(opponentPatterns.current[key]||0)+1);
   }
