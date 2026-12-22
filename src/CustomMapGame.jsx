@@ -140,7 +140,7 @@ function chooseAiMove(board,color,w,h,level,holes=[],initialCooldown={w:0,b:0},i
  if(!moves.length){const fallback=[];for(const [from,piece] of Object.entries(board)){if(piece.color!==color)continue;for(const to of legalMoves(board,from,w,h,holes))fallback.push({from,to,capture:!!board[to],captureCount:board[to]&&board[to].color!==color?1:0,piece:piece.type})}moves=filterMode(fallback);}
  if(!moves.length)return null;
  const rank=(m,pos)=>m.kind==='beam'?1400:m.kind==='tele'?700:m.capture?(m.captureValue||VALUE[pos[m.to]?.type]||100):0;
- moves=moves.map(move=>({...move,_tie:Math.random()})).sort((a,b)=>rank(b,board)-rank(a,board)||a._tie-b._tie);
+ moves=moves.map(move=>({...move,_tie:Math.random()})).sort((a,b)=>(aiMode==='anti'?rank(a,board)-rank(b,board):rank(b,board)-rank(a,board))||a._tie-b._tie);
  let best=moves[0],bestScore=aiMode==='anti'?Infinity:-Infinity;
  const nextCooldown=(cd,turn,m)=>({...cd,[turn]:m.kind==='tele'?2:Math.max(0,(cd[turn]||0)-1)});
  const nextRage=(pos,turn,m,rage)=>m.kind==='beam'?Math.max(0,rage-5):m.kind==='tele'?rage:((m.captureCount>0)||(pos[m.to]&&pos[m.to].color!==turn)?Math.min(5,rage+(m.captureCount||1)):rage);
@@ -161,7 +161,7 @@ function chooseAiMove(board,color,w,h,level,holes=[],initialCooldown={w:0,b:0},i
   }
   return Number.isFinite(v)?v:evaluate(pos,color,w,h,holes,rage);
  };
- for(const m of moves.slice(0,18)){
+ for(const m of moves.slice(0,[8,10,12,14,16,18,22,26,32,40][idx])){
   if(stop())break;
   const r2=nextRage(board,color,m,initialRage),next=apply(board,m,w,h,holes);
   const score=search(next,color==='w'?'b':'w',depth-1,-Infinity,Infinity,nextCooldown(initialCooldown,color,m),r2)
