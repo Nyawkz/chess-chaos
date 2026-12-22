@@ -136,7 +136,7 @@ function chooseAiMove(board,color,w,h,level,holes=[],initialCooldown={w:0,b:0},i
  let nodes=0;
  const stop=()=>Date.now()>=deadline||nodes>=maxNodes;
  const filterMode=list=>aiMode==='vegan'?list.filter(m=>m.kind!=='beam'&&(m.captureCount||0)===0&&!((board[m.to]||null)?.color&&board[m.to].color!==color)):list;\n let moves=filterMode(allMoves(board,color,w,h,holes,initialCooldown,initialRage,()=>Date.now()>=deadline));
- if(!moves.length){for(const [from,piece] of Object.entries(board)){if(piece.color!==color)continue;const fallback=legalMoves(board,from,w,h,holes);if(fallback.length){moves=filterMode([{from,to:fallback[0],capture:!!board[fallback[0]],piece:piece.type}]);break}}}
+ if(!moves.length){const fallback=[];for(const [from,piece] of Object.entries(board)){if(piece.color!==color)continue;for(const to of legalMoves(board,from,w,h,holes))fallback.push({from,to,capture:!!board[to],captureCount:board[to]&&board[to].color!==color?1:0,piece:piece.type})}moves=filterMode(fallback);}
  if(!moves.length)return null;
  const rank=(m,pos)=>m.kind==='beam'?1400:m.kind==='tele'?700:m.capture?(m.captureValue||VALUE[pos[m.to]?.type]||100):0;
  moves=moves.map(move=>({...move,_tie:Math.random()})).sort((a,b)=>rank(b,board)-rank(a,board)||a._tie-b._tie);
@@ -146,7 +146,7 @@ function chooseAiMove(board,color,w,h,level,holes=[],initialCooldown={w:0,b:0},i
  const search=(pos,turn,d,alpha,beta,cd,rage)=>{
   if(stop())return evaluate(pos,color,w,h,holes,rage);
   nodes++;
-  const rawList=allMoves(pos,turn,w,h,holes,cd,rage,stop);const list=aiMode==='vegan'?rawList.filter(m=>m.kind!=='beam'&&(m.captureCount||0)===0&&!(pos[m.to]&&pos[m.to].color!==turn)):rawList;
+  const rawList=allMoves(pos,turn,w,h,holes,cd,rage,stop);const list=filterMode(rawList,pos,turn);
   if(stop())return evaluate(pos,color,w,h,holes,rage);
   if(!list.length){const king=Object.entries(pos).find(([,p])=>p.color===turn&&(p.type==='k'||p.type==='c'))?.[0];return king&&attacked(pos,king,turn==='w'?'b':'w',w,h,holes)?(turn===color?-50000-d*10:50000+d*10):0}
   if(d===0)return evaluate(pos,color,w,h,holes,rage);
