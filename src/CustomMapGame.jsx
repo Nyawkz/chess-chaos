@@ -248,7 +248,8 @@ export default function CustomMapGame({map,mode='bot',side='w',level='5',engine=
  },[premove,thinking,turn,side,mode,ended,board,w,h,holes,teleCooldown]);
  const chooseTeleAction=action=>{if(!teleChoice)return;const {source,target}=teleChoice,piece=board[target];if(action==='eat'){if(!piece||piece.color===turn||!canEatNormally(source,target))return;const move={from:source,to:target},next=apply(board,move,w,h,holes);finishMove(next,move,board,turn,teleCooldown)}else if(action==='telekinesis'&&(teleCooldown[turn]||0)===0){setSelected(null);setTeleSource(source);setTeleTarget(target)}setTeleChoice(null)};
  const click=s=>{
-  if(mode==='ai-duel')return;\n  if(thinking&&mode==='bot'&&turn!==side&&!ended&&!pendingPromotion&&!holes.includes(s)){
+  if(mode==='ai-duel')return;
+  if(thinking&&mode==='bot'&&turn!==side&&!ended&&!pendingPromotion&&!holes.includes(s)){
    if(premove&&(premove.from===s||premove.to===s)){setPremove(null);setSelected(null);return}
    const piece=board[s];
    if(piece?.color===side){setSelected(s);setPremove(null);return}
