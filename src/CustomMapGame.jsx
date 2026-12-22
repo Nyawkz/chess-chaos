@@ -129,14 +129,14 @@ function adaptationScore(board,aiColor,w,h,holes,styleMemory={}){
  }
  return score;
 }
-function chooseAiMove(board,color,w,h,level,holes=[],initialCooldown={w:0,b:0},initialRage=0,styleMemory={}){
+function chooseAiMove(board,color,w,h,level,holes=[],initialCooldown={w:0,b:0},initialRage=0,styleMemory={},aiMode='normal'){
  const started=Date.now(),idx=Math.max(0,Math.min(9,Number(level)-1));
  const depth=[1,1,1,2,2,2,2,2,2,3][idx],budget=[130,150,180,220,260,300,340,380,440,520][idx];
  const deadline=started+budget,maxNodes=[180,220,280,360,440,520,600,680,820,1000][idx];
  let nodes=0;
  const stop=()=>Date.now()>=deadline||nodes>=maxNodes;
- let moves=allMoves(board,color,w,h,holes,initialCooldown,initialRage,()=>Date.now()>=deadline);
- if(!moves.length){for(const [from,piece] of Object.entries(board)){if(piece.color!==color)continue;const fallback=legalMoves(board,from,w,h,holes);if(fallback.length){moves=[{from,to:fallback[0],capture:!!board[fallback[0]],piece:piece.type}];break}}}
+ const filterMode=list=>aiMode==='vegan'?list.filter(m=>m.kind!=='beam'&&(m.captureCount||0)===0&&!((board[m.to]||null)?.color&&board[m.to].color!==color)):list;\n let moves=filterMode(allMoves(board,color,w,h,holes,initialCooldown,initialRage,()=>Date.now()>=deadline));
+ if(!moves.length){for(const [from,piece] of Object.entries(board)){if(piece.color!==color)continue;const fallback=legalMoves(board,from,w,h,holes);if(fallback.length){moves=filterMode([{from,to:fallback[0],capture:!!board[fallback[0]],piece:piece.type}]);break}}}
  if(!moves.length)return null;
  const rank=(m,pos)=>m.kind==='beam'?1400:m.kind==='tele'?700:m.capture?(m.captureValue||VALUE[pos[m.to]?.type]||100):0;
  moves=moves.map(move=>({...move,_tie:Math.random()})).sort((a,b)=>rank(b,board)-rank(a,board)||a._tie-b._tie);
@@ -146,7 +146,7 @@ function chooseAiMove(board,color,w,h,level,holes=[],initialCooldown={w:0,b:0},i
  const search=(pos,turn,d,alpha,beta,cd,rage)=>{
   if(stop())return evaluate(pos,color,w,h,holes,rage);
   nodes++;
-  const list=allMoves(pos,turn,w,h,holes,cd,rage,stop);
+  const rawList=allMoves(pos,turn,w,h,holes,cd,rage,stop);const list=aiMode==='vegan'?rawList.filter(m=>m.kind!=='beam'&&(m.captureCount||0)===0&&!(pos[m.to]&&pos[m.to].color!==turn)):rawList;
   if(stop())return evaluate(pos,color,w,h,holes,rage);
   if(!list.length){const king=Object.entries(pos).find(([,p])=>p.color===turn&&(p.type==='k'||p.type==='c'))?.[0];return king&&attacked(pos,king,turn==='w'?'b':'w',w,h,holes)?(turn===color?-50000-d*10:50000+d*10):0}
   if(d===0)return evaluate(pos,color,w,h,holes,rage);
@@ -169,11 +169,11 @@ function chooseAiMove(board,color,w,h,level,holes=[],initialCooldown={w:0,b:0},i
  }
  const {_tie,...result}=best;return result;
 }
-export default function CustomMapGame({map,mode='bot',side='w',level='5',engine='custom',onBack,onHome}){
+export default function CustomMapGame({map,mode='bot',side='w',level='5',engine='custom',aiMode='normal',onBack,onHome}){
  const w=map.width,h=map.height,fs=useMemo(()=>files(w),[w]),ranks=useMemo(()=>Array.from({length:h},(_,i)=>h-i),[h]);
  const [board,setBoard]=useState(()=>identifyPieces(map.board||{})),[fallenHoles,setFallenHoles]=useState([]),[movedIds,setMovedIds]=useState(()=>new Set()),[turn,setTurn]=useState('w'),[selected,setSelected]=useState(null),[last,setLast]=useState(null),[thinking,setThinking]=useState(false),[history,setHistory]=useState([]),[future,setFuture]=useState([]),[moveList,setMoveList]=useState([]),[pendingPromotion,setPendingPromotion]=useState(null),[reviewing,setReviewing]=useState(false),[flipped,setFlipped]=useState(mode==='bot'&&side==='b'),[engineError,setEngineError]=useState(''),[teleTarget,setTeleTarget]=useState(null),[teleSource,setTeleSource]=useState(null),[teleChoice,setTeleChoice]=useState(null),[teleCooldown,setTeleCooldown]=useState({w:2,b:2}),[rage,setRage]=useState(0),[beamAiming,setBeamAiming]=useState(false),[animatingMove,setAnimatingMove]=useState(null),[beamEffect,setBeamEffect]=useState(null),[premove,setPremove]=useState(null),[restartConfirm,setRestartConfirm]=useState(false),[cannibalAction,setCannibalAction]=useState(null),[graveyard,setGraveyard]=useState([]),[necroCooldown,setNecroCooldown]=useState({w:0,b:0}),[ply,setPly]=useState(0),[reviveMode,setReviveMode]=useState(false),[reviveIndex,setReviveIndex]=useState(null),[assassinDouble,setAssassinDouble]=useState(null);
  const holes=useMemo(()=>[...(Array.isArray(map.holes)?map.holes:[]),...fallenHoles],[map.holes,fallenHoles]);
- const timer=useRef(null),animationTimer=useRef(null),beamTimer=useRef(null),tickerRef=useRef(null),opponentPatterns=useRef({}),filesView=flipped?[...fs].reverse():fs,ranksView=flipped?[...ranks].reverse():ranks;
+ const timer=useRef(null),animationTimer=useRef(null),beamTimer=useRef(null),tickerRef=useRef(null),opponentPatterns=useRef({}),lastHumanMove=useRef(null),filesView=flipped?[...fs].reverse():fs,ranksView=flipped?[...ranks].reverse():ranks;
  useEffect(()=>{const el=tickerRef.current;if(el)el.scrollTo({left:el.scrollWidth,behavior:'smooth'});},[moveList.length]);
  const kingAt=color=>Object.entries(board).find(([,p])=>p.color===color&&(p.type==='k'||p.type==='c'))?.[0];
  const legal=useMemo(()=>selected?legalMoves(board,selected,w,h,holes):[],[selected,board,w,h,holes]);
@@ -203,7 +203,7 @@ export default function CustomMapGame({map,mode='bot',side='w',level='5',engine=
  const animate=(move,piece)=>{if(move.kind==='beam'||move.kind==='revive')return;const from=coords(move.from,w),to=coords(move.to,w),fx=filesView.indexOf(fs[from[0]]),fy=ranksView.indexOf(from[1]+1),tx=filesView.indexOf(fs[to[0]]),ty=ranksView.indexOf(to[1]+1);setAnimatingMove({piece:{...piece},left:fx/w*100,top:fy/h*100,toLeft:tx/w*100,toTop:ty/h*100});clearTimeout(animationTimer.current);animationTimer.current=setTimeout(()=>setAnimatingMove(null),300)};
  const commitMove=(next,move,oldBoard,oldTurn,oldCooldown)=>{
   const piece=oldBoard[move.from];animate(move,piece);
-  if(mode==='bot'&&oldTurn===side&&piece&&move.kind!=='beam'&&move.kind!=='tele'){
+  if(mode==='bot'&&oldTurn===side&&piece){lastHumanMove.current={from:move.from,to:move.to,type:piece.type};}\n  if(mode==='bot'&&oldTurn===side&&piece&&move.kind!=='beam'&&move.kind!=='tele'){
    const [fx,fy]=coords(move.from,w),[tx,ty]=coords(move.to,w),key=piece.type+':'+Math.sign(tx-fx)+','+Math.sign(ty-fy);
    opponentPatterns.current[key]=Math.min(12,(opponentPatterns.current[key]||0)+1);
   }
@@ -229,7 +229,7 @@ export default function CustomMapGame({map,mode='bot',side='w',level='5',engine=
   commitMove(next,move,oldBoard,oldTurn,oldCooldown);
  };
  const choosePromotion=type=>{if(!pendingPromotion)return;const p=pendingPromotion;if(!p.choices.includes(type))return;finishMove(p.next,p.move,p.oldBoard,p.oldTurn,p.oldCooldown,type)};
- useEffect(()=>{if(mode!=='bot'||turn===side||ended||reviewing)return;setThinking(true);timer.current=window.setTimeout(()=>{let move=null;try{if(engine!=='custom'&&Object.values(board).some(p=>p.type==='c'||p.type==='t'||p.type==='m'||p.type==='s'||p.type==='a'||p.type==='g'||p.type==='z'||p.type==='i'||p.type==='u'))throw new Error('Для карт с особыми фигурами используется Chaos AI.');move=chooseAiMove(board,turn,w,h,level,holes,teleCooldown,rage,opponentPatterns.current);setEngineError('')}catch(error){setEngineError(error.message||'Ошибка ИИ');move=chooseAiMove(board,turn,w,h,level,holes,teleCooldown,rage)}if(move){const pawn=board[move.from],rank=coords(move.to,w)[1],promotes=(pawn?.type==='p'||pawn?.type==='u')&&(pawn.color==='w'?rank===h-1:rank===0);finishMove(apply(board,move,w,h,holes),move,board,turn,teleCooldown,promotes?(pawn.type==='u'?'t':'q'):null)}else if(necroCooldown[turn]===0&&graveyard.some(p=>p.color===turn)&&Object.values(board).some(p=>p.color===turn&&(p.type==='z'||(p.type==='c'&&(p.abilities||[]).includes('z'))))){const index=graveyard.findIndex(p=>p.color===turn),free=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++){const sq=square(x,y,w);if(!board[sq]&&!holes.includes(sq))free.push(sq)}if(index>=0&&free.length){const target=free[Math.floor(Math.random()*free.length)],next=revivePiece(board,graveyard,index,turn,target,ply+1);setHistory(v=>[...v,snapshot()]);setBoard(expireRevivedPieces(next,ply+1));setGraveyard(v=>v.filter((_,i)=>i!==index));setPly(v=>v+1);setNecroCooldown(v=>({...v,[turn]:4}));setMoveList(v=>[...v,'M+'+target]);setTurn(turn==='w'?'b':'w')}}setThinking(false)},220);return()=>clearTimeout(timer.current)},[board,turn,mode,side,ended,w,h,level,engine,holes,teleCooldown,rage,reviewing,graveyard,necroCooldown,ply]);
+ useEffect(()=>{if(mode!=='bot'||turn===side||ended||reviewing)return;setThinking(true);timer.current=window.setTimeout(()=>{let move=null;try{if(engine!=='custom'&&Object.values(board).some(p=>p.type==='c'||p.type==='t'||p.type==='m'||p.type==='s'||p.type==='a'||p.type==='g'||p.type==='z'||p.type==='i'||p.type==='u'))throw new Error('Для карт с особыми фигурами используется Chaos AI.');if(aiMode==='copycat'&&lastHumanMove.current){const mirror=sq=>{const [x,y]=coords(sq,w);return inBounds(w-1-x,h-1-y,w,h)?square(w-1-x,h-1-y,w):null};const from=mirror(lastHumanMove.current.from),to=mirror(lastHumanMove.current.to),candidate=from&&to&&board[from]?.color===turn&&board[from]?.type===lastHumanMove.current.type&&legalMoves(board,from,w,h,holes).includes(to)?{from,to}:null;move=candidate||chooseAiMove(board,turn,w,h,level,holes,teleCooldown,rage,opponentPatterns.current,aiMode);}else move=chooseAiMove(board,turn,w,h,level,holes,teleCooldown,rage,opponentPatterns.current,aiMode);setEngineError('')}catch(error){setEngineError(error.message||'Ошибка ИИ');move=chooseAiMove(board,turn,w,h,level,holes,teleCooldown,rage,{},aiMode)}if(move){const pawn=board[move.from],rank=coords(move.to,w)[1],promotes=(pawn?.type==='p'||pawn?.type==='u')&&(pawn.color==='w'?rank===h-1:rank===0);finishMove(apply(board,move,w,h,holes),move,board,turn,teleCooldown,promotes?(pawn.type==='u'?'t':'q'):null)}else if(necroCooldown[turn]===0&&graveyard.some(p=>p.color===turn)&&Object.values(board).some(p=>p.color===turn&&(p.type==='z'||(p.type==='c'&&(p.abilities||[]).includes('z'))))){const index=graveyard.findIndex(p=>p.color===turn),free=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++){const sq=square(x,y,w);if(!board[sq]&&!holes.includes(sq))free.push(sq)}if(index>=0&&free.length){const target=free[Math.floor(Math.random()*free.length)],next=revivePiece(board,graveyard,index,turn,target,ply+1);setHistory(v=>[...v,snapshot()]);setBoard(expireRevivedPieces(next,ply+1));setGraveyard(v=>v.filter((_,i)=>i!==index));setPly(v=>v+1);setNecroCooldown(v=>({...v,[turn]:4}));setMoveList(v=>[...v,'M+'+target]);setTurn(turn==='w'?'b':'w')}}setThinking(false)},220);return()=>clearTimeout(timer.current)},[board,turn,mode,side,ended,w,h,level,engine,aiMode,holes,teleCooldown,rage,reviewing,graveyard,necroCooldown,ply]);
  useEffect(()=>()=>{clearTimeout(timer.current);clearTimeout(animationTimer.current);clearTimeout(beamTimer.current)},[]);
  const play=(from,to)=>{if(thinking||ended||pendingPromotion)return;const nextMoves=legalMoves(board,from,w,h,holes);if(!nextMoves.includes(to))return;const move={from,to},next=apply(board,move,w,h,holes);finishMove(next,move,board,turn,teleCooldown)};
  useEffect(()=>{
