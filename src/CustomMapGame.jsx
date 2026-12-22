@@ -135,7 +135,8 @@ function chooseAiMove(board,color,w,h,level,holes=[],initialCooldown={w:0,b:0},i
  const deadline=started+budget,maxNodes=[180,220,280,360,440,520,600,680,820,1000][idx];
  let nodes=0;
  const stop=()=>Date.now()>=deadline||nodes>=maxNodes;
- const filterMode=list=>aiMode==='vegan'?list.filter(m=>m.kind!=='beam'&&(m.captureCount||0)===0&&!((board[m.to]||null)?.color&&board[m.to].color!==color)):list;\n let moves=filterMode(allMoves(board,color,w,h,holes,initialCooldown,initialRage,()=>Date.now()>=deadline));
+ const filterMode=(list,pos=board,turnColor=color)=>aiMode==='vegan'?list.filter(m=>m.kind!=='beam'&&(m.captureCount||0)===0&&!(pos[m.to]&&pos[m.to].color!==turnColor)):list;
+ let moves=filterMode(allMoves(board,color,w,h,holes,initialCooldown,initialRage,()=>Date.now()>=deadline));
  if(!moves.length){const fallback=[];for(const [from,piece] of Object.entries(board)){if(piece.color!==color)continue;for(const to of legalMoves(board,from,w,h,holes))fallback.push({from,to,capture:!!board[to],captureCount:board[to]&&board[to].color!==color?1:0,piece:piece.type})}moves=filterMode(fallback);}
  if(!moves.length)return null;
  const rank=(m,pos)=>m.kind==='beam'?1400:m.kind==='tele'?700:m.capture?(m.captureValue||VALUE[pos[m.to]?.type]||100):0;
