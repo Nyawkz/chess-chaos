@@ -53,7 +53,7 @@ function appVersion() {
       const swPath = resolve(outDir, 'sw.js');
       const buildId = (process.env.GITHUB_SHA || String(Date.now())).replace(/[^a-zA-Z0-9_-]/g, '');
       const precacheAssets = Object.values(bundle)
-        .filter(file => file.type === 'chunk' || (file.type === 'asset' && /\.css$/i.test(file.fileName)))
+        .filter(file => file.type === 'chunk' || file.type === 'asset')
         .map(file => file.fileName);
       const serviceWorker = SW_TEMPLATE
         .replaceAll('__BUILD_ID__', buildId)
