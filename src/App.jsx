@@ -8,6 +8,7 @@ import AuthControls from './AuthControls.jsx';
 import AdminPanel from './AdminPanel.jsx';
 import OnlineLobby from './OnlineLobby.jsx';
 import { readSavedMaps } from './mapSecurity.js';
+import {formatPgnLine} from './pgn.js';
 import {fairyBestMove} from './fairyEngine.js';
 import {ArrowLeft,ArrowRight,ArrowLeftRight,Brain,Crown,Users,Zap,RotateCcw,Flag,Settings,Volume2,VolumeX,ChevronRight,Home,Play,Check,Download,Swords,ClipboardCopy} from 'lucide-react';
 
@@ -169,7 +170,7 @@ export default function App(){
  useEffect(()=>()=>worker.current?.terminate(),[]);
  useEffect(()=>{liveAnalysisRef.current=liveAnalysis},[liveAnalysis]);
  useEffect(()=>{if(tab==='moves'&&movesStripRef.current)movesStripRef.current.scrollTo({left:movesStripRef.current.scrollWidth,behavior:'smooth'})},[history.length,tab]);
- async function copyPgn(){const text=game.pgn({maxWidth:0});try{await navigator.clipboard.writeText(text);setEngineError('PGN скопирован')}catch{const area=document.createElement('textarea');area.value=text;area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();try{document.execCommand('copy');setEngineError('PGN скопирован')}catch{setEngineError('Не удалось скопировать PGN')}area.remove()} }
+ async function copyPgn(){const history=historyRef.current||[];const winnerColor=game.isCheckmate()?(game.turn()==='w'?'b':'w'):null;const perspectiveColor=mode==='bot'?side:'w';const result=game.isDraw()?'0-0':winnerColor?(winnerColor===perspectiveColor?'1-0':'0-1'):'*';const text=formatPgnLine(history.map(entry=>entry.san),result);try{await navigator.clipboard.writeText(text);setEngineError('PGN скопирован')}catch{const area=document.createElement('textarea');area.value=text;area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();try{document.execCommand('copy');setEngineError('PGN скопирован')}catch{setEngineError('Не удалось скопировать PGN')}area.remove()} }
  
  function acceptUpdate(){
   const waiting=waitingWorker.current||registrationRef.current?.waiting;
