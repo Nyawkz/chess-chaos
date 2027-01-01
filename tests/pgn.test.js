@@ -15,5 +15,5 @@ test('PGN does not truncate long games', () => {
   assert.match(pgn, /M1/);
   assert.match(pgn, /M42/);
   assert.equal((pgn.match(/\d+\./g) || []).length, 21);
-  assert.endsWith(pgn, '0-0');
+  assert.ok(pgn.endsWith('0-0'));
 });
